@@ -1,0 +1,89 @@
+export type Rubric = "razrabotka" | "ai" | "psihologiya" | "znaniya";
+export type Cta = { label: string; href: string };
+export type NoteMeta = { slug: string; title: string; date: Date; rubric: Rubric; draft: boolean; cta?: Cta };
+
+export const FRESH_MIN = 3;
+
+const DAY_MS = 86_400_000;
+const WORDS_PER_MINUTE = 180;
+const DAY_LABEL_LIMIT = 45;
+
+const DEFAULT_CTA: Record<Rubric, Cta> = {
+  razrabotka: { label: "Обсудить проект", href: "/razrabotka/#zayavka" },
+  ai: { label: "Настроить агентов", href: "/ai/#zayavka" },
+  psihologiya: { label: "Познакомиться", href: "/psihologiya/#vstrecha" },
+  znaniya: { label: "Узнать о Заначке", href: "/zanachka/" },
+};
+
+const MONTHS_PREPOSITIONAL = [
+  "январе", "феврале", "марте", "апреле", "мае", "июне",
+  "июле", "августе", "сентябре", "октябре", "ноябре", "декабре",
+];
+
+export function published<T extends NoteMeta>(notes: T[], showDrafts = false): T[] {
+  return notes
+    .filter((n) => showDrafts || !n.draft)
+    .sort((x, y) => y.date.getTime() - x.date.getTime());
+}
+
+export function nextChapter<T extends NoteMeta>(current: T, notes: T[]): T | null {
+  const others = published(notes).filter((n) => n.slug !== current.slug);
+  const newer = others.filter((n) => n.date > current.date).reverse();
+  return (
+    newer.find((n) => n.rubric === current.rubric) ??
+    newer[0] ??
+    others.find((n) => n.date <= current.date) ??
+    null
+  );
+}
+
+export function relatedOther<T extends NoteMeta>(current: T, notes: T[]): T | null {
+  const next = nextChapter(current, notes);
+  return (
+    published(notes).find((n) => n.rubric !== current.rubric && n.slug !== next?.slug) ?? null
+  );
+}
+
+export function ctaFor(note: NoteMeta): Cta {
+  return note.cta ?? DEFAULT_CTA[note.rubric];
+}
+
+export function chapterNumber(note: NoteMeta, notes: NoteMeta[]): number {
+  return published(notes).reverse().findIndex((n) => n.slug === note.slug) + 1;
+}
+
+export function notesSummary(notes: NoteMeta[], now: Date): { count: number; daysSinceLast: number | null } {
+  const list = published(notes);
+  return {
+    count: list.length,
+    daysSinceLast: list.length ? daysBetween(list[0].date, now) : null,
+  };
+}
+
+export function readingMinutes(text: string): number {
+  const words = text.split(/\s+/).filter(Boolean).length;
+  return Math.max(1, Math.ceil(words / WORDS_PER_MINUTE));
+}
+
+export function plural(n: number, forms: [string, string, string]): string {
+  const mod10 = n % 10;
+  const mod100 = n % 100;
+  const form =
+    mod10 === 1 && mod100 !== 11
+      ? forms[0]
+      : mod10 >= 2 && mod10 <= 4 && (mod100 < 12 || mod100 > 14)
+        ? forms[1]
+        : forms[2];
+  return `${n} ${form}`;
+}
+
+export function freshnessLabel(last: Date, now: Date): string {
+  const days = daysBetween(last, now);
+  if (days <= 0) return "сегодня";
+  if (days <= DAY_LABEL_LIMIT) return `${plural(days, ["день", "дня", "дней"])} назад`;
+  return `в ${MONTHS_PREPOSITIONAL[last.getMonth()]} ${last.getFullYear()}`;
+}
+
+function daysBetween(from: Date, to: Date): number {
+  return Math.floor((to.getTime() - from.getTime()) / DAY_MS);
+}
