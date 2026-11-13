@@ -1,0 +1,98 @@
+---
+import "@fontsource-variable/literata/wght.css";
+import "@fontsource-variable/literata/wght-italic.css";
+import "@fontsource-variable/golos-text/wght.css";
+import "../styles/tokens.css";
+import "../styles/base.css";
+import literataLatin from "@fontsource-variable/literata/files/literata-latin-wght-normal.woff2?url";
+import literataCyrillic from "@fontsource-variable/literata/files/literata-cyrillic-wght-normal.woff2?url";
+import { goatcounterCode, googleVerification, yandexVerification } from "../data/analytics";
+import { chapters } from "../data/chapters";
+import { AUTHOR, SITE_URL } from "../data/site";
+
+interface Props {
+  title: string;
+  description: string;
+  ogImage?: string;
+  jsonLd?: object;
+}
+
+const { title, description, ogImage = "/og.png", jsonLd } = Astro.props;
+const canonical = new URL(Astro.url.pathname, SITE_URL).href;
+const ogImageUrl = new URL(ogImage, SITE_URL).href;
+const jsonLdText = jsonLd ? JSON.stringify(jsonLd).replace(/</g, "\\u003c") : null;
+const year = new Date().getFullYear();
+---
+
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonical} />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="alternate" type="application/rss+xml" title={`${AUTHOR} — заметки`} href="/rss.xml" />
+    <link rel="sitemap" href="/sitemap-index.xml" />
+    <link rel="preload" href={literataLatin} as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href={literataCyrillic} as="font" type="font/woff2" crossorigin />
+    <meta name="theme-color" content="#faf6ee" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#1c1916" media="(prefers-color-scheme: dark)" />
+    <meta name="author" content={AUTHOR} />
+
+    <meta property="og:type" content="website" />
+    <meta property="og:locale" content="ru_RU" />
+    <meta property="og:site_name" content={AUTHOR} />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:image" content={ogImageUrl} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={title} />
+    <meta name="twitter:description" content={description} />
+    <meta name="twitter:image" content={ogImageUrl} />
+
+    {yandexVerification && <meta name="yandex-verification" content={yandexVerification} />}
+    {googleVerification && <meta name="google-site-verification" content={googleVerification} />}
+    {jsonLdText && <script type="application/ld+json" set:html={jsonLdText} />}
+    <slot name="head" />
+  </head>
+  <body>
+    <a class="skip-link" href="#content">К содержанию</a>
+    <main id="content">
+      <slot />
+    </main>
+    <footer class="site-footer ui">
+      <div class="wrap site-footer__row">
+        <nav aria-label="Главы">
+          <a href="/">Оглавление</a>
+          {chapters.map((c) => <a href={c.href}>{c.title}</a>)}
+          <a href="/obo-mne/">Обо мне</a>
+        </nav>
+        <p>© {year} {AUTHOR} · <a href="/privacy/">Конфиденциальность</a> · <a href="/rss.xml">RSS</a></p>
+      </div>
+    </footer>
+
+    {
+      goatcounterCode && (
+        <script
+          is:inline
+          id="goatcounter"
+          data-goatcounter={`https://${goatcounterCode}.goatcounter.com/count`}
+          async
+          src="//gc.zgo.at/count.js"
+        />
+      )
+    }
+    <script>
+      import { bindTrackedClicks, flushQueue } from "../lib/analytics";
+
+      bindTrackedClicks(document);
+      document.getElementById("goatcounter")?.addEventListener("load", flushQueue);
+      flushQueue();
+    </script>
+  </body>
+</html>

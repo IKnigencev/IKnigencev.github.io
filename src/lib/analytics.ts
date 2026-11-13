@@ -1,0 +1,39 @@
+type GoatCounter = { count: (event: { path: string; title: string; event: boolean }) => void };
+type TrackerGlobal = { goatcounter?: GoatCounter; location?: { pathname: string } };
+
+const QUIET_CHAPTER = "/psihologiya";
+const QUIET_CHAPTER_EVENTS = new Set(["form-meeting"]);
+
+let queue: string[] = [];
+
+const env = () => globalThis as unknown as TrackerGlobal;
+
+export function isAllowed(name: string, path: string): boolean {
+  return !path.startsWith(QUIET_CHAPTER) || QUIET_CHAPTER_EVENTS.has(name);
+}
+
+export function track(name: string): void {
+  if (!isAllowed(name, env().location?.pathname ?? "/")) return;
+  const counter = env().goatcounter;
+  if (counter?.count) send(counter, name);
+  else queue.push(name);
+}
+
+export function flushQueue(): void {
+  const counter = env().goatcounter;
+  const pending = queue;
+  queue = [];
+  if (counter?.count) pending.forEach((name) => send(counter, name));
+}
+
+export function bindTrackedClicks(root: Document): void {
+  if (env().location?.pathname.startsWith(QUIET_CHAPTER)) return;
+  root.addEventListener("click", (event) => {
+    const target = (event.target as Element | null)?.closest<HTMLElement>("[data-track]");
+    if (target?.dataset.track) track(target.dataset.track);
+  });
+}
+
+function send(counter: GoatCounter, name: string): void {
+  counter.count({ path: name, title: name, event: true });
+}

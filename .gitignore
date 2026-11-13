@@ -5,3 +5,4 @@ dist/
 docs/superpowers/
 content-guard.local.json
 .DS_Store
+.taste-skill/

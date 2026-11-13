@@ -1,0 +1,67 @@
+:root {
+  color-scheme: light dark;
+
+  --paper: #faf6ee;
+  --paper-deep: #f2ece0;
+  --ink: #2b2622;
+  --muted: #6b6158;
+  --rule: #e2d9ca;
+  --accent: #7a4450;
+  --accent-ink: #fbf3ec;
+  --cover: #7a4450;
+  --cover-ink: #f6ece4;
+  --focus: #2f5d8a;
+
+  --ch-razrabotka: #c9d8e8;
+  --ch-ai: #e8cfc4;
+  --ch-zanachka: #f0e1b0;
+  --ch-psihologiya: #cfe0cc;
+  --ch-zametki: #ecd4d9;
+
+  --font-serif: "Literata Variable", Georgia, "Times New Roman", serif;
+  --font-sans: "Golos Text Variable", system-ui, -apple-system, "Segoe UI", sans-serif;
+
+  --step--1: clamp(0.84rem, 0.82rem + 0.1vw, 0.9rem);
+  --step-0: clamp(1.06rem, 1rem + 0.25vw, 1.19rem);
+  --step-1: clamp(1.3rem, 1.2rem + 0.45vw, 1.55rem);
+  --step-2: clamp(1.6rem, 1.4rem + 0.9vw, 2.15rem);
+  --step-3: clamp(2rem, 1.6rem + 1.8vw, 3.1rem);
+  --step-4: clamp(2.4rem, 1.8rem + 3vw, 4.4rem);
+
+  --space-1: 0.5rem;
+  --space-2: 1rem;
+  --space-3: 1.5rem;
+  --space-4: 2.5rem;
+  --space-5: 4rem;
+  --space-6: 6.5rem;
+
+  --measure: 66ch;
+  --wrap: 72rem;
+  --gutter: clamp(1rem, 4vw, 2.5rem);
+  --radius: 6px;
+  --shadow-page: 0 1px 2px rgb(43 38 34 / 0.06), 0 12px 32px -12px rgb(43 38 34 / 0.18);
+  --ease: cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --paper: #1c1916;
+    --paper-deep: #24201c;
+    --ink: #ece4d8;
+    --muted: #b3a797;
+    --rule: #3a332c;
+    --accent: #e3a9b3;
+    --accent-ink: #1c1916;
+    --cover: #5a2f39;
+    --cover-ink: #f3e6dc;
+    --focus: #9cc3ea;
+
+    --ch-razrabotka: #2c3846;
+    --ch-ai: #43332c;
+    --ch-zanachka: #423a22;
+    --ch-psihologiya: #2d3b2c;
+    --ch-zametki: #432f35;
+
+    --shadow-page: 0 1px 2px rgb(0 0 0 / 0.4), 0 12px 32px -12px rgb(0 0 0 / 0.6);
+  }
+}

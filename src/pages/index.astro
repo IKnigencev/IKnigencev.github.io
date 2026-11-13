@@ -1,3 +1,10 @@
 ---
+import Base from "../layouts/Base.astro";
+import { HOME_DESCRIPTION, HOME_TITLE } from "../data/site";
 ---
-<html lang="ru"><head><meta charset="utf-8" /><title>Иван Книженцев</title></head><body><h1>Иван Книженцев</h1></body></html>
+
+<Base title={HOME_TITLE} description={HOME_DESCRIPTION}>
+  <section class="wrap">
+    <h1>Иван Книженцев</h1>
+  </section>
+</Base>

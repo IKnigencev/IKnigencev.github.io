@@ -2,7 +2,9 @@
   "name": "iknigencev-site",
   "private": true,
   "type": "module",
-  "engines": { "node": ">=22.23.4" },
+  "engines": {
+    "node": ">=22.23.4"
+  },
   "scripts": {
     "dev": "astro dev",
     "build": "astro build",
@@ -11,12 +13,14 @@
     "test:build": "astro build && vitest run tests/build --passWithNoTests"
   },
   "dependencies": {
-    "astro": "^7.4.12",
     "@astrojs/rss": "^4.0.19",
-    "@astrojs/sitemap": "^3.7.5"
+    "@astrojs/sitemap": "^3.7.5",
+    "@fontsource-variable/golos-text": "^5.3.0",
+    "@fontsource-variable/literata": "^5.3.0",
+    "astro": "^7.4.12"
   },
   "devDependencies": {
-    "vitest": "^5.1.0",
-    "gray-matter": "^4.0.3"
+    "gray-matter": "^4.0.3",
+    "vitest": "^5.1.0"
   }
 }
