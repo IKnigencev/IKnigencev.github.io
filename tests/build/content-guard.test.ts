@@ -30,7 +30,7 @@ const toText = (html: string) =>
 
 function htmlFiles(dir = "dist"): string[] {
   return readdirSync(dir, { withFileTypes: true }).flatMap((e) =>
-    e.isDirectory() ? htmlFiles(join(dir, e.name)) : e.name.endsWith(".html") ? [join(dir, e.name)] : [],
+    e.isDirectory() ? htmlFiles(join(dir, e.name)) : /\.(html|xml)$/.test(e.name) ? [join(dir, e.name)] : [],
   );
 }
 
@@ -41,6 +41,9 @@ function scopedText(html: string, scope: string): string {
 }
 
 type Doc = { path: string; text: string; html?: string };
+
+const searchable = (d: Doc) => `${d.text} ${d.html ?? ""}`;
+const isPage = (d: Doc) => d.path.endsWith(".html");
 
 function documents(): Doc[] {
   const docs: Doc[] = htmlFiles().map((file) => {
@@ -55,21 +58,20 @@ function documents(): Doc[] {
   return docs;
 }
 
-function violations(r: Rules): string[] {
-  const docs = documents();
+function violations(r: Rules, docs: Doc[] = documents()): string[] {
   const found: string[] = [];
   r.forbidden.forEach((word, i) => {
-    for (const d of docs) if (d.text.includes(word)) found.push(`forbidden #${i} in ${d.path}`);
+    for (const d of docs) if (searchable(d).includes(word)) found.push(`forbidden #${i} in ${d.path}`);
   });
   r.patterns.forEach((pattern, i) => {
     const [scope, regex] = pattern.includes(SCOPE_SEPARATOR) ? pattern.split(SCOPE_SEPARATOR) : [null, pattern];
     for (const d of docs) {
-      const text = scope ? (d.html ? scopedText(d.html, scope) : "") : d.text;
+      const text = scope ? (d.html ? scopedText(d.html, scope) : "") : searchable(d);
       if (new RegExp(regex).test(text)) found.push(`pattern #${i} in ${d.path}`);
     }
   });
   Object.entries(r.maxCount).forEach(([word, max], i) => {
-    const total = docs.filter((d) => d.path !== "resume.pdf").reduce((n, d) => n + d.text.split(word).length - 1, 0);
+    const total = docs.filter(isPage).reduce((n, d) => n + d.text.split(word).length - 1, 0);
     if (total > max) found.push(`maxCount #${i} across the site`);
   });
   Object.entries(r.required).forEach(([file, words], i) => {
@@ -82,6 +84,16 @@ function violations(r: Rules): string[] {
 }
 
 describe("content guard", () => {
+  it("finds forbidden words in attributes, JSON-LD and RSS", () => {
+    const html = '<meta content="ЗАПРЕТ-1"><script type="application/ld+json">{"x":"ЗАПРЕТ-2"}</script><p>ok</p>';
+    const docs: Doc[] = [
+      { path: "a.html", text: toText(html), html },
+      { path: "rss.xml", text: toText("<title>ЗАПРЕТ-3</title>"), html: "<title>ЗАПРЕТ-3</title>" },
+    ];
+    const found = violations({ forbidden: ["ЗАПРЕТ-1", "ЗАПРЕТ-2", "ЗАПРЕТ-3"], patterns: [], maxCount: {}, required: {} }, docs);
+    expect(found).toEqual(["forbidden #0 in a.html", "forbidden #1 in a.html", "forbidden #2 in rss.xml"]);
+  });
+
   it.runIf(publish && !rules)("has rules when publishing", () => {
     expect.fail("CONTENT_GUARD or content-guard.local.json is required with PUBLISH=1");
   });

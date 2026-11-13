@@ -30,18 +30,15 @@ const MONTHS_PREPOSITIONAL = [
 export function published<T extends NoteMeta>(notes: T[], showDrafts = false): T[] {
   return notes
     .filter((n) => showDrafts || !n.draft)
-    .sort((x, y) => y.date.getTime() - x.date.getTime());
+    .sort((x, y) => y.date.getTime() - x.date.getTime() || y.slug.localeCompare(x.slug));
 }
 
 export function nextChapter<T extends NoteMeta>(current: T, notes: T[]): T | null {
-  const others = published(notes).filter((n) => n.slug !== current.slug);
-  const newer = others.filter((n) => n.date > current.date).reverse();
-  return (
-    newer.find((n) => n.rubric === current.rubric) ??
-    newer[0] ??
-    others.find((n) => n.date <= current.date) ??
-    null
-  );
+  const list = published(notes.filter((n) => !n.draft || n.slug === current.slug), true);
+  const position = list.findIndex((n) => n.slug === current.slug);
+  const newer = list.slice(0, position).reverse().filter((n) => !n.draft);
+  const older = list.slice(position + 1).filter((n) => !n.draft);
+  return newer.find((n) => n.rubric === current.rubric) ?? newer[0] ?? older[0] ?? null;
 }
 
 export function relatedOther<T extends NoteMeta>(current: T, notes: T[]): T | null {

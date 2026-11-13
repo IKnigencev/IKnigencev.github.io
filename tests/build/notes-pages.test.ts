@@ -1,6 +1,7 @@
 import { existsSync } from "node:fs";
 import { describe, expect, it } from "vitest";
-import { page, showDrafts } from "./helpers";
+import { published } from "../../src/lib/notes";
+import { notesFromDisk, page, showDrafts } from "./helpers";
 
 describe.skipIf(showDrafts)("notes pages without drafts", () => {
   it("does not build a page for a draft", () => {
@@ -16,7 +17,8 @@ describe.skipIf(showDrafts)("notes pages without drafts", () => {
     expect(page("sitemap-0.xml")).not.toContain("example-draft");
   });
 
-  it("builds the notes index with the empty-state line", () => {
-    expect(page("zametki/index.html")).toContain("Первые главы пишутся");
+  it("shows the empty-state line only while nothing is published", () => {
+    const emptyState = page("zametki/index.html").includes("Первые главы пишутся");
+    expect(emptyState).toBe(published(notesFromDisk()).length === 0);
   });
 });

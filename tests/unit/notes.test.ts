@@ -143,3 +143,18 @@ describe("freshnessLabel", () => {
     expect(freshnessLabel(daysAgo(46), now)).toBe("в сентябре 2026");
   });
 });
+
+describe("notes published on the same day", () => {
+  const sameDay = ["p", "q", "r"].map((slug, i) => note(slug, "2026-11-14", (["razrabotka", "ai", "znaniya"] as const)[i]));
+
+  it("numbers every chapter once", () => {
+    expect(sameDay.map((n) => chapterNumber(n, sameDay)).sort()).toEqual([1, 2, 3]);
+  });
+
+  it("walks through all chapters without a loop", () => {
+    const byNumber = [...sameDay].sort((x, y) => chapterNumber(x, sameDay) - chapterNumber(y, sameDay));
+    expect(nextChapter(byNumber[0], sameDay)?.slug).toBe(byNumber[1].slug);
+    expect(nextChapter(byNumber[1], sameDay)?.slug).toBe(byNumber[2].slug);
+    expect(nextChapter(byNumber[2], sameDay)?.slug).toBe(byNumber[1].slug);
+  });
+});
