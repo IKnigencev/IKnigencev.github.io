@@ -1,0 +1,95 @@
+---
+import Base from "../../layouts/Base.astro";
+import { AUTHOR } from "../../data/site";
+import { loadNotes, SHOW_DRAFTS } from "../../lib/content";
+import { RUBRIC_LABEL, chapterNumber, published, readingMinutes } from "../../lib/notes";
+
+const notes = published(await loadNotes(), SHOW_DRAFTS);
+---
+
+<Base
+  title={`Заметки — ${AUTHOR}`}
+  description="Короткие главы о backend-разработке на Ruby и Go, AI-агентах, психологии и о том, как удержать в голове то, что сохранили «на потом»."
+>
+  <section class="wrap notes">
+    <p class="ui muted">Глава 5</p>
+    <h1>Заметки</h1>
+    <p class="lead">Короткие главы о коде, агентах и о том, как люди принимают решения.</p>
+    {
+      notes.length === 0 ? (
+        <p class="muted">Первые главы пишутся. Пока можно <a href="/rss.xml">подписаться через RSS</a>.</p>
+      ) : (
+        <ol class="notes__list">
+          {notes.map((n) => (
+            <li>
+              <a href={`/zametki/${n.slug}/`} class="notes__item">
+                <span class="notes__n">{chapterNumber(n, notes)}</span>
+                <span class="notes__title">{n.title}</span>
+                <span class="notes__meta ui muted">
+                  {RUBRIC_LABEL[n.rubric]} · {readingMinutes(n.body)} мин
+                </span>
+                <span class="notes__desc">{n.description}</span>
+              </a>
+            </li>
+          ))}
+        </ol>
+      )
+    }
+  </section>
+</Base>
+
+<style>
+  .notes {
+    padding-top: var(--space-5);
+  }
+
+  .lead {
+    font-size: var(--step-1);
+  }
+
+  .notes__list {
+    list-style: none;
+    padding: 0;
+    max-width: var(--measure);
+    margin-top: var(--space-4);
+  }
+
+  .notes__item {
+    display: grid;
+    grid-template-columns: 2.5rem 1fr;
+    column-gap: var(--space-2);
+    padding-block: var(--space-3);
+    border-bottom: 1px solid var(--rule);
+    color: var(--ink);
+    text-decoration: none;
+  }
+
+  .notes__item > :not(.notes__n) {
+    grid-column: 2;
+  }
+
+  .notes__n {
+    grid-row: span 3;
+    font-size: var(--step-2);
+    color: var(--muted);
+    font-variant-numeric: oldstyle-nums;
+    line-height: 1;
+  }
+
+  .notes__title {
+    font-size: var(--step-1);
+    line-height: 1.25;
+  }
+
+  .notes__item:hover .notes__title {
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 0.2em;
+  }
+
+  .notes__desc {
+    color: var(--muted);
+    font-family: var(--font-sans);
+    font-size: var(--step--1);
+  }
+</style>

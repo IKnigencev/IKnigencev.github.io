@@ -1,0 +1,223 @@
+---
+import Base from "./Base.astro";
+import Arrow from "../components/Arrow.astro";
+import AuthorCard from "../components/AuthorCard.astro";
+import { AUTHOR, PERSON_ID, SITE_URL } from "../data/site";
+import type { Note } from "../lib/content";
+import { renderInline } from "../lib/inline-markdown";
+import { RUBRIC_LABEL, chapterNumber, ctaFor, nextChapter, readingMinutes, relatedOther } from "../lib/notes";
+
+interface Props {
+  note: Note;
+  notes: Note[];
+}
+
+const { note, notes } = Astro.props;
+const next = nextChapter(note, notes);
+const related = relatedOther(note, notes);
+const margin = note.entry.data.margin ?? [];
+const url = `${SITE_URL}/zametki/${note.slug}/`;
+const dateLabel = note.date.toLocaleDateString("ru-RU", { day: "numeric", month: "long", year: "numeric" });
+
+const posting = {
+  "@context": "https://schema.org",
+  "@type": "BlogPosting",
+  headline: note.title,
+  description: note.description,
+  datePublished: note.date.toISOString(),
+  inLanguage: "ru",
+  mainEntityOfPage: url,
+  image: `${SITE_URL}/og.png`,
+  author: { "@type": "Person", "@id": PERSON_ID, name: AUTHOR, url: `${SITE_URL}/obo-mne/` },
+};
+---
+
+<Base title={note.entry.data.seoTitle ?? `${note.title} — ${AUTHOR}`} description={note.description} jsonLd={posting}>
+  <article class="note wrap">
+    <header class="note__head">
+      <p class="ui muted note__running">Книженцев · <a href="/zametki/">Заметки</a> · Глава {chapterNumber(note, notes)}</p>
+      <h1>{note.title}</h1>
+      <p class="ui note__byline">
+        <a href="/obo-mne/">{AUTHOR}, backend на Ruby и Go</a>
+      </p>
+      <p class="ui muted note__meta">
+        <time datetime={note.date.toISOString()}>{dateLabel}</time> · {RUBRIC_LABEL[note.rubric]} · {readingMinutes(note.body)} мин чтения
+      </p>
+    </header>
+
+    <div class="note__body">
+      <div class="note__text">
+        <slot />
+        <span class="note__read-end" data-read-end aria-hidden="true"></span>
+      </div>
+      {
+        margin.length > 0 && (
+          <aside class="note__margin ui" aria-label="Пометки на полях">
+            {margin.map((m) => (
+              <p set:html={renderInline(m)} />
+            ))}
+          </aside>
+        )
+      }
+    </div>
+
+    <footer class="note__end">
+      {
+        next && (
+          <a class="note__next" href={`/zametki/${next.slug}/`} data-track="next-chapter">
+            <span class="ui muted">Следующая глава</span>
+            <span class="note__next-title">
+              {next.title} <Arrow />
+            </span>
+          </a>
+        )
+      }
+      {
+        related && (
+          <p class="ui note__related">
+            Ещё по теме: <a href={`/zametki/${related.slug}/`}>{related.title}</a>
+          </p>
+        )
+      }
+      <AuthorCard cta={ctaFor(note)} track={`cta-${note.rubric}`} />
+      <p class="ui muted"><a href="/rss.xml">Подписаться через RSS</a></p>
+    </footer>
+  </article>
+</Base>
+
+<script>
+  import { track } from "../lib/analytics";
+
+  const marker = document.querySelector("[data-read-end]");
+  if (marker && "IntersectionObserver" in window) {
+    const observer = new IntersectionObserver((entries) => {
+      if (entries.some((e) => e.isIntersecting)) {
+        track("read-end");
+        observer.disconnect();
+      }
+    });
+    observer.observe(marker);
+  }
+</script>
+
+<style>
+  .note {
+    padding-top: var(--space-5);
+  }
+
+  .note__head {
+    max-width: var(--measure);
+    margin-bottom: var(--space-4);
+  }
+
+  .note__running {
+    letter-spacing: 0.04em;
+  }
+
+  .note__running a {
+    color: inherit;
+  }
+
+  .note__byline {
+    margin: var(--space-2) 0 0;
+  }
+
+  .note__byline a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+  }
+
+  .note__meta {
+    margin: 0;
+  }
+
+  .note__body {
+    display: grid;
+    gap: var(--space-3);
+  }
+
+  .note__text {
+    max-width: var(--measure);
+    min-width: 0;
+  }
+
+  .note__text :global(h2) {
+    font-size: var(--step-2);
+    margin-top: var(--space-4);
+  }
+
+  .note__text :global(pre) {
+    overflow-x: auto;
+    padding: var(--space-2);
+    background: var(--paper-deep);
+    border-radius: var(--radius);
+    font-size: 0.85em;
+  }
+
+  .note__text :global(code) {
+    font-size: 0.9em;
+  }
+
+  .note__text :global(blockquote) {
+    margin: var(--space-3) 0;
+    padding-left: var(--space-2);
+    border-left: 2px solid var(--rule);
+    font-style: italic;
+  }
+
+  .note__read-end {
+    display: block;
+    height: 1px;
+  }
+
+  .note__margin {
+    color: var(--muted);
+    border-top: 1px solid var(--rule);
+    padding-top: var(--space-2);
+  }
+
+  @media (min-width: 1100px) {
+    .note__body {
+      grid-template-columns: minmax(0, var(--measure)) minmax(12rem, 18rem);
+      column-gap: var(--space-5);
+      align-items: start;
+    }
+
+    .note__margin {
+      position: sticky;
+      top: var(--space-3);
+      border-top: 0;
+      border-left: 1px solid var(--rule);
+      padding: 0 0 0 var(--space-2);
+    }
+  }
+
+  .note__end {
+    max-width: var(--measure);
+    margin-top: var(--space-5);
+    display: grid;
+    gap: var(--space-3);
+  }
+
+  .note__next {
+    display: grid;
+    gap: var(--space-1);
+    padding: var(--space-3) 0;
+    border-block: 1px solid var(--rule);
+    color: var(--ink);
+    text-decoration: none;
+  }
+
+  .note__next-title {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4em;
+    font-size: var(--step-2);
+    line-height: 1.2;
+  }
+
+  .note__related {
+    margin: 0;
+  }
+</style>

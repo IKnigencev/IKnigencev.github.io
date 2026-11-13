@@ -56,7 +56,7 @@ export function ctaFor(note: NoteMeta): Cta {
 }
 
 export function chapterNumber(note: NoteMeta, notes: NoteMeta[]): number {
-  return published(notes).reverse().findIndex((n) => n.slug === note.slug) + 1;
+  return published(notes, note.draft).reverse().findIndex((n) => n.slug === note.slug) + 1;
 }
 
 export function notesSummary(notes: NoteMeta[], now: Date): { count: number; daysSinceLast: number | null } {

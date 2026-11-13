@@ -1,0 +1,46 @@
+---
+import Arrow from "./Arrow.astro";
+import type { Cta } from "../lib/notes";
+
+interface Props {
+  cta: Cta;
+  track: string;
+}
+
+const { cta, track } = Astro.props;
+---
+
+<aside class="author" aria-label="Об авторе">
+  <p class="author__name">Иван Книженцев</p>
+  <p class="author__about">
+    Senior backend-разработчик на Ruby и Go, техлид. Настраиваю AI-агентов под разработчиков, учусь на
+    психолога-консультанта.
+  </p>
+  <a class="button" href={cta.href} data-track={track}>{cta.label} <Arrow /></a>
+</aside>
+
+<style>
+  .author {
+    display: grid;
+    gap: var(--space-1);
+    justify-items: start;
+    padding: var(--space-3);
+    background: var(--paper-deep);
+    border-left: 4px solid var(--accent);
+  }
+
+  .author p {
+    margin: 0;
+  }
+
+  .author__name {
+    font-size: var(--step-1);
+  }
+
+  .author__about {
+    color: var(--muted);
+    font-family: var(--font-sans);
+    font-size: var(--step--1);
+    margin-bottom: var(--space-1) !important;
+  }
+</style>

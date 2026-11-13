@@ -86,6 +86,10 @@ describe("chapterNumber", () => {
     expect(chapterNumber(a, all)).toBe(1);
     expect(chapterNumber(d, all)).toBe(4);
   });
+
+  it("numbers a draft being previewed after the published notes it follows", () => {
+    expect(chapterNumber(draft, all)).toBe(5);
+  });
 });
 
 describe("notesSummary", () => {
