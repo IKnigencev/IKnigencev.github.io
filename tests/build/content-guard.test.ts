@@ -1,0 +1,93 @@
+import { execFileSync } from "node:child_process";
+import { existsSync, readFileSync, readdirSync } from "node:fs";
+import { join, relative } from "node:path";
+import { describe, expect, it } from "vitest";
+
+type Rules = {
+  forbidden: string[];
+  patterns: string[];
+  maxCount: Record<string, number>;
+  required: Record<string, string[]>;
+};
+
+const SCOPE_SEPARATOR = "::";
+const publish = process.env.PUBLISH === "1";
+
+function loadRules(): Rules | null {
+  if (process.env.CONTENT_GUARD) return JSON.parse(process.env.CONTENT_GUARD);
+  if (existsSync("content-guard.local.json")) return JSON.parse(readFileSync("content-guard.local.json", "utf8"));
+  return null;
+}
+
+const rules = loadRules();
+
+const toText = (html: string) =>
+  html
+    .replace(/<(script|style)[\s\S]*?<\/\1>/gi, " ")
+    .replace(/<[^>]+>/g, " ")
+    .replace(/&nbsp;/g, " ")
+    .replace(/\s+/g, " ");
+
+function htmlFiles(dir = "dist"): string[] {
+  return readdirSync(dir, { withFileTypes: true }).flatMap((e) =>
+    e.isDirectory() ? htmlFiles(join(dir, e.name)) : e.name.endsWith(".html") ? [join(dir, e.name)] : [],
+  );
+}
+
+function scopedText(html: string, scope: string): string {
+  const attr = scope.replace(/^\[|\]$/g, "");
+  const blocks = html.match(new RegExp(`<section[^>]*\\b${attr}\\b[^>]*>[\\s\\S]*?</section>`, "gi")) ?? [];
+  return blocks.map(toText).join(" ");
+}
+
+type Doc = { path: string; text: string; html?: string };
+
+function documents(): Doc[] {
+  const docs: Doc[] = htmlFiles().map((file) => {
+    const html = readFileSync(file, "utf8");
+    return { path: relative("dist", file), text: toText(html), html };
+  });
+  if (existsSync("dist/resume.pdf")) {
+    const text = execFileSync("pdftotext", ["dist/resume.pdf", "-"], { encoding: "utf8" });
+    const info = execFileSync("pdfinfo", ["dist/resume.pdf"], { encoding: "utf8" });
+    docs.push({ path: "resume.pdf", text: `${text} ${info}`.replace(/\s+/g, " ") });
+  }
+  return docs;
+}
+
+function violations(r: Rules): string[] {
+  const docs = documents();
+  const found: string[] = [];
+  r.forbidden.forEach((word, i) => {
+    for (const d of docs) if (d.text.includes(word)) found.push(`forbidden #${i} in ${d.path}`);
+  });
+  r.patterns.forEach((pattern, i) => {
+    const [scope, regex] = pattern.includes(SCOPE_SEPARATOR) ? pattern.split(SCOPE_SEPARATOR) : [null, pattern];
+    for (const d of docs) {
+      const text = scope ? (d.html ? scopedText(d.html, scope) : "") : d.text;
+      if (new RegExp(regex).test(text)) found.push(`pattern #${i} in ${d.path}`);
+    }
+  });
+  Object.entries(r.maxCount).forEach(([word, max], i) => {
+    const total = docs.filter((d) => d.path !== "resume.pdf").reduce((n, d) => n + d.text.split(word).length - 1, 0);
+    if (total > max) found.push(`maxCount #${i} across the site`);
+  });
+  Object.entries(r.required).forEach(([file, words], i) => {
+    const doc = docs.find((d) => d.path === file);
+    words.forEach((word, j) => {
+      if (!doc?.text.includes(word)) found.push(`required #${i}.${j} in ${file}`);
+    });
+  });
+  return found;
+}
+
+describe("content guard", () => {
+  it.runIf(publish && !rules)("has rules when publishing", () => {
+    expect.fail("CONTENT_GUARD or content-guard.local.json is required with PUBLISH=1");
+  });
+
+  it.runIf(Boolean(rules))("finds nothing forbidden on the built site", () => {
+    const found = violations(rules!);
+    expect(found, found.join("\n")).toEqual([]);
+  });
+});

@@ -1,0 +1,60 @@
+---
+import { crisisLines } from "../data/crisis";
+---
+
+<aside class="crisis" aria-labelledby="crisis-title">
+  <h2 id="crisis-title">Если вам плохо прямо сейчас</h2>
+  <p>Встреча-знакомство не заменяет экстренную помощь. Позвоните, это бесплатно и круглосуточно.</p>
+  <ul class="crisis__list">
+    {
+      crisisLines.map((line) => (
+        <li>
+          <a class="crisis__phone" href={`tel:${line.phone.replace(/[^+\d]/g, "")}`}>{line.phone}</a>
+          <span>{line.name}</span>
+          <a class="crisis__source ui" href={line.source} rel="noopener">источник</a>
+        </li>
+      ))
+    }
+  </ul>
+</aside>
+
+<style>
+  .crisis {
+    padding: var(--space-3);
+    border: 2px solid var(--accent);
+    border-radius: var(--radius);
+  }
+
+  .crisis h2 {
+    font-size: var(--step-1);
+  }
+
+  .crisis__list {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    display: grid;
+    gap: var(--space-2);
+  }
+
+  .crisis__list li {
+    display: grid;
+    gap: 0.1rem;
+  }
+
+  .crisis__phone {
+    font-size: var(--step-1);
+    font-weight: 600;
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+  }
+
+  .crisis__source {
+    color: var(--muted);
+    justify-self: start;
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+  }
+</style>

@@ -1,0 +1,77 @@
+---
+import "../styles/chapter.css";
+import Base from "../layouts/Base.astro";
+import ChapterHead from "../components/ChapterHead.astro";
+import CrisisBlock from "../components/CrisisBlock.astro";
+import MeetingForm from "../components/MeetingForm.astro";
+import { AUTHOR, PSYCHOLOGY_PROGRAM_URL } from "../data/site";
+---
+
+<Base
+  title={`Психология: бесплатная встреча-знакомство — ${AUTHOR}`}
+  description="Учусь в НЦРДО по программе «Психолог-консультант». Приглашаю на бесплатную встречу-знакомство по видеосвязи, 20 минут."
+>
+  <div class="wrap">
+    <ChapterHead n={4} title="Психология" chapter="psihologiya">
+      <p>Учусь на психолога-консультанта и приглашаю на бесплатную встречу-знакомство по видеосвязи.</p>
+      <div class="chapter-actions">
+        <a class="button" href="#vstrecha">Познакомиться</a>
+      </div>
+    </ChapterHead>
+
+    <section class="chapter-section split" aria-labelledby="study-title">
+      <div>
+        <h2 id="study-title">Где я сейчас</h2>
+        <p>
+          Учусь в НЦРДО по программе{" "}
+          {PSYCHOLOGY_PROGRAM_URL ? <a href={PSYCHOLOGY_PROGRAM_URL}>«Психолог-консультант»</a> : "«Психолог-консультант»"}{" "}
+          со специализацией в психотерапии: КПТ, гештальт и другие подходы. Начал в ноябре 2026 года, окончание
+          ориентировочно в начале 2028-го.
+        </p>
+        <p>
+          Я студент, а не практикующий психолог. Встречи — моя наработка опыта, поэтому они бесплатные. Денег я не беру.
+        </p>
+      </div>
+      <div class="note-box" style="--ch: var(--ch-psihologiya)">
+        <h3>Что это не</h3>
+        <ul>
+          <li>не психотерапия;</li>
+          <li>не диагностика;</li>
+          <li>не кризисная помощь.</li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="chapter-section" aria-labelledby="how-title">
+      <h2 id="how-title">Как проходит встреча</h2>
+      <ol class="steps">
+        <li><span>Вы заполняете короткую анкету.</span></li>
+        <li><span>Созваниваемся по видео на 20 минут.</span></li>
+        <li><span>Вместе решаем, что дальше.</span></li>
+      </ol>
+    </section>
+
+    <section class="chapter-section split" aria-label="Условия">
+      <div>
+        <h2>Кому встреча не подойдёт</h2>
+        <ul>
+          <li>если нужна срочная помощь: телефоны рядом с анкетой;</li>
+          <li>если нужны диагноз или лекарства: это к врачу-психиатру или психотерапевту;</li>
+          <li>если вам нет 18 лет.</li>
+        </ul>
+      </div>
+      <div>
+        <h2>Конфиденциальность</h2>
+        <p>
+          То, о чём мы говорим, остаётся между нами. Встречу я не записываю. Анкета хранится в Google Таблице, доступ к
+          ней есть только у меня. По вашей просьбе удалю её.
+        </p>
+      </div>
+    </section>
+
+    <section class="chapter-section split" aria-label="Запись">
+      <MeetingForm />
+      <CrisisBlock />
+    </section>
+  </div>
+</Base>

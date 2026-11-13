@@ -1,0 +1,50 @@
+---
+import "../styles/chapter.css";
+import Base from "../layouts/Base.astro";
+import ChapterHead from "../components/ChapterHead.astro";
+import ContactBlock from "../components/ContactBlock.astro";
+import RequestForm from "../components/RequestForm.astro";
+import { AUTHOR } from "../data/site";
+---
+
+<Base
+  title={`AI-инженерия: личная настройка AI-агентов для разработчика — ${AUTHOR}`}
+  description="Настраиваю AI-агентов под отдельного разработчика: разбор задачи из трекера, решение по паттернам проекта, код с тестами, ревью по стилю команды. Есть вариант для команды."
+>
+  <div class="wrap">
+    <ChapterHead n={2} title="AI-инженерия" chapter="ai">
+      <p>Настраиваю AI-агентов под отдельного разработчика: под его стек, трекер и правила команды.</p>
+      <div class="chapter-actions">
+        <a class="button" href="#zayavka" data-track="cta-ai">Настроить агентов</a>
+      </div>
+    </ChapterHead>
+
+    <section class="chapter-section split" aria-labelledby="personal-title">
+      <div>
+        <h2 id="personal-title">Личная настройка</h2>
+        <p>Агенты берут на себя путь от задачи до ревью. Человек остаётся тем, кто принимает решения.</p>
+        <ol class="steps">
+          <li><span>Агент разбирает задачу из трекера и изучает код, который она затрагивает.</span></li>
+          <li><span>Предлагает решение по паттернам вашего проекта.</span></li>
+          <li><span>Пишет реализацию с тестами.</span></li>
+          <li><span>Агенты-ревьюеры проверяют код по стилю команды до того, как его увидит ревьюер-человек.</span></li>
+          <li><span>Отдельно проверяются QA и тест-план, эпики раскладываются на задачи по вашим шаблонам.</span></li>
+        </ol>
+      </div>
+      <div class="note-box" style="--ch: var(--ch-ai)">
+        <h3>Где живут код и данные</h3>
+        <p>Код и данные не покидают систем, которые разрешены у вас в компании. Настройка учитывает это с первого шага.</p>
+        <h3>Для команды</h3>
+        <p>Тот же подход можно развернуть на команду: общие правила, общие агенты-ревьюеры, единые шаблоны задач.</p>
+      </div>
+    </section>
+
+    <section class="chapter-section split" aria-label="Заявка">
+      <RequestForm topic="ai" title="Заявка на настройку" />
+      <div>
+        <h2>Или напрямую</h2>
+        <ContactBlock trackPage="ai" telegramText="Здравствуйте, Иван. Хочу настроить AI-агентов: " />
+      </div>
+    </section>
+  </div>
+</Base>

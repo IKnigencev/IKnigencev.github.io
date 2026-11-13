@@ -1,0 +1,38 @@
+---
+interface Props {
+  n?: number;
+  label?: string;
+  title: string;
+  chapter: string;
+}
+
+const { n, label, title, chapter } = Astro.props;
+---
+
+<header class="chapter-head" style={`--ch: var(--ch-${chapter})`}>
+  <p class="chapter-head__label ui">{label ?? `Глава ${n}`}</p>
+  <h1>{title}</h1>
+  <div class="chapter-head__lead"><slot /></div>
+</header>
+
+<style>
+  .chapter-head {
+    padding-block: var(--space-5) var(--space-4);
+    border-bottom: 1px solid var(--rule);
+    margin-bottom: var(--space-5);
+  }
+
+  .chapter-head__label {
+    display: inline-block;
+    padding: 0.2em 0.7em;
+    background: var(--ch, var(--paper-deep));
+    color: var(--ink);
+    border-radius: 2px;
+    letter-spacing: 0.04em;
+  }
+
+  .chapter-head__lead :global(p) {
+    font-size: var(--step-1);
+    line-height: 1.45;
+  }
+</style>

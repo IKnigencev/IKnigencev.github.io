@@ -1,0 +1,40 @@
+---
+import "../styles/chapter.css";
+import Base from "../layouts/Base.astro";
+import ChapterHead from "../components/ChapterHead.astro";
+import ContactBlock from "../components/ContactBlock.astro";
+import RequestForm from "../components/RequestForm.astro";
+import { personJsonLd } from "../data/person";
+import { AUTHOR } from "../data/site";
+---
+
+<Base
+  title={`Обо мне и контакты — ${AUTHOR}`}
+  description="Иван Книженцев, backend-разработчик на Ruby и Go из Челябинска. Telegram, email, GitHub и форма для связи."
+  jsonLd={personJsonLd}
+>
+  <div class="wrap">
+    <ChapterHead label="Титульный лист" title="Обо мне" chapter="zanachka">
+      <p>Иван Книженцев, Челябинск. Пишу backend на Ruby и Go.</p>
+    </ChapterHead>
+
+    <section class="chapter-section split" aria-labelledby="path-title">
+      <div>
+        <h2 id="path-title">Путь</h2>
+        <p>Родился в Глубоком под Усть-Каменогорском, в Казахстане. Окончил УрФУ, живу в Челябинске.</p>
+        <p>
+          Четыре года пишу backend: сначала в Билайн (Callibri), где дорос до техлида, теперь в Umbrellio, в финтехе.
+          Параллельно делаю проекты, настраиваю AI-агентов под разработчиков и учусь на психолога-консультанта.
+        </p>
+      </div>
+      <div>
+        <h2>Контакты</h2>
+        <ContactBlock trackPage="obo-mne" />
+      </div>
+    </section>
+
+    <section class="chapter-section" aria-label="Написать">
+      <RequestForm topic="partnerstvo" title="Написать" />
+    </section>
+  </div>
+</Base>

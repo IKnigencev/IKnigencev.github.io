@@ -54,7 +54,7 @@ const f = (name: string) => `${id}-${name}`;
     <div class="field">
       <label class="consent">
         <input type="checkbox" name="consent" value="да" required aria-describedby={f("consent-error")} />
-        <span>Согласен на обработку имени и контакта, чтобы получить ответ. <a href="/privacy/">Политика конфиденциальности</a></span>
+        <span>Согласен на обработку имени и контакта, чтобы получить ответ. Данные хранятся в сервисах Google, в том числе за пределами России. <a href="/privacy/">Политика конфиденциальности</a></span>
       </label>
       <span class="field__error" id={f("consent-error")} data-error-for="consent" aria-live="polite"></span>
     </div>
