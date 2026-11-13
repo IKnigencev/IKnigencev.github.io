@@ -4,6 +4,13 @@ export type NoteMeta = { slug: string; title: string; date: Date; rubric: Rubric
 
 export const FRESH_MIN = 3;
 
+export const RUBRIC_LABEL: Record<Rubric, string> = {
+  razrabotka: "Разработка",
+  ai: "AI",
+  psihologiya: "Психология",
+  znaniya: "Знания",
+};
+
 const DAY_MS = 86_400_000;
 const WORDS_PER_MINUTE = 180;
 const DAY_LABEL_LIMIT = 45;

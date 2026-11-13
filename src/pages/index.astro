@@ -1,10 +1,33 @@
 ---
 import Base from "../layouts/Base.astro";
-import { HOME_DESCRIPTION, HOME_TITLE } from "../data/site";
+import Cover from "../components/Cover.astro";
+import Spread from "../components/Spread.astro";
+import FreshChapters from "../components/FreshChapters.astro";
+import { contacts } from "../data/contacts";
+import { AUTHOR, HOME_DESCRIPTION, HOME_TITLE, PERSON_ID, SITE_URL } from "../data/site";
+import { DEFAULT_QUESTION } from "../lib/cover";
+import { loadNotes, SHOW_DRAFTS } from "../lib/content";
+import { FRESH_MIN, notesSummary, published } from "../lib/notes";
+
+const notes = published(await loadNotes(), SHOW_DRAFTS);
+const summary = notesSummary(notes, new Date());
+
+const person = {
+  "@context": "https://schema.org",
+  "@type": "Person",
+  "@id": PERSON_ID,
+  name: AUTHOR,
+  jobTitle: "Senior Backend Developer",
+  url: `${SITE_URL}/`,
+  image: `${SITE_URL}/og.png`,
+  address: { "@type": "PostalAddress", addressLocality: "Челябинск", addressCountry: "RU" },
+  knowsAbout: ["Ruby", "Ruby on Rails", "Go", "PostgreSQL", "Kafka", "ClickHouse", "Redis"],
+  sameAs: [contacts.github, contacts.telegramUrl],
+};
 ---
 
-<Base title={HOME_TITLE} description={HOME_DESCRIPTION}>
-  <section class="wrap">
-    <h1>Иван Книженцев</h1>
-  </section>
+<Base title={HOME_TITLE} description={HOME_DESCRIPTION} jsonLd={person}>
+  <Cover />
+  <Spread highlight={DEFAULT_QUESTION.chapter} summary={summary} lastDate={notes[0]?.date} />
+  {notes.length >= FRESH_MIN && <FreshChapters notes={notes.slice(0, 3)} />}
 </Base>

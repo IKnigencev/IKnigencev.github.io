@@ -1,0 +1,265 @@
+---
+import Arrow from "./Arrow.astro";
+import { chapters, type ChapterId } from "../data/chapters";
+import { contacts } from "../data/contacts";
+import { plural } from "../lib/notes";
+
+interface Props {
+  highlight: ChapterId;
+  summary: { count: number; daysSinceLast: number | null };
+  lastDate?: Date;
+}
+
+const { highlight, summary, lastDate } = Astro.props;
+
+const routes = [
+  { text: "нанять или позвать в проект", href: "/razrabotka/", chapter: "razrabotka" },
+  { text: "настроить агентов под себя", href: "/ai/", chapter: "ai" },
+  { text: "поговорить о себе", href: "/psihologiya/", chapter: "psihologiya" },
+  { text: "просто почитать", href: "/zametki/", chapter: "zametki" },
+];
+
+const dateLabel = lastDate?.toLocaleDateString("ru-RU", { day: "numeric", month: "long", year: "numeric" });
+---
+
+<section class="spread wrap" id="oglavlenie" aria-labelledby="spread-title">
+  <div class="page page--title" data-default={highlight === "kontakty" || highlight === "obo-mne" ? "" : undefined}>
+    <p class="ui muted">Титульный лист</p>
+    <h2 id="spread-title">Иван Книженцев</h2>
+    <p class="lead">
+      Senior backend-разработчик на Ruby и Go. Четыре года коммерческой разработки: финтех, высоконагруженные
+      сервисы, техлидство.
+    </p>
+    <ul class="facts ui">
+      <li>2M+ платёжных операций в сутки, p99 &lt; 50 мс</li>
+      <li>техлид группы 3–5 человек</li>
+      <li>маркетплейс 7M+ MAU</li>
+    </ul>
+    <p class="links ui">
+      <a class="button" href="/resume.pdf" data-track="resume-pdf">Резюме в PDF</a>
+      <a class="button button--quiet" href={contacts.telegramUrl} data-track="tg-click-home">Telegram {contacts.telegram}</a>
+    </p>
+    <h3 class="routes-title">Вы здесь, чтобы…</h3>
+    <ul class="routes">
+      {
+        routes.map((r) => (
+          <li>
+            <a data-track={`route-${r.chapter}`} href={r.href}>
+              {r.text}
+              <Arrow />
+            </a>
+          </li>
+        ))
+      }
+    </ul>
+    <a class="write-link ui" href="/obo-mne/#zayavka" data-track="route-kontakty">Написать <Arrow /></a>
+  </div>
+
+  <div class="page page--toc">
+    <p class="ui muted">Оглавление</p>
+    <ol class="toc">
+      {
+        chapters.map((c) => (
+          <li data-chapter={c.id} data-default={c.id === highlight ? "" : undefined} style={`--ch: var(--ch-${c.id})`}>
+            <a href={c.href} class="toc__link">
+              <span class="toc__title">{c.title}</span>
+              <span class="toc__leader" aria-hidden="true" />
+              <span class="toc__n">{c.n}</span>
+            </a>
+            <p class="toc__promise">{c.promise}</p>
+            {c.id === "zametki" && summary.count > 0 && lastDate && (
+              <p class="toc__meta ui muted">
+                {plural(summary.count, ["глава", "главы", "глав"])}, последняя{" "}
+                <time datetime={lastDate.toISOString()} data-relative-date>
+                  {dateLabel}
+                </time>
+              </p>
+            )}
+          </li>
+        ))
+      }
+    </ol>
+  </div>
+</section>
+
+<p class="worked wrap ui muted">Работал и учился: Билайн · Umbrellio · GGSEL · УрФУ</p>
+
+<script>
+  import { freshnessLabel } from "../lib/notes";
+
+  for (const time of document.querySelectorAll<HTMLTimeElement>("time[data-relative-date]")) {
+    time.textContent = freshnessLabel(new Date(time.dateTime), new Date());
+  }
+</script>
+
+<style>
+  .spread {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    margin-top: var(--space-5);
+    background: var(--paper-deep);
+    border-radius: 6px;
+    box-shadow: var(--shadow-page);
+    position: relative;
+  }
+
+  .spread::after {
+    content: "";
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: calc(50% - 24px);
+    width: 48px;
+    background: linear-gradient(90deg, transparent, rgb(0 0 0 / 0.07) 50%, transparent);
+    pointer-events: none;
+  }
+
+  .page {
+    padding: clamp(1.5rem, 4vw, 3.5rem);
+    min-width: 0;
+    transition: background 0.4s var(--ease);
+  }
+
+  .page > .ui.muted:first-child {
+    margin-bottom: var(--space-2);
+    letter-spacing: 0.06em;
+  }
+
+  .lead {
+    font-size: var(--step-1);
+    line-height: 1.45;
+  }
+
+  .facts {
+    list-style: none;
+    padding: 0;
+    margin-block: var(--space-3);
+    border-top: 1px solid var(--rule);
+  }
+
+  .facts li {
+    padding-block: 0.55em;
+    border-bottom: 1px solid var(--rule);
+  }
+
+  .links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-1);
+    margin-block: var(--space-3);
+  }
+
+  .routes-title {
+    font-size: var(--step-1);
+    margin-top: var(--space-4);
+  }
+
+  .routes {
+    list-style: none;
+    padding: 0;
+  }
+
+  .routes a,
+  .write-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4em;
+    min-height: 44px;
+  }
+
+  .write-link {
+    display: none;
+  }
+
+  :global(html[data-highlight="kontakty"]) .write-link,
+  :global(html[data-highlight="obo-mne"]) .write-link {
+    display: inline-flex;
+  }
+
+  :global(html[data-highlight="kontakty"]) .page--title,
+  :global(html[data-highlight="obo-mne"]) .page--title,
+  :global(html:not([data-highlight])) .page--title[data-default] {
+    background: color-mix(in srgb, var(--ch-zanachka) 35%, transparent);
+  }
+
+  .toc {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    max-width: none;
+  }
+
+  .toc li {
+    padding: var(--space-2) var(--space-2) var(--space-2);
+    margin-inline: calc(-1 * var(--space-2));
+    border-radius: 4px;
+    transition: background 0.4s var(--ease);
+  }
+
+  .toc__link {
+    display: flex;
+    align-items: baseline;
+    gap: var(--space-1);
+    min-height: 44px;
+    color: var(--ink);
+    text-decoration: none;
+    font-size: var(--step-1);
+  }
+
+  .toc__leader {
+    flex: 1;
+    border-bottom: 2px dotted var(--rule);
+    transform: translateY(-0.3em);
+  }
+
+  .toc__n {
+    font-variant-numeric: oldstyle-nums;
+    color: var(--muted);
+  }
+
+  .toc__link:hover .toc__title {
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 0.2em;
+  }
+
+  .toc__promise {
+    margin: 0;
+    color: var(--muted);
+    font-size: var(--step--1);
+    font-family: var(--font-sans);
+  }
+
+  .toc__meta {
+    margin: var(--space-1) 0 0;
+  }
+
+  :global(html[data-highlight="razrabotka"]) .toc li[data-chapter="razrabotka"],
+  :global(html[data-highlight="ai"]) .toc li[data-chapter="ai"],
+  :global(html[data-highlight="zanachka"]) .toc li[data-chapter="zanachka"],
+  :global(html[data-highlight="psihologiya"]) .toc li[data-chapter="psihologiya"],
+  :global(html[data-highlight="zametki"]) .toc li[data-chapter="zametki"],
+  :global(html:not([data-highlight])) .toc li[data-default] {
+    background: var(--ch);
+  }
+
+  .worked {
+    margin-top: var(--space-3);
+    text-align: center;
+    max-width: none;
+  }
+
+  @media (max-width: 720px) {
+    .spread {
+      grid-template-columns: 1fr;
+    }
+
+    .spread::after {
+      display: none;
+    }
+
+    .page--toc {
+      border-top: 1px solid var(--rule);
+    }
+  }
+</style>

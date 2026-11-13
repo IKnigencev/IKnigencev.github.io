@@ -1,6 +1,7 @@
 import { beforeEach, describe, expect, it } from "vitest";
-import { flushQueue, isAllowed, track } from "../../src/lib/analytics";
+import { drainPending, flushQueue, isAllowed, track } from "../../src/lib/analytics";
 
+type Pending = { __pendingEvents?: string[] };
 type Counter = { count: (e: { path: string; title: string; event: boolean }) => void };
 const g = globalThis as unknown as { goatcounter?: Counter; location?: { pathname: string } };
 
@@ -49,5 +50,16 @@ describe("track", () => {
     track("tg-click-psihologiya");
     track("form-meeting");
     expect(sent).toEqual(["form-meeting"]);
+  });
+});
+
+describe("drainPending", () => {
+  it("tracks events left by inline scripts and empties the list", () => {
+    const pg = globalThis as unknown as Pending;
+    pg.__pendingEvents = ["cover-q-3"];
+    g.goatcounter = counter;
+    drainPending();
+    expect(sent).toEqual(["cover-q-3"]);
+    expect(pg.__pendingEvents).toEqual([]);
   });
 });

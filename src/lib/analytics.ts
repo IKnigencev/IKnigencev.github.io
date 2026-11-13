@@ -1,5 +1,5 @@
 type GoatCounter = { count: (event: { path: string; title: string; event: boolean }) => void };
-type TrackerGlobal = { goatcounter?: GoatCounter; location?: { pathname: string } };
+type TrackerGlobal = { goatcounter?: GoatCounter; location?: { pathname: string }; __pendingEvents?: string[] };
 
 const QUIET_CHAPTER = "/psihologiya";
 const QUIET_CHAPTER_EVENTS = new Set(["form-meeting"]);
@@ -24,6 +24,12 @@ export function flushQueue(): void {
   const pending = queue;
   queue = [];
   if (counter?.count) pending.forEach((name) => send(counter, name));
+}
+
+export function drainPending(): void {
+  const pending = env().__pendingEvents ?? [];
+  env().__pendingEvents = [];
+  pending.forEach(track);
 }
 
 export function bindTrackedClicks(root: Document): void {

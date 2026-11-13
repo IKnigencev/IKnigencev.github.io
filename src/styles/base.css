@@ -161,10 +161,16 @@ a:hover .arrow,
   justify-content: space-between;
 }
 
-.site-footer nav {
+.site-footer nav,
+.site-footer__meta {
   display: flex;
   flex-wrap: wrap;
   gap: var(--space-1) var(--space-3);
+}
+
+.site-footer__meta {
+  margin: 0;
+  align-items: center;
 }
 
 .site-footer a {

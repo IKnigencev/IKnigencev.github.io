@@ -72,7 +72,7 @@ const year = new Date().getFullYear();
           {chapters.map((c) => <a href={c.href}>{c.title}</a>)}
           <a href="/obo-mne/">Обо мне</a>
         </nav>
-        <p>© {year} {AUTHOR} · <a href="/privacy/">Конфиденциальность</a> · <a href="/rss.xml">RSS</a></p>
+        <p class="site-footer__meta"><span>© {year} {AUTHOR}</span><a href="/privacy/">Конфиденциальность</a><a href="/rss.xml">RSS</a></p>
       </div>
     </footer>
 
@@ -88,9 +88,10 @@ const year = new Date().getFullYear();
       )
     }
     <script>
-      import { bindTrackedClicks, flushQueue } from "../lib/analytics";
+      import { bindTrackedClicks, drainPending, flushQueue } from "../lib/analytics";
 
       bindTrackedClicks(document);
+      drainPending();
       document.getElementById("goatcounter")?.addEventListener("load", flushQueue);
       flushQueue();
     </script>
