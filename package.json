@@ -1,0 +1,22 @@
+{
+  "name": "iknigencev-site",
+  "private": true,
+  "type": "module",
+  "engines": { "node": ">=22.23.4" },
+  "scripts": {
+    "dev": "astro dev",
+    "build": "astro build",
+    "preview": "astro preview",
+    "test": "vitest run tests/unit --passWithNoTests",
+    "test:build": "astro build && vitest run tests/build --passWithNoTests"
+  },
+  "dependencies": {
+    "astro": "^7.4.12",
+    "@astrojs/rss": "^4.0.19",
+    "@astrojs/sitemap": "^3.7.5"
+  },
+  "devDependencies": {
+    "vitest": "^5.1.0",
+    "gray-matter": "^4.0.3"
+  }
+}

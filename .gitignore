@@ -1,0 +1,7 @@
+node_modules/
+dist/
+.astro/
+.superpowers/
+docs/superpowers/
+content-guard.local.json
+.DS_Store
