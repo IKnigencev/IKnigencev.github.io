@@ -1,0 +1,77 @@
+---
+import "./form.css";
+import { forms } from "../data/forms";
+import { contacts } from "../data/contacts";
+import { telegramLink } from "../lib/forms";
+
+interface Props {
+  id?: string;
+  topic?: "razrabotka" | "ai" | "partnerstvo" | "drugoe";
+  title?: string;
+}
+
+const { id = "zayavka", topic = "razrabotka", title = "Заявка" } = Astro.props;
+const topics = [
+  { value: "razrabotka", label: "Разработка" },
+  { value: "ai", label: "AI-агенты" },
+  { value: "partnerstvo", label: "Партнёрство" },
+  { value: "drugoe", label: "Другое" },
+];
+const f = (name: string) => `${id}-${name}`;
+---
+
+<div class="form-root" data-form-root id={id}>
+  <h2>{title}</h2>
+  <noscript>
+    <p>Форма работает с включённым JavaScript. Напишите напрямую: <a href={contacts.telegramUrl}>Telegram {contacts.telegram}</a> или <a href={`mailto:${contacts.email}`}>{contacts.email}</a>.</p>
+  </noscript>
+  <form class="form" data-form="request" data-config={JSON.stringify(forms.request)} novalidate>
+    <div class="field">
+      <label for={f("name")}>Как к вам обращаться</label>
+      <input id={f("name")} name="name" autocomplete="name" required aria-describedby={f("name-error")} />
+      <span class="field__error" id={f("name-error")} data-error-for="name" aria-live="polite"></span>
+    </div>
+    <div class="field">
+      <label for={f("contact")}>Telegram, email или телефон</label>
+      <input id={f("contact")} name="contact" required aria-describedby={f("contact-error")} />
+      <span class="field__error" id={f("contact-error")} data-error-for="contact" aria-live="polite"></span>
+    </div>
+    <div class="field">
+      <label for={f("topic")}>Тема</label>
+      <select id={f("topic")} name="topic">
+        {topics.map((t) => <option value={t.value} selected={t.value === topic}>{t.label}</option>)}
+      </select>
+    </div>
+    <div class="field">
+      <label for={f("message")}>Что нужно сделать</label>
+      <textarea id={f("message")} name="message" maxlength="3000" required aria-describedby={f("message-error")}></textarea>
+      <span class="field__error" id={f("message-error")} data-error-for="message" aria-live="polite"></span>
+    </div>
+    <div class="trap" aria-hidden="true">
+      <label for={f("website")}>Сайт</label>
+      <input id={f("website")} name="website" tabindex="-1" autocomplete="off" />
+    </div>
+    <div class="field">
+      <label class="consent">
+        <input type="checkbox" name="consent" value="да" required aria-describedby={f("consent-error")} />
+        <span>Согласен на обработку имени и контакта, чтобы получить ответ. <a href="/privacy/">Политика конфиденциальности</a></span>
+      </label>
+      <span class="field__error" id={f("consent-error")} data-error-for="consent" aria-live="polite"></span>
+    </div>
+    <div class="form-actions">
+      <button class="button" type="submit">Отправить заявку</button>
+    </div>
+  </form>
+  <div data-when="sent" tabindex="-1" role="status">
+    <p><strong>Спасибо, заявка у меня.</strong> Отвечу в течение пары дней.</p>
+    <p>Если я не ответил за два дня, напишите в <a href={telegramLink("Здравствуйте, Иван. Я оставлял заявку на сайте: ")}>Telegram</a>.</p>
+  </div>
+  <div data-when="error" tabindex="-1" role="alert">
+    <p>Не получилось отправить заявку: похоже, пропала связь. Напишите мне в <a href={contacts.telegramUrl}>Telegram {contacts.telegram}</a> или на <a href={`mailto:${contacts.email}`}>{contacts.email}</a>.</p>
+  </div>
+</div>
+
+<script>
+  import { bindAllForms } from "../lib/form-client";
+  bindAllForms();
+</script>

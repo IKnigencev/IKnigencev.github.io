@@ -1,0 +1,120 @@
+.form-root {
+  max-width: 40rem;
+}
+
+.form {
+  display: grid;
+  gap: var(--space-3);
+  font-family: var(--font-sans);
+}
+
+.field {
+  display: grid;
+  gap: 0.35rem;
+}
+
+.field label,
+.field legend {
+  font-size: var(--step--1);
+  font-weight: 500;
+}
+
+.field input,
+.field textarea,
+.field select {
+  width: 100%;
+  min-height: 44px;
+  padding: 0.6em 0.75em;
+  border: 1px solid color-mix(in srgb, var(--ink) 30%, transparent);
+  border-radius: var(--radius);
+  background: var(--paper);
+  color: var(--ink);
+  font: inherit;
+  font-size: 1rem;
+}
+
+.field textarea {
+  min-height: 7.5rem;
+  resize: vertical;
+}
+
+.field input:focus-visible,
+.field textarea:focus-visible,
+.field select:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 1px;
+}
+
+.field [aria-invalid="true"] {
+  border-color: #b3261e;
+}
+
+.field__hint {
+  color: var(--muted);
+  font-size: var(--step--1);
+  margin: 0;
+}
+
+.field__error {
+  color: #b3261e;
+  font-size: var(--step--1);
+  min-height: 0;
+}
+
+@media (prefers-color-scheme: dark) {
+  .field [aria-invalid="true"] { border-color: #f2b8b5; }
+  .field__error { color: #f2b8b5; }
+}
+
+.consent {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: var(--space-1);
+  align-items: start;
+  font-size: var(--step--1);
+}
+
+.consent input {
+  width: 1.25rem;
+  height: 1.25rem;
+  margin: 0.15rem 0 0;
+  accent-color: var(--accent);
+}
+
+.trap {
+  position: absolute;
+  left: -10000px;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+}
+
+.form button[disabled] {
+  opacity: 0.6;
+  cursor: progress;
+}
+
+.form-root [data-when] {
+  display: none;
+  font-family: var(--font-sans);
+}
+
+.form-root[data-state="sent"] .form {
+  display: none;
+}
+
+.form-root[data-state="sent"] [data-when="sent"],
+.form-root[data-state="error"] [data-when="error"] {
+  display: grid;
+  gap: var(--space-2);
+}
+
+.form-root [data-when]:focus {
+  outline: none;
+}
+
+.form-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1);
+}
