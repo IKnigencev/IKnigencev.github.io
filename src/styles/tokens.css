@@ -13,14 +13,12 @@
   --focus: #2f5d8a;
 
   --ch-razrabotka: #c9d8e8;
-  --ch-ai: #e8cfc4;
-  --ch-zanachka: #f0e1b0;
+  --ch-proekty: #f0e1b0;
   --ch-psihologiya: #cfe0cc;
   --ch-zametki: #ecd4d9;
 
   --ribbon-razrabotka: #c9d8e8;
-  --ribbon-ai: #e8cfc4;
-  --ribbon-zanachka: #f0e1b0;
+  --ribbon-proekty: #f0e1b0;
   --ribbon-psihologiya: #cfe0cc;
   --ribbon-zametki: #ecd4d9;
 
@@ -63,8 +61,7 @@
     --focus: #9cc3ea;
 
     --ch-razrabotka: #2c3846;
-    --ch-ai: #43332c;
-    --ch-zanachka: #423a22;
+    --ch-proekty: #423a22;
     --ch-psihologiya: #2d3b2c;
     --ch-zametki: #432f35;
 

@@ -20,14 +20,14 @@ describe("home page", () => {
     }
   });
 
-  it("lists all five chapters in the table of contents", () => {
+  it("lists all chapters in the table of contents", () => {
     for (const c of chapters) expect(html).toContain(c.title);
     expect(html).toContain('id="oglavlenie"');
   });
 
   it("offers the four routes", () => {
     expect(html).toContain("Вы здесь, чтобы");
-    for (const href of ["/razrabotka/", "/ai/", "/psihologiya/", "/zametki/"]) {
+    for (const href of ["/razrabotka/", "/razrabotka/#ai", "/psihologiya/", "/zametki/"]) {
       expect(html).toMatch(new RegExp(`data-track="route-[a-z]+"[^>]*href="${href}"|href="${href}"[^>]*data-track="route-`));
     }
   });

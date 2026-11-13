@@ -2,7 +2,6 @@ export type Contacts = {
   telegram: string;
   telegramUrl: string;
   email: string;
-  phone?: string;
   github: string;
 };
 

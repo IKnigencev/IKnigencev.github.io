@@ -13,12 +13,12 @@ import { DEFAULT_QUESTION } from "../lib/cover";
       </div>
       <div class="book__cover">
         <span class="book__ribbon" aria-hidden="true"></span>
+        <p class="book__question" id="cover-question">{DEFAULT_QUESTION.text}</p>
         <h1 class="book__name">
           <span class="book__first">Иван</span> Книженцев<span class="visually-hidden">,</span>
           <span class="book__positioning ui">{POSITIONING}</span>
         </h1>
         <p class="book__fact ui">4 года коммерческой разработки · Челябинск</p>
-        <p class="book__question" id="cover-question">{DEFAULT_QUESTION.text}</p>
         <script is:inline define:vars={{ questions: coverQuestions }}>
           (function () {
             var total = questions.reduce(function (sum, q) { return sum + q.weight; }, 0);
@@ -98,6 +98,8 @@ import { DEFAULT_QUESTION } from "../lib/cover";
     padding: clamp(1.5rem, 7%, 3rem) clamp(1.25rem, 8%, 3rem) clamp(1.5rem, 7%, 3rem) clamp(2rem, 13%, 4rem);
     background:
       linear-gradient(90deg, rgb(0 0 0 / 0.22) 0 3%, rgb(255 255 255 / 0.08) 3% 3.6%, transparent 3.6%),
+      radial-gradient(120% 80% at 20% 0%, rgb(255 255 255 / 0.12), transparent 60%),
+      linear-gradient(180deg, transparent 55%, rgb(0 0 0 / 0.14)),
       var(--cover);
     color: var(--cover-ink);
     box-shadow: var(--shadow-page);
@@ -105,7 +107,18 @@ import { DEFAULT_QUESTION } from "../lib/cover";
     backface-visibility: hidden;
   }
 
+  .book__cover::after {
+    content: "";
+    position: absolute;
+    inset: clamp(0.75rem, 3%, 1.1rem) clamp(0.75rem, 3%, 1.1rem) clamp(0.75rem, 3%, 1.1rem) calc(3.6% + clamp(0.75rem, 3%, 1.1rem));
+    border: 1px solid color-mix(in srgb, var(--cover-ink) 28%, transparent);
+    border-radius: 2px 8px 8px 2px;
+    pointer-events: none;
+  }
+
   .book__ribbon {
+    z-index: 1;
+    filter: drop-shadow(0 2px 2px rgb(0 0 0 / 0.25));
     position: absolute;
     top: 0;
     right: 16%;
@@ -115,11 +128,10 @@ import { DEFAULT_QUESTION } from "../lib/cover";
     clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 86%, 0 100%);
   }
 
-  :global(html[data-highlight="ai"]) .book__ribbon { background: var(--ribbon-ai); }
   :global(html[data-highlight="zametki"]) .book__ribbon { background: var(--ribbon-zametki); }
   :global(html[data-highlight="psihologiya"]) .book__ribbon { background: var(--ribbon-psihologiya); }
   :global(html[data-highlight="kontakty"]) .book__ribbon,
-  :global(html[data-highlight="obo-mne"]) .book__ribbon { background: var(--ribbon-zanachka); }
+  :global(html[data-highlight="obo-mne"]) .book__ribbon { background: var(--ribbon-proekty); }
 
   .book__name {
     margin: auto 0 0;
@@ -150,9 +162,10 @@ import { DEFAULT_QUESTION } from "../lib/cover";
   }
 
   .book__question {
-    margin: auto 0 0;
-    min-height: 2.9em;
-    font-size: var(--step-1);
+    margin: 0;
+    padding-right: calc(12% + 24px);
+    min-height: 3.9em;
+    font-size: clamp(1.35rem, 1rem + 1.6vw, 1.9rem);
     font-style: italic;
     line-height: 1.35;
     text-wrap: balance;

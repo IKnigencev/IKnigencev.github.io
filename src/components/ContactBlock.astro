@@ -8,13 +8,11 @@ interface Props {
 }
 
 const { telegramText = "Здравствуйте, Иван. ", trackPage } = Astro.props;
-const phoneHref = contacts.phone ? `tel:${contacts.phone.replace(/[^+\d]/g, "")}` : null;
 ---
 
 <ul class="contacts ui">
   <li><span class="muted">Telegram</span><a href={telegramLink(telegramText)} data-track={`tg-click-${trackPage}`}>{contacts.telegram}</a></li>
   <li><span class="muted">Email</span><a href={`mailto:${contacts.email}`}>{contacts.email}</a></li>
-  {phoneHref && <li><span class="muted">Телефон</span><a href={phoneHref}>{contacts.phone}</a></li>}
   <li><span class="muted">GitHub</span><a href={contacts.github}>IKnigencev</a></li>
 </ul>
 

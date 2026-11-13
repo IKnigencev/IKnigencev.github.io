@@ -64,12 +64,12 @@ const year = new Date().getFullYear();
     <a class="skip-link" href="#content">К содержанию</a>
     <header class="site-header ui">
       <div class="wrap site-header__row">
-        <a class="site-header__brand" href="/">Книженцев</a>
+        <a class="site-header__brand" href="/" aria-label="IKnigencev, на главную">IKnigencev</a>
         <nav class="site-header__nav" aria-label="Главы">
           {chapters.map((c) => <a href={c.href} aria-current={Astro.url.pathname.startsWith(c.href) ? "page" : undefined}>{c.title}</a>)}
         </nav>
         <a class="site-header__toc" href="/#oglavlenie">Оглавление</a>
-        <a class="button site-header__action" href="/obo-mne/#zayavka">Написать</a>
+        <a class="button button--quiet site-header__action" href="/obo-mne/#zayavka">Написать</a>
       </div>
     </header>
     <main id="content">

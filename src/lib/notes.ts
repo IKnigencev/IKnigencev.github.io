@@ -17,9 +17,9 @@ const DAY_LABEL_LIMIT = 45;
 
 const DEFAULT_CTA: Record<Rubric, Cta> = {
   razrabotka: { label: "Обсудить проект", href: "/razrabotka/#zayavka" },
-  ai: { label: "Настроить агентов", href: "/ai/#zayavka" },
+  ai: { label: "Настроить агентов", href: "/razrabotka/#zayavka" },
   psihologiya: { label: "Познакомиться", href: "/psihologiya/#vstrecha" },
-  znaniya: { label: "Узнать о Заначке", href: "/zanachka/" },
+  znaniya: { label: "Узнать о Заначке", href: "/proekty/" },
 };
 
 const MONTHS_PREPOSITIONAL = [

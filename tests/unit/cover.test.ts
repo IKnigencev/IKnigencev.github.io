@@ -3,7 +3,7 @@ import { chapters } from "../../src/data/chapters";
 import { coverQuestions } from "../../src/data/cover-questions";
 import { DEFAULT_QUESTION, pickQuestion } from "../../src/lib/cover";
 
-const CHAPTER_IDS = ["razrabotka", "ai", "zanachka", "psihologiya", "zametki", "kontakty", "obo-mne"];
+const CHAPTER_IDS = ["razrabotka", "proekty", "psihologiya", "zametki", "kontakty", "obo-mne"];
 
 describe("coverQuestions", () => {
   it("has six questions with weights summing to 10", () => {
@@ -39,13 +39,12 @@ describe("pickQuestion", () => {
 });
 
 describe("chapters", () => {
-  it("lists five numbered chapters in order", () => {
+  it("lists four numbered chapters in order", () => {
     expect(chapters.map((c) => [c.n, c.href])).toEqual([
       [1, "/razrabotka/"],
-      [2, "/ai/"],
-      [3, "/zanachka/"],
-      [4, "/psihologiya/"],
-      [5, "/zametki/"],
+      [2, "/proekty/"],
+      [3, "/psihologiya/"],
+      [4, "/zametki/"],
     ]);
   });
 });

@@ -70,9 +70,9 @@ describe("relatedOther", () => {
 describe("ctaFor", () => {
   it("maps rubrics to default actions", () => {
     expect(ctaFor(a)).toEqual({ label: "Обсудить проект", href: "/razrabotka/#zayavka" });
-    expect(ctaFor(b)).toEqual({ label: "Настроить агентов", href: "/ai/#zayavka" });
+    expect(ctaFor(b)).toEqual({ label: "Настроить агентов", href: "/razrabotka/#zayavka" });
     expect(ctaFor(note("p", "2026-01-01", "psihologiya"))).toEqual({ label: "Познакомиться", href: "/psihologiya/#vstrecha" });
-    expect(ctaFor(d)).toEqual({ label: "Узнать о Заначке", href: "/zanachka/" });
+    expect(ctaFor(d)).toEqual({ label: "Узнать о Заначке", href: "/proekty/" });
   });
 
   it("uses the note's own cta when set", () => {

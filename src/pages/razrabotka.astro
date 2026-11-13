@@ -35,7 +35,7 @@ const cases = [
 
 <Base
   title={`Разработка: backend на Ruby и Go — ${AUTHOR}`}
-  description="Senior backend-разработчик на Ruby и Go: антифрод и платежи в Umbrellio, SaaS-аналитика в Билайн (Callibri), маркетплейс GGSEL. Кейсы с цифрами, резюме и заявка на проект."
+  description="Senior backend-разработчик на Ruby и Go: антифрод и платежи в Umbrellio, SaaS-аналитика в Билайн (Callibri), маркетплейс GGSEL. Кейсы с цифрами, настройка AI-агентов для разработчиков, резюме и заявка на проект."
 >
   <div class="wrap">
     <ChapterHead n={1} title="Разработка" chapter="razrabotka">
@@ -70,6 +70,32 @@ const cases = [
           ))
         }
       </ul>
+    </section>
+
+    <section class="chapter-section split" id="ai" aria-labelledby="ai-title">
+      <div>
+        <h2 id="ai-title">AI-агенты для разработчика</h2>
+        <p>
+          Настраиваю AI-агентов под отдельного разработчика: под его стек, трекер и правила команды. Агенты берут на
+          себя путь от задачи до ревью, а решения остаются за человеком.
+        </p>
+        <ol class="steps">
+          <li><span>Агент разбирает задачу из трекера и изучает код, который она затрагивает.</span></li>
+          <li><span>Предлагает решение по паттернам вашего проекта.</span></li>
+          <li><span>Пишет реализацию с тестами.</span></li>
+          <li><span>Агенты-ревьюеры проверяют код по стилю команды до того, как его увидит ревьюер-человек.</span></li>
+          <li><span>Отдельно проверяются QA и тест-план, эпики раскладываются на задачи по вашим шаблонам.</span></li>
+        </ol>
+        <div class="chapter-actions">
+          <a class="button button--quiet" href="#zayavka" data-track="cta-ai">Настроить агентов</a>
+        </div>
+      </div>
+      <div class="note-box" style="--ch: var(--ch-razrabotka)">
+        <h3>Где живут код и данные</h3>
+        <p>Код и данные не покидают систем, которые разрешены у вас в компании. Настройка учитывает это с первого шага.</p>
+        <h3>Для команды</h3>
+        <p>Тот же подход можно развернуть на команду: общие правила, общие агенты-ревьюеры, единые шаблоны задач.</p>
+      </div>
     </section>
 
     <section class="chapter-section" aria-labelledby="experience-title">
@@ -111,19 +137,6 @@ const cases = [
       </div>
     </section>
 
-    <section class="chapter-section" data-projects aria-labelledby="projects-title">
-      <h2 id="projects-title">Проекты</h2>
-      <h3>GGSEL</h3>
-      <p>Маркетплейс цифровых товаров, 7M+ MAU, Ruby и Go. Что сделано:</p>
-      <ul>
-        <li>около 10 интеграций с платёжными системами;</li>
-        <li>премодерация товаров перед публикацией на витрине;</li>
-        <li>система рекламных ставок, где продавцы продвигают товары на выбранные даты;</li>
-        <li>аналитика на ClickHouse;</li>
-        <li>стандарты разработки для команды: код-стайл, линтеры, строгий CI, работа с производительностью;</li>
-        <li>проработка проектов разного масштаба и собственные продуктовые предложения.</li>
-      </ul>
-    </section>
 
     <section class="chapter-section split" aria-label="Связаться">
       <RequestForm topic="razrabotka" title="Обсудить проект" />

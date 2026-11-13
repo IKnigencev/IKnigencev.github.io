@@ -15,7 +15,7 @@ const { notes } = Astro.props;
     {
       notes.map((n) => (
         <li>
-          <a class="fresh__card" href={`/zametki/${n.slug}/`} style={`--ch: var(--ch-${n.rubric === "znaniya" ? "zanachka" : n.rubric === "psihologiya" ? "psihologiya" : n.rubric === "ai" ? "ai" : "razrabotka"})`}>
+          <a class="fresh__card" href={`/zametki/${n.slug}/`} style={`--ch: var(--ch-${n.rubric === "znaniya" ? "proekty" : n.rubric === "psihologiya" ? "psihologiya" : "razrabotka"})`}>
             <span class="fresh__meta ui">
               {RUBRIC_LABEL[n.rubric]} · {readingMinutes(n.body)} мин
             </span>

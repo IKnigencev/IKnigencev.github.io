@@ -14,7 +14,7 @@ const { highlight, summary, lastDate } = Astro.props;
 
 const routes = [
   { text: "нанять или позвать в проект", href: "/razrabotka/", chapter: "razrabotka" },
-  { text: "настроить агентов под себя", href: "/ai/", chapter: "ai" },
+  { text: "настроить агентов под себя", href: "/razrabotka/#ai", chapter: "razrabotka" },
   { text: "поговорить о себе", href: "/psihologiya/", chapter: "psihologiya" },
   { text: "просто почитать", href: "/zametki/", chapter: "zametki" },
 ];
@@ -125,8 +125,8 @@ const dateLabel = lastDate?.toLocaleDateString("ru-RU", { day: "numeric", month:
   }
 
   .lead {
-    font-size: var(--step-1);
-    line-height: 1.45;
+    font-size: clamp(1.15rem, 1.05rem + 0.35vw, 1.35rem);
+    line-height: 1.55;
   }
 
   .facts {
@@ -178,7 +178,7 @@ const dateLabel = lastDate?.toLocaleDateString("ru-RU", { day: "numeric", month:
   :global(html[data-highlight="kontakty"]) .page--title,
   :global(html[data-highlight="obo-mne"]) .page--title,
   :global(html:not([data-highlight])) .page--title[data-default] {
-    background: color-mix(in srgb, var(--ch-zanachka) 35%, transparent);
+    background: color-mix(in srgb, var(--ch-proekty) 35%, transparent);
   }
 
   .toc {
@@ -234,8 +234,7 @@ const dateLabel = lastDate?.toLocaleDateString("ru-RU", { day: "numeric", month:
   }
 
   :global(html[data-highlight="razrabotka"]) .toc li[data-chapter="razrabotka"],
-  :global(html[data-highlight="ai"]) .toc li[data-chapter="ai"],
-  :global(html[data-highlight="zanachka"]) .toc li[data-chapter="zanachka"],
+  :global(html[data-highlight="proekty"]) .toc li[data-chapter="proekty"],
   :global(html[data-highlight="psihologiya"]) .toc li[data-chapter="psihologiya"],
   :global(html[data-highlight="zametki"]) .toc li[data-chapter="zametki"],
   :global(html:not([data-highlight])) .toc li[data-default] {
