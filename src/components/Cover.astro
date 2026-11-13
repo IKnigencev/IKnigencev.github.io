@@ -13,8 +13,11 @@ import { DEFAULT_QUESTION } from "../lib/cover";
       </div>
       <div class="book__cover">
         <span class="book__ribbon" aria-hidden="true"></span>
-        <h1 class="book__name"><span class="book__first">Иван</span> Книженцев</h1>
-        <p class="book__positioning ui">{POSITIONING}</p>
+        <h1 class="book__name">
+          <span class="book__first">Иван</span> Книженцев<span class="visually-hidden">,</span>
+          <span class="book__positioning ui">{POSITIONING}</span>
+        </h1>
+        <p class="book__fact ui">4 года коммерческой разработки · Челябинск</p>
         <p class="book__question" id="cover-question">{DEFAULT_QUESTION.text}</p>
         <script is:inline define:vars={{ questions: coverQuestions }}>
           (function () {
@@ -40,7 +43,7 @@ import { DEFAULT_QUESTION } from "../lib/cover";
     </div>
     <div class="cover-hint ui">
       <span class="muted">Листайте</span>
-      <a href="#oglavlenie" data-track="cover-toc">Оглавление</a>
+      <a class="button button--quiet" href="#oglavlenie" data-track="cover-toc">Открыть оглавление</a>
     </div>
   </div>
 </section>
@@ -51,8 +54,8 @@ import { DEFAULT_QUESTION } from "../lib/cover";
   }
 
   .cover-stage {
-    min-height: 100svh;
-    max-height: 100svh;
+    min-height: calc(100svh - 4rem);
+    max-height: calc(100svh - 4rem);
     display: grid;
     grid-template-rows: 1fr auto;
     justify-items: center;
@@ -64,7 +67,7 @@ import { DEFAULT_QUESTION } from "../lib/cover";
 
   .book {
     position: relative;
-    width: min(100%, 30rem, calc((100svh - 9rem) * 0.72));
+    width: min(100%, 30rem, calc((100svh - 13rem) * 0.72));
     aspect-ratio: 5 / 7;
   }
 
@@ -130,13 +133,20 @@ import { DEFAULT_QUESTION } from "../lib/cover";
     font-size: 0.42em;
     font-weight: 400;
     letter-spacing: 0;
-    opacity: 0.85;
     margin-bottom: 0.4em;
   }
 
   .book__positioning {
-    margin: var(--space-2) 0 0;
+    display: block;
+    margin-top: var(--space-2);
+    font-size: var(--step--1);
     font-weight: 500;
+    letter-spacing: 0.01em;
+    line-height: 1.4;
+  }
+
+  .book__fact {
+    margin: var(--space-1) 0 0;
   }
 
   .book__question {

@@ -80,9 +80,8 @@ const dateLabel = lastDate?.toLocaleDateString("ru-RU", { day: "numeric", month:
       }
     </ol>
   </div>
+  <p class="worked ui muted">Работал и учился: Билайн · Umbrellio · GGSEL · УрФУ</p>
 </section>
-
-<p class="worked wrap ui muted">Работал и учился: Билайн · Umbrellio · GGSEL · УрФУ</p>
 
 <script>
   import { freshnessLabel } from "../lib/notes";
@@ -225,7 +224,7 @@ const dateLabel = lastDate?.toLocaleDateString("ru-RU", { day: "numeric", month:
 
   .toc__promise {
     margin: 0;
-    color: var(--muted);
+    color: var(--ink);
     font-size: var(--step--1);
     font-family: var(--font-sans);
   }
@@ -244,7 +243,10 @@ const dateLabel = lastDate?.toLocaleDateString("ru-RU", { day: "numeric", month:
   }
 
   .worked {
-    margin-top: var(--space-3);
+    grid-column: 1 / -1;
+    margin: 0;
+    padding: var(--space-2) var(--space-3);
+    border-top: 1px solid var(--rule);
     text-align: center;
     max-width: none;
   }
