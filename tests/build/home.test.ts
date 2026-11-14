@@ -1,44 +1,47 @@
 import { describe, expect, it } from "vitest";
-import { chapters } from "../../src/data/chapters";
 import { coverQuestions } from "../../src/data/cover-questions";
 import { DEFAULT_QUESTION } from "../../src/lib/cover";
-import { FRESH_MIN, published } from "../../src/lib/notes";
-import { notesFromDisk, page, showDrafts } from "./helpers";
+import { page } from "./helpers";
 
 const html = page("index.html");
 
-describe("home page", () => {
-  it("renders the default cover question and the positioning line", () => {
+describe("главная", () => {
+  it("показывает вопрос по умолчанию и строку позиционирования", () => {
     expect(html).toContain(DEFAULT_QUESTION.text);
     expect(html).toContain("Senior Backend · Ruby &amp; Go");
   });
 
-  it("ships every cover question with its weight for the client script", () => {
+  it("передаёт скрипту все вопросы обложки с весами", () => {
     for (const q of coverQuestions) {
       expect(html).toContain(q.text);
       expect(html).toContain(`"weight":${q.weight}`);
     }
   });
 
-  it("lists all chapters in the table of contents", () => {
-    for (const c of chapters) expect(html).toContain(c.title);
-    expect(html).toContain('id="oglavlenie"');
+  it("содержит ровно один h1 с фамилией", () => {
+    expect(html.match(/<h1[\s>]/g)).toHaveLength(1);
+    expect(html).toMatch(/<h1[^>]*>(?:(?!<\/h1>)[\s\S])*Книженцев(?:(?!<\/h1>)[\s\S])*<\/h1>/);
   });
 
-  it("offers the four routes", () => {
-    expect(html).toContain("Вы здесь, чтобы");
-    for (const href of ["/razrabotka/", "/razrabotka/#ai", "/psihologiya/", "/zametki/"]) {
-      expect(html).toMatch(new RegExp(`data-track="route-[a-z]+"[^>]*href="${href}"|href="${href}"[^>]*data-track="route-`));
+  it("выводит полосу глав с путями и data-go", () => {
+    for (const href of ["/razrabotka/", "/proekty/", "/psihologiya/", "/zametki/"]) {
+      expect(html).toMatch(new RegExp(`<a[^>]*href="${href}"[^>]*data-go="[a-z-]+"`));
     }
+    expect(html).toMatch(/<a[^>]*href="\/#oglavlenie"[^>]*data-go="oglavlenie"/);
   });
 
-  it("describes the person in JSON-LD", () => {
+  it("не грузит скрипты с CDN и GSAP", () => {
+    expect(html).not.toMatch(/unpkg\.com|cdnjs|gsap/i);
+  });
+
+  it("не ставит инлайновых стилей на страницы книги", () => {
+    const pages = html.match(/<div[^>]*class="page[\s"][^>]*>/g) ?? [];
+    expect(pages.length).toBeGreaterThan(0);
+    for (const tag of pages) expect(tag).not.toMatch(/\sstyle=/);
+  });
+
+  it("описывает человека в JSON-LD", () => {
     expect(html).toMatch(/"@type":"Person"/);
     expect(html).toContain('"@id":"https://iknigencev.github.io/#person"');
-  });
-
-  it("shows fresh chapters only when enough notes are published", () => {
-    const enough = published(notesFromDisk(), showDrafts).length >= FRESH_MIN;
-    expect(html.includes("data-fresh")).toBe(enough);
   });
 });

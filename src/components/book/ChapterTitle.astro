@@ -1,0 +1,15 @@
+---
+import type { BookEntry } from "../../lib/book";
+
+interface Props {
+  chapter: string;
+  start: BookEntry;
+  class?: string;
+  id?: string;
+}
+
+const { chapter, start, class: className, id } = Astro.props;
+const Tag = chapter === start ? "h1" : "h2";
+---
+
+<Tag class={className} id={id}><slot /></Tag>

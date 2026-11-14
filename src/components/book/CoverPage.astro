@@ -1,0 +1,60 @@
+---
+import BookPage from "./BookPage.astro";
+import ChapterTitle from "./ChapterTitle.astro";
+import { chapters } from "../../data/chapters";
+import { coverQuestions } from "../../data/cover-questions";
+import { POSITIONING } from "../../data/site";
+import { ENTRY_PATH, type BookEntry } from "../../lib/book";
+import { DEFAULT_QUESTION } from "../../lib/cover";
+
+interface Props {
+  start: BookEntry;
+}
+
+const { start } = Astro.props;
+
+const ABOUT_LINK = { label: "Обо мне", href: ENTRY_PATH["obo-mne"], go: "obo-mne" };
+const links: Record<string, { label: string; href: string; go: string }> = {
+  ...Object.fromEntries(
+    chapters.map((c) => [
+      c.id,
+      { label: `Глава ${String(c.n).padStart(2, "0")} · ${c.title}`, href: c.href, go: c.id },
+    ]),
+  ),
+  "obo-mne": ABOUT_LINK,
+  kontakty: ABOUT_LINK,
+};
+const defaultLink = links[DEFAULT_QUESTION.chapter];
+---
+
+<BookPage chapter="oblozhka" side="right" kind="cover">
+  <p class="cover__q" id="q">{DEFAULT_QUESTION.text}</p>
+  <a class="cover__link" id="q-link" href={defaultLink.href} data-go={defaultLink.go} data-track="cover-question">{defaultLink.label}</a>
+  <script is:inline define:vars={{ questions: coverQuestions, links }}>
+    (function () {
+      var total = questions.reduce(function (sum, q) { return sum + q.weight; }, 0);
+      var point = Math.random() * total;
+      var index = questions.length - 1;
+      for (var i = 0; i < questions.length; i++) {
+        point -= questions[i].weight;
+        if (point < 0) { index = i; break; }
+      }
+      try {
+        var saved = sessionStorage.getItem("cover-q");
+        if (saved !== null && questions[Number(saved)]) index = Number(saved);
+        else sessionStorage.setItem("cover-q", String(index));
+      } catch (e) {}
+      var q = questions[index];
+      var link = links[q.chapter];
+      var anchor = document.getElementById("q-link");
+      document.getElementById("q").textContent = q.text;
+      anchor.textContent = link.label;
+      anchor.href = link.href;
+      anchor.dataset.go = link.go;
+      document.documentElement.dataset.highlight = q.chapter;
+      (window.__pendingEvents = window.__pendingEvents || []).push("cover-q-" + index);
+    })();
+  </script>
+  <ChapterTitle chapter="home" start={start} class="cover__name"><small>Иван</small> Книженцев</ChapterTitle>
+  <p class="cover__pos">{POSITIONING}</p>
+</BookPage>

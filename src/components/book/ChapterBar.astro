@@ -1,0 +1,127 @@
+---
+import { existsSync } from "node:fs";
+import { join } from "node:path";
+import { chapters } from "../../data/chapters";
+import { ENTRY_PATH, entryFromPath, type BookEntry } from "../../lib/book";
+
+const current = entryFromPath(Astro.url.pathname);
+const hasResume = existsSync(join(process.cwd(), "public", "resume.pdf"));
+---
+
+<header class="bar">
+  <a class="bar__brand" href="/">IKnigencev</a>
+  <nav class="chapters" aria-label="Главы">
+    <a href="/#oglavlenie" data-go="oglavlenie">Оглавление</a>
+    {
+      chapters.map((c) => (
+        <a href={ENTRY_PATH[c.id as BookEntry]} data-go={c.id} aria-current={current === c.id ? "true" : undefined}>
+          <i>{String(c.n).padStart(2, "0")}</i> {c.title}
+        </a>
+      ))
+    }
+    <span class="chapters__rule" aria-hidden="true"></span>
+    {hasResume && <a class="chapters__quiet" href="/resume.pdf" data-track="resume-pdf">Резюме</a>}
+    <a class="chapters__quiet" href="/obo-mne/#zayavka" data-dialog="request">Написать</a>
+  </nav>
+</header>
+
+<style>
+  .bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 14px clamp(16px, 4vw, 40px);
+    min-width: 0;
+  }
+
+  .bar__brand {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    font-family: var(--font-head);
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    color: #e9efeb;
+    text-decoration: none;
+  }
+
+  .chapters {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    min-width: 0;
+  }
+
+  .chapters a {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    min-height: 44px;
+    padding: 0 14px;
+    font: 500 14px/1 var(--font-text);
+    color: #93a39a;
+    text-decoration: none;
+    border-radius: 999px;
+    white-space: nowrap;
+    transition: color 0.25s, background 0.25s;
+  }
+
+  .chapters i {
+    font: 500 12px/1 var(--font-head);
+    font-style: normal;
+    letter-spacing: 0.06em;
+    color: var(--muted-dark);
+  }
+
+  .chapters a:hover {
+    color: #e9efeb;
+  }
+
+  .chapters a[aria-current="true"] {
+    color: #e9efeb;
+    background: #17221d;
+  }
+
+  .chapters a[aria-current="true"] i {
+    color: var(--violet-dark);
+  }
+
+  .chapters__rule {
+    flex: none;
+    width: 1px;
+    height: 20px;
+    margin-inline: 8px;
+    background: #2a3a33;
+  }
+
+  .chapters .chapters__quiet {
+    color: var(--muted-dark);
+  }
+
+  @media (max-width: 860px) {
+    .bar {
+      flex-direction: column;
+      align-items: stretch;
+      gap: 4px;
+      padding-bottom: 4px;
+    }
+
+    .chapters {
+      overflow-x: auto;
+      scrollbar-width: none;
+      margin-inline: -16px;
+      padding-inline: 12px;
+      scroll-padding-inline: 16px;
+    }
+
+    .chapters::-webkit-scrollbar {
+      display: none;
+    }
+
+    .chapters a {
+      padding: 0 12px;
+      font-size: 13px;
+    }
+  }
+</style>

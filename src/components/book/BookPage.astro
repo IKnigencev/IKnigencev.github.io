@@ -1,0 +1,19 @@
+---
+interface Props {
+  chapter: string;
+  side: "left" | "right";
+  kind?: "paper" | "endpaper" | "cover";
+  id?: string;
+}
+
+const { chapter, side, kind = "paper", id } = Astro.props;
+---
+
+<div
+  class:list={["page", `page--${side}`, { "page--hard cover": kind === "cover", endpaper: kind === "endpaper" }]}
+  id={id}
+  data-chapter={chapter}
+  data-density={kind === "cover" ? "hard" : undefined}
+>
+  <div class="page__in"><slot /></div>
+</div>

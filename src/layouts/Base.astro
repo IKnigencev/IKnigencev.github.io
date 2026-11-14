@@ -8,7 +8,7 @@ import tekturCyrillic from "@fontsource-variable/tektur/files/tektur-cyrillic-wg
 import onestLatin from "@fontsource-variable/onest/files/onest-latin-wght-normal.woff2?url";
 import onestCyrillic from "@fontsource-variable/onest/files/onest-cyrillic-wght-normal.woff2?url";
 import { goatcounterCode, googleVerification, yandexVerification } from "../data/analytics";
-import { chapters } from "../data/chapters";
+import ChapterBar from "../components/book/ChapterBar.astro";
 import { AUTHOR, SITE_URL } from "../data/site";
 
 interface Props {
@@ -16,13 +16,13 @@ interface Props {
   description: string;
   ogImage?: string;
   jsonLd?: object;
+  book?: boolean;
 }
 
-const { title, description, ogImage = "/og.png", jsonLd } = Astro.props;
+const { title, description, ogImage = "/og.png", jsonLd, book = false } = Astro.props;
 const canonical = new URL(Astro.url.pathname, SITE_URL).href;
 const ogImageUrl = new URL(ogImage, SITE_URL).href;
 const jsonLdText = jsonLd ? JSON.stringify(jsonLd).replace(/</g, "\\u003c") : null;
-const year = new Date().getFullYear();
 ---
 
 <!doctype html>
@@ -30,6 +30,22 @@ const year = new Date().getFullYear();
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
+    {
+      book && (
+        <script is:inline>
+          (function () {
+            var root = document.documentElement;
+            root.classList.add("book-on");
+            setTimeout(function () {
+              if (root.classList.contains("book-ready")) return;
+              root.classList.remove("book-on");
+              (window.__pendingEvents = window.__pendingEvents || []).push("book-fallback");
+              document.dispatchEvent(new Event("book-fallback"));
+            }, 3000);
+          })();
+        </script>
+      )
+    }
     <title>{title}</title>
     <meta name="description" content={description} />
     <link rel="canonical" href={canonical} />
@@ -64,29 +80,10 @@ const year = new Date().getFullYear();
   </head>
   <body>
     <a class="skip-link" href="#content">К содержанию</a>
-    <header class="site-header ui">
-      <div class="wrap site-header__row">
-        <a class="site-header__brand" href="/" aria-label="IKnigencev, на главную">IKnigencev</a>
-        <nav class="site-header__nav" aria-label="Главы">
-          {chapters.map((c) => <a href={c.href} aria-current={Astro.url.pathname.startsWith(c.href) ? "page" : undefined}>{c.title}</a>)}
-        </nav>
-        <a class="site-header__toc" href="/#oglavlenie">Оглавление</a>
-        <a class="button button--quiet site-header__action" href="/obo-mne/#zayavka">Написать</a>
-      </div>
-    </header>
+    <ChapterBar />
     <main id="content">
       <slot />
     </main>
-    <footer class="site-footer ui">
-      <div class="wrap site-footer__row">
-        <nav aria-label="Главы">
-          <a href="/">Оглавление</a>
-          {chapters.map((c) => <a href={c.href}>{c.title}</a>)}
-          <a href="/obo-mne/">Обо мне</a>
-        </nav>
-        <p class="site-footer__meta"><span>© {year} {AUTHOR}</span><a href="/privacy/">Конфиденциальность</a><a href="/rss.xml">RSS</a></p>
-      </div>
-    </footer>
 
     {
       goatcounterCode && (
@@ -104,6 +101,7 @@ const year = new Date().getFullYear();
 
       bindTrackedClicks(document);
       drainPending();
+      document.addEventListener("book-fallback", drainPending);
       document.getElementById("goatcounter")?.addEventListener("load", flushQueue);
       flushQueue();
     </script>

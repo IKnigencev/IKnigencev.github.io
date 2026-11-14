@@ -1,0 +1,247 @@
+import { PageFlip } from "page-flip/dist/js/page-flip.module.js";
+import {
+  activeChapters,
+  chapterLabel,
+  chapterPath,
+  createGestureGate,
+  entryFromHash,
+  isTypingTarget,
+  spreadChapter,
+} from "./book";
+
+declare global {
+  interface Window {
+    __book?: PageFlip;
+  }
+}
+
+const NEXT_KEYS = ["ArrowRight", "ArrowDown", "PageDown", " "];
+const PREV_KEYS = ["ArrowLeft", "ArrowUp", "PageUp"];
+const WHEEL_MIN_DELTA = 8;
+const SWIPE_MIN_DISTANCE = 40;
+
+export function initBook(): void {
+  const root = document.documentElement;
+  const book = document.getElementById("book");
+  const stage = document.querySelector<HTMLElement>(".stage");
+  if (!book || !stage || !root.classList.contains("book-on")) return;
+
+  const pages = [...book.querySelectorAll<HTMLElement>(".page")];
+  const lastIndex = pages.length - 1;
+  const reduceMotion = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const label = document.getElementById("label");
+  const labelText = label?.querySelector<HTMLElement>("[data-label-text]");
+  const labelPosition = label?.querySelector<HTMLElement>("[data-label-position]");
+  const hint = document.getElementById("hint");
+  const chapterNav = document.querySelector<HTMLElement>(".chapters");
+  const chapterLinks = [...document.querySelectorAll<HTMLAnchorElement>(".chapters a[data-go]")];
+
+  const flip = new PageFlip(book, {
+    width: 440,
+    height: 616,
+    size: "stretch",
+    minWidth: 260,
+    maxWidth: 520,
+    minHeight: 364,
+    maxHeight: 728,
+    showCover: true,
+    usePortrait: true,
+    mobileScrollSupport: false,
+    maxShadowOpacity: 0.45,
+    disableFlipByClick: true,
+    flippingTime: reduceMotion ? 1 : 1000,
+    drawShadow: true,
+    startPage: Number(book.dataset.startIndex) || 0,
+  });
+  flip.loadFromHTML(pages);
+
+  let laidOut = false;
+  new ResizeObserver(() => {
+    flip.update();
+    if (laidOut) return;
+    laidOut = true;
+    requestAnimationFrame(() => root.classList.add("book-ready"));
+  }).observe(book);
+
+  const isPortrait = () => flip.getOrientation() === "portrait";
+  const firstPageOf = (chapter: string) => pages.findIndex((page) => page.dataset.chapter === chapter);
+  const spreadOf = (index: number) => {
+    if (isPortrait()) return { right: index, left: -1 };
+    const right = Math.min(index + (index % 2), lastIndex);
+    return { right, left: right - 1 };
+  };
+
+  let focusAfterFlip = false;
+
+  const setClosed = (index: number | null) => {
+    const landscape = !isPortrait();
+    book.classList.toggle("is-closed-front", landscape && index === 0);
+    book.classList.toggle("is-closed-back", landscape && index === lastIndex);
+  };
+
+  const markChapters = (active: string[]) => {
+    for (const link of chapterLinks) {
+      const isActive = active.includes(link.dataset.go ?? "");
+      if (isActive) link.setAttribute("aria-current", "true");
+      else link.removeAttribute("aria-current");
+      if (isActive && chapterNav && chapterNav.scrollWidth > chapterNav.clientWidth) {
+        chapterNav.scrollTo({
+          left: link.offsetLeft - (chapterNav.clientWidth - link.offsetWidth) / 2,
+          behavior: reduceMotion ? "auto" : "smooth",
+        });
+      }
+    }
+  };
+
+  const showPosition = (index: number) => {
+    const { right, left } = spreadOf(index);
+    const rightChapter = pages[right]?.dataset.chapter;
+    const leftChapter = pages[left]?.dataset.chapter;
+    const chapter = spreadChapter(rightChapter, leftChapter, pages[right]?.classList.contains("endpaper") ?? false) ?? "";
+    if (labelText) labelText.textContent = chapterLabel(chapter);
+    if (labelPosition) labelPosition.textContent = `, страница ${index + 1} из ${pages.length}`;
+    label?.classList.toggle("is-tagline", chapter === "oblozhka");
+    markChapters(activeChapters(rightChapter, leftChapter));
+    const path = chapterPath(chapter);
+    if (location.pathname !== path || location.hash) history.replaceState(history.state, "", path);
+  };
+
+  const focusHeading = (index: number) => {
+    const { right, left } = spreadOf(index);
+    const heading = [index, left, right]
+      .map((i) => pages[i]?.querySelector<HTMLElement>("h1, h2"))
+      .find((el): el is HTMLElement => Boolean(el));
+    if (!heading) return;
+    if (!heading.hasAttribute("tabindex")) heading.setAttribute("tabindex", "-1");
+    heading.focus({ preventScroll: true });
+  };
+
+  const targetAfter = (index: number, direction: number): number | null => {
+    if (!isPortrait() || !pages[1]?.classList.contains("endpaper")) return null;
+    if (direction > 0 && index === 0) return 2;
+    if (direction < 0 && index === 2) return 0;
+    return null;
+  };
+
+  const turn = (direction: number, moveFocus = false) => {
+    if (flip.getState() !== "read") return;
+    focusAfterFlip = moveFocus;
+    const target = targetAfter(flip.getCurrentPageIndex(), direction);
+    if (target !== null) flip.flip(target);
+    else if (direction > 0) flip.flipNext();
+    else flip.flipPrev();
+    hint?.classList.add("is-gone");
+  };
+
+  const goTo = (index: number) => {
+    if (spreadOf(index).right === spreadOf(flip.getCurrentPageIndex()).right) {
+      focusHeading(index);
+      return;
+    }
+    focusAfterFlip = true;
+    flip.flip(index);
+    hint?.classList.add("is-gone");
+  };
+
+  flip.on("flip", ({ data: index }) => {
+    setClosed(index);
+    showPosition(index);
+    if (focusAfterFlip) focusHeading(index);
+    focusAfterFlip = false;
+  });
+  flip.on("changeState", ({ data: state }) => {
+    const index = flip.getCurrentPageIndex();
+    if (state === "flipping" && (index === 0 || index === lastIndex)) setClosed(null);
+  });
+  flip.on("changeOrientation", () => setClosed(flip.getCurrentPageIndex()));
+
+  const isFirstOfGesture = createGestureGate();
+  let wheelArmed = false;
+  stage.addEventListener(
+    "wheel",
+    (event) => {
+      event.preventDefault();
+      if (isFirstOfGesture(performance.now())) wheelArmed = true;
+      const delta = Math.abs(event.deltaY) >= Math.abs(event.deltaX) ? event.deltaY : event.deltaX;
+      if (!wheelArmed || Math.abs(delta) < WHEEL_MIN_DELTA) return;
+      wheelArmed = false;
+      turn(Math.sign(delta));
+    },
+    { passive: false },
+  );
+
+  let touchStart: { x: number; y: number } | null = null;
+  stage.addEventListener(
+    "touchstart",
+    (event) => {
+      touchStart = { x: event.touches[0].clientX, y: event.touches[0].clientY };
+    },
+    { passive: true },
+  );
+  stage.addEventListener(
+    "touchend",
+    (event) => {
+      if (!touchStart) return;
+      const dx = event.changedTouches[0].clientX - touchStart.x;
+      const dy = event.changedTouches[0].clientY - touchStart.y;
+      touchStart = null;
+      if (Math.abs(dy) > SWIPE_MIN_DISTANCE && Math.abs(dy) > Math.abs(dx)) turn(dy < 0 ? 1 : -1);
+    },
+    { passive: true },
+  );
+
+  document.addEventListener("keydown", (event) => {
+    const target = event.target instanceof Element ? event.target : null;
+    if (event.defaultPrevented || event.altKey || event.ctrlKey || event.metaKey || isTypingTarget(target)) return;
+    if (NEXT_KEYS.includes(event.key)) turn(1, true);
+    else if (PREV_KEYS.includes(event.key)) turn(-1, true);
+    else if (event.key === "Home") goTo(0);
+    else if (event.key === "End") goTo(lastIndex);
+    else return;
+    event.preventDefault();
+  });
+
+  document.addEventListener("click", (event) => {
+    const target = event.target instanceof Element ? event.target : null;
+    const turnButton = target?.closest<HTMLElement>("[data-turn]");
+    if (turnButton) {
+      turn(Number(turnButton.dataset.turn));
+      return;
+    }
+    const link = target?.closest<HTMLElement>("[data-go]");
+    const index = link ? firstPageOf(link.dataset.go ?? "") : -1;
+    if (index < 0) return;
+    event.preventDefault();
+    goTo(index);
+  });
+
+  const cover = pages[0];
+  const coverInner = cover?.querySelector<HTMLElement>(".page__in");
+  if (coverInner && matchMedia("(hover: hover)").matches) {
+    let frame = 0;
+    let pointer = { x: 0, y: 0 };
+    addEventListener(
+      "pointermove",
+      (event) => {
+        pointer = { x: event.clientX, y: event.clientY };
+        if (frame || flip.getCurrentPageIndex() !== 0) return;
+        frame = requestAnimationFrame(() => {
+          frame = 0;
+          const rect = cover.getBoundingClientRect();
+          coverInner.style.setProperty("--mx", `${((pointer.x - rect.left) / rect.width) * 100}%`);
+          coverInner.style.setProperty("--my", `${((pointer.y - rect.top) / rect.height) * 100}%`);
+        });
+      },
+      { passive: true },
+    );
+  }
+
+  const hashEntry = entryFromHash(location.hash);
+  const hashIndex = hashEntry ? firstPageOf(hashEntry) : -1;
+  if (hashIndex > 0) flip.turnToPage(hashIndex);
+  const current = flip.getCurrentPageIndex();
+  setClosed(current);
+  showPosition(current);
+
+  window.__book = flip;
+}

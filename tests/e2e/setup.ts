@@ -3,7 +3,7 @@ import { afterAll } from "vitest";
 import { BASE_URL } from "./global-setup";
 
 type Viewport = { width: number; height: number };
-type Options = { javaScriptEnabled?: boolean };
+type Options = { javaScriptEnabled?: boolean; reducedMotion?: "reduce" | "no-preference" };
 
 let browserPromise: Promise<Browser> | undefined;
 
@@ -29,6 +29,7 @@ export async function withPage(
   const context = await browser.newContext({
     viewport,
     javaScriptEnabled: opts.javaScriptEnabled ?? true,
+    reducedMotion: opts.reducedMotion ?? "no-preference",
   });
   try {
     const page = await context.newPage();

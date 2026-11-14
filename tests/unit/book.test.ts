@@ -1,6 +1,8 @@
 import { describe, expect, it } from "vitest";
 import {
   activeChapters,
+  chapterLabel,
+  chapterPath,
   createGestureGate,
   entryFromHash,
   entryFromPath,
@@ -81,5 +83,25 @@ describe("createGestureGate", () => {
     const gate = createGestureGate();
     for (let t = 0; t <= 1800; t += 16) gate(t);
     expect(gate(1800 + 300)).toBe(true);
+  });
+});
+
+describe("chapterLabel", () => {
+  it("numbers chapters and names service pages", () => {
+    expect(chapterLabel("razrabotka")).toBe("01 · Разработка");
+    expect(chapterLabel("zametki")).toBe("04 · Заметки");
+    expect(chapterLabel("titul")).toBe("Титульный лист");
+    expect(chapterLabel("oblozhka")).toBe("Senior backend-разработчик · финтех и высоконагруженные сервисы · Челябинск");
+    expect(chapterLabel("nevedomo")).toBe("");
+  });
+});
+
+describe("chapterPath", () => {
+  it("gives entry paths for chapters and the root for the rest", () => {
+    expect(chapterPath("proekty")).toBe("/proekty/");
+    expect(chapterPath("obo-mne")).toBe("/obo-mne/");
+    expect(chapterPath("oglavlenie")).toBe("/");
+    expect(chapterPath("home")).toBe("/");
+    expect(chapterPath(undefined)).toBe("/");
   });
 });
