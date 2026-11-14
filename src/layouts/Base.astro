@@ -35,6 +35,7 @@ const jsonLdText = jsonLd ? JSON.stringify(jsonLd).replace(/</g, "\\u003c") : nu
         <script is:inline>
           (function () {
             var root = document.documentElement;
+            if (matchMedia("(orientation: landscape) and (max-height: 500px)").matches) return;
             root.classList.add("book-on");
             window.__bookFallback = setTimeout(function () {
               if (root.classList.contains("book-ready")) return;

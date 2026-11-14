@@ -411,6 +411,30 @@
   color: transparent;
 }
 
+@supports not (background-clip: text) {
+  .cover .cover__q,
+  .cover .cover__name,
+  .cover .cover__pos {
+    background: none;
+    color: #dbe6df;
+  }
+}
+
+@media (forced-colors: active) {
+  .cover .cover__q,
+  .cover .cover__name,
+  .cover .cover__pos {
+    background: none;
+    -webkit-background-clip: border-box;
+    background-clip: border-box;
+    color: CanvasText;
+  }
+}
+
+#book:focus {
+  outline: none;
+}
+
 html:not(.book-on) .stage {
   padding: var(--space-3) var(--gutter) var(--space-5);
 }

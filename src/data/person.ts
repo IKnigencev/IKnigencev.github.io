@@ -9,6 +9,7 @@ const person = {
   "@id": PERSON_ID,
   name: AUTHOR,
   jobTitle: "Senior Backend Developer",
+  image: `${SITE_URL}/og.png`,
   address: { "@type": "PostalAddress", addressLocality: "Челябинск", addressCountry: "RU" },
   alumniOf: { "@type": "CollegeOrUniversity", name: "УрФУ" },
   knowsAbout: ["Ruby", "Ruby on Rails", "Go", "PostgreSQL", "Kafka", "ClickHouse", "Redis"],

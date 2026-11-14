@@ -232,7 +232,7 @@ export function initBook(): void {
   stage.addEventListener(
     "wheel",
     (event) => {
-      if (openDialog()) return;
+      if (openDialog() || event.ctrlKey || event.metaKey) return;
       event.preventDefault();
       if (isFirstOfGesture(performance.now())) wheelArmed = true;
       const delta = wheelDistance(event, innerHeight);
