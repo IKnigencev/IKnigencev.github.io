@@ -79,6 +79,10 @@ export function chapterPath(chapter: string | undefined): string {
   return HASH_ENTRIES.find((entry) => entry === chapter) ? ENTRY_PATH[chapter as BookEntry] : "/";
 }
 
+export function canTurn(rightIndex: number, direction: number, lastIndex: number): boolean {
+  return direction < 0 ? rightIndex > 0 : rightIndex < lastIndex;
+}
+
 export function wheelDistance(
   event: { deltaX: number; deltaY: number; deltaMode: number },
   pageHeight: number,

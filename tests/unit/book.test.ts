@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
   activeChapters,
+  canTurn,
   chapterLabel,
   chapterPath,
   chapterTitle,
@@ -125,5 +126,18 @@ describe("wheelDistance", () => {
   it("converts lines and pages to pixels", () => {
     expect(wheelDistance({ deltaX: 0, deltaY: 3, deltaMode: 1 }, 800)).toBe(48);
     expect(wheelDistance({ deltaX: 0, deltaY: -1, deltaMode: 2 }, 800)).toBe(-800);
+  });
+});
+
+describe("canTurn", () => {
+  it("refuses to go back from the first page and forward from the last", () => {
+    expect(canTurn(0, -1, 23)).toBe(false);
+    expect(canTurn(23, 1, 23)).toBe(false);
+  });
+
+  it("allows turns inside the book", () => {
+    expect(canTurn(0, 1, 23)).toBe(true);
+    expect(canTurn(2, -1, 23)).toBe(true);
+    expect(canTurn(23, -1, 23)).toBe(true);
   });
 });

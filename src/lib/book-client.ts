@@ -1,6 +1,7 @@
 import { PageFlip } from "page-flip/dist/js/page-flip.module.js";
 import {
   activeChapters,
+  canTurn,
   chapterLabel,
   chapterPath,
   chapterTitle,
@@ -47,6 +48,7 @@ export function initBook(): void {
   if (!book || !stage || !root.classList.contains("book-on")) return;
   clearTimeout(window.__bookFallback);
 
+  const loadedPath = location.pathname;
   const pages = [...book.querySelectorAll<HTMLElement>(".page")];
   const lastIndex = pages.length - 1;
   const reduceMotion = matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -167,6 +169,7 @@ export function initBook(): void {
 
   const turn = (direction: number, source: FlipSource, moveFocus = false) => {
     if (flip.getState() !== "read") return;
+    if (!canTurn(spreadOf(flip.getCurrentPageIndex()).right, direction, lastIndex)) return;
     flipSource = source;
     focusAfterFlip = moveFocus;
     pinnedChapter = null;
@@ -319,7 +322,8 @@ export function initBook(): void {
   setClosed(current);
   showPosition(current);
 
-  markChapterSeen(location.pathname);
+  markChapterSeen(loadedPath);
+  trackChapterView(location.pathname);
   tracking = true;
   window.__book = flip;
 }
