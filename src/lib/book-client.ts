@@ -82,6 +82,24 @@ function allowProgrammaticBackFlips(flip: PageFlip): void {
   flip.flip = withoutCornerCheck(flip.flip.bind(flip));
 }
 
+type PointerInternals = {
+  isUserTouch: boolean;
+  isUserMove: boolean;
+  userStop(pos: unknown, isSwipe?: boolean): void;
+};
+
+function ignoreClicksWithoutDrag(flip: PageFlip): void {
+  const pointer = flip as unknown as PointerInternals;
+  const userStop = pointer.userStop.bind(flip);
+  pointer.userStop = (pos, isSwipe) => {
+    if (pointer.isUserTouch && !pointer.isUserMove) {
+      pointer.isUserTouch = false;
+      return;
+    }
+    userStop(pos, isSwipe);
+  };
+}
+
 function fallBackToColumns(root: HTMLElement): void {
   root.classList.remove("book-on");
   (window.__pendingEvents = window.__pendingEvents || []).push("book-fallback");
@@ -132,6 +150,7 @@ export function initBook(): void {
     });
     flip.loadFromHTML(pages);
     allowProgrammaticBackFlips(flip);
+    ignoreClicksWithoutDrag(flip);
   } catch {
     fallBackToColumns(root);
     return;
@@ -306,12 +325,13 @@ export function initBook(): void {
 
   const isFirstOfGesture = createGestureGate();
   let wheelArmed = false;
+  const bookIsOn = () => root.classList.contains("book-on");
   const scrollsChapterBar = (event: WheelEvent) =>
     Math.abs(event.deltaX) > Math.abs(event.deltaY) && event.target instanceof Element && Boolean(event.target.closest(".chapters"));
   document.addEventListener(
     "wheel",
     (event) => {
-      if (openDialog() || event.ctrlKey || event.metaKey || scrollsChapterBar(event)) return;
+      if (!bookIsOn() || openDialog() || event.ctrlKey || event.metaKey || scrollsChapterBar(event)) return;
       event.preventDefault();
       if (isFirstOfGesture(performance.now())) wheelArmed = true;
       const delta = wheelDistance(event, innerHeight);
@@ -323,24 +343,46 @@ export function initBook(): void {
   );
 
   let touchStart: { x: number; y: number } | null = null;
+  let multiTouch = false;
   stage.addEventListener(
     "touchstart",
     (event) => {
-      touchStart = { x: event.touches[0].clientX, y: event.touches[0].clientY };
       event.stopPropagation();
+      if (!bookIsOn()) return;
       if (!keepsTouchForActivation(event.target instanceof Element ? event.target : null)) event.preventDefault();
+      if (event.touches.length > 1) {
+        multiTouch = true;
+        touchStart = null;
+      } else if (!multiTouch) {
+        touchStart = { x: event.touches[0].clientX, y: event.touches[0].clientY };
+      }
     },
     { capture: true, passive: false },
   );
   stage.addEventListener(
     "touchend",
     (event) => {
-      if (!touchStart || openDialog()) return;
-      const dx = event.changedTouches[0].clientX - touchStart.x;
-      const dy = event.changedTouches[0].clientY - touchStart.y;
+      if (event.touches.length > 0) return;
+      const start = touchStart;
       touchStart = null;
+      if (multiTouch) {
+        multiTouch = false;
+        return;
+      }
+      if (!start || openDialog()) return;
+      const dx = event.changedTouches[0].clientX - start.x;
+      const dy = event.changedTouches[0].clientY - start.y;
       const direction = swipeDirection(dx, dy, SWIPE_MIN_DISTANCE);
       if (direction) turn(direction, "touch");
+    },
+    { passive: true },
+  );
+  stage.addEventListener(
+    "touchcancel",
+    (event) => {
+      if (event.touches.length > 0) return;
+      touchStart = null;
+      multiTouch = false;
     },
     { passive: true },
   );

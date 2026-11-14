@@ -89,6 +89,47 @@ describe.each([
   });
 });
 
+type Finger = { x: number; y: number; id: number };
+
+async function pinch(page: Page, center: Point, releaseOneByOne: boolean): Promise<void> {
+  const cdp = await page.context().newCDPSession(page);
+  const fingers = (spread: number): Finger[] => [
+    { x: center.x, y: center.y - spread, id: 1 },
+    { x: center.x, y: center.y + spread, id: 2 },
+  ];
+  await cdp.send("Input.dispatchTouchEvent", { type: "touchStart", touchPoints: fingers(20) });
+  for (let i = 1; i <= 10; i++) {
+    await cdp.send("Input.dispatchTouchEvent", { type: "touchMove", touchPoints: fingers(20 + i * 12) });
+    await new Promise((resolve) => setTimeout(resolve, 16));
+  }
+  if (releaseOneByOne) {
+    await cdp.send("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [fingers(140)[1]] });
+    await new Promise((resolve) => setTimeout(resolve, 30));
+  }
+  await cdp.send("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] });
+  await cdp.detach();
+}
+
+describe.each([
+  ["360x640", { width: 360, height: 640 }],
+  ["телефон", phone],
+  ["планшет", tablet],
+])("жест двумя пальцами (%s)", (_name, viewport) => {
+  it.each([
+    ["оба пальца отпущены вместе", false],
+    ["пальцы отпущены по очереди", true],
+  ])("не листает: %s", async (_case, releaseOneByOne) => {
+    await withPage(viewport, "/", async (page) => {
+      await openContents(page);
+      await pinch(page, { x: viewport.width / 2, y: viewport.height / 2 }, releaseOneByOne);
+      expect(await flipsAfterSettling(page)).toEqual([]);
+      const x = viewport.width / 2;
+      await swipe(page, { from: { x, y: viewport.height * 0.7 }, to: { x, y: viewport.height * 0.35 }, moves: 3 });
+      expect(await flipsAfterSettling(page)).toEqual([5]);
+    }, touchOptions);
+  });
+});
+
 describe("подсказка листания", () => {
   it("на устройстве с касанием просит свайпнуть, на десктопе прокрутить", async () => {
     const hint = (page: Page) => page.locator("#hint").evaluate((el) => (el as HTMLElement).innerText.trim());
@@ -117,6 +158,19 @@ describe("касание ссылки", () => {
 });
 
 describe("мышь на десктопе", () => {
+  it.each([10, 50, 150])("клик без перетаскивания в %i px от угла страницы не листает", async (offset) => {
+    await withPage(desktop, "/", async (page) => {
+      await openContents(page);
+      await page.waitForTimeout(1500);
+      const box = (await page.locator("#book .page").nth(4).boundingBox())!;
+      await page.mouse.move(box.x + box.width - offset, box.y + box.height - offset);
+      await page.waitForTimeout(100);
+      await page.mouse.down();
+      await page.mouse.up();
+      expect(await flipsAfterSettling(page)).toEqual([]);
+    });
+  });
+
   it("перетаскивание угла страницы листает", async () => {
     await withPage(desktop, "/", async (page) => {
       await openContents(page);
@@ -128,5 +182,25 @@ describe("мышь на десктопе", () => {
       await page.mouse.up();
       expect(await flipsAfterSettling(page)).toEqual([5]);
     });
+  });
+});
+
+describe("без книги", () => {
+  it("после снятия book-on касание и колесо не перехватываются", async () => {
+    await withPage(phone, "/", async (page) => {
+      await ready(page);
+      const prevented = await page.evaluate(() => {
+        document.documentElement.classList.remove("book-on");
+        const stage = document.querySelector(".stage")!;
+        const target = stage.querySelector(".page p") ?? stage;
+        const touch = new Touch({ identifier: 1, target, clientX: 100, clientY: 300 });
+        const start = new TouchEvent("touchstart", { touches: [touch], changedTouches: [touch], cancelable: true, bubbles: true });
+        const wheel = new WheelEvent("wheel", { deltaY: 40, cancelable: true, bubbles: true });
+        target.dispatchEvent(start);
+        target.dispatchEvent(wheel);
+        return { touch: start.defaultPrevented, wheel: wheel.defaultPrevented };
+      });
+      expect(prevented).toEqual({ touch: false, wheel: false });
+    }, touchOptions);
   });
 });
