@@ -64,6 +64,22 @@ function scrollToEntryWhileLayoutSettles(): void {
   addEventListener("load", rescroll, { once: true });
 }
 
+function allowProgrammaticBackFlips(flip: PageFlip): void {
+  const settings = flip.getSettings();
+  const withoutCornerCheck =
+    <T extends unknown[]>(action: (...args: T) => void) =>
+    (...args: T) => {
+      settings.disableFlipByClick = false;
+      try {
+        action(...args);
+      } finally {
+        settings.disableFlipByClick = true;
+      }
+    };
+  flip.flipPrev = withoutCornerCheck(flip.flipPrev.bind(flip));
+  flip.flip = withoutCornerCheck(flip.flip.bind(flip));
+}
+
 function fallBackToColumns(root: HTMLElement): void {
   root.classList.remove("book-on");
   (window.__pendingEvents = window.__pendingEvents || []).push("book-fallback");
@@ -113,6 +129,7 @@ export function initBook(): void {
       startPage: Number(book.dataset.startIndex) || 0,
     });
     flip.loadFromHTML(pages);
+    allowProgrammaticBackFlips(flip);
   } catch {
     fallBackToColumns(root);
     return;
