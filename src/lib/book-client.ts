@@ -255,9 +255,9 @@ export function initBook(): void {
   const focusHeading = (index: number) => {
     const { right, left } = spreadOf(index);
     const spreadPages = [index, left, right].map((i) => pages[i]).filter((page): page is HTMLElement => Boolean(page));
-    const heading = spreadPages.map((page) => page.querySelector<HTMLElement>("h1, h2")).find((el): el is HTMLElement => Boolean(el));
-    const visiblePage = spreadPages.find((page) => page.getClientRects().length > 0);
-    const target = heading ?? (visiblePage ? labelledPage(visiblePage) : null);
+    const visiblePages = spreadPages.filter((page) => page.getClientRects().length > 0);
+    const heading = visiblePages.map((page) => page.querySelector<HTMLElement>("h1, h2")).find((el): el is HTMLElement => Boolean(el));
+    const target = heading ?? (visiblePages[0] ? labelledPage(visiblePages[0]) : null);
     if (!target) return;
     if (!target.hasAttribute("tabindex")) target.setAttribute("tabindex", "-1");
     target.focus({ preventScroll: true });
