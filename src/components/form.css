@@ -113,3 +113,7 @@
   flex-wrap: wrap;
   gap: var(--space-1);
 }
+
+.form-direct {
+  margin: var(--space-1) 0;
+}

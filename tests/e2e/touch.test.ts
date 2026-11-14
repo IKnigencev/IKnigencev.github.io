@@ -89,6 +89,20 @@ describe.each([
   });
 });
 
+describe("подсказка листания", () => {
+  it("на устройстве с касанием просит свайпнуть, на десктопе прокрутить", async () => {
+    const hint = (page: Page) => page.locator("#hint").evaluate((el) => (el as HTMLElement).innerText.trim());
+    await withPage(phone, "/", async (page) => {
+      await ready(page);
+      expect(await hint(page)).toBe("Листайте свайпом вверх");
+    }, touchOptions);
+    await withPage(desktop, "/", async (page) => {
+      await ready(page);
+      expect(await hint(page)).toBe("Прокрутите, чтобы листать");
+    });
+  });
+});
+
 describe("касание ссылки", () => {
   it("касание ссылки главы в оглавлении открывает главу", async () => {
     await withPage(phone, "/", async (page) => {

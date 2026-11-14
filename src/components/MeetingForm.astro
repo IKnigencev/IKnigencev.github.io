@@ -39,20 +39,21 @@ const channels = ["Telegram", "WhatsApp", "Звонок", "Email"];
     </div>
     <div class="field">
       <label for={f("goal")}>С чем хотите прийти</label>
-      <p class="field__hint" id={f("goal-hint")}>Достаточно пары слов, подробности обсудим на встрече. Диагнозы и медицинские подробности писать не нужно</p>
+      <p class="field__hint" id={f("goal-hint")}>Достаточно пары слов о том, что беспокоит. Медицинские диагнозы и подробности писать не нужно — обсудим на встрече.</p>
       <textarea id={f("goal")} name="goal" maxlength="500" required aria-describedby={`${f("goal-hint")} ${f("goal-error")}`}></textarea>
       <span class="field__error" id={f("goal-error")} data-error-for="goal" aria-live="polite"></span>
     </div>
     <div class="field">
       <label for={f("expectation")}>Чего ждёте от встречи</label>
-      <textarea id={f("expectation")} name="expectation" maxlength="500"></textarea>
+      <p class="field__hint" id={f("expectation-hint")}>Например: понять, подходит ли мне консультация</p>
+      <textarea id={f("expectation")} name="expectation" maxlength="500" aria-describedby={f("expectation-hint")}></textarea>
     </div>
     <div class="trap" aria-hidden="true">
       <label for={f("website")}>Сайт</label>
       <input id={f("website")} name="website" tabindex="-1" autocomplete="off" />
     </div>
+    <p class="field__hint form-direct">{consentHint} <a href={contacts.telegramUrl}>Telegram</a> или на <a href={`mailto:${contacts.email}`}>почту</a></p>
     <div class="field">
-      <p class="field__hint">{consentHint} <a href={contacts.telegramUrl}>Telegram</a> или на <a href={`mailto:${contacts.email}`}>почту</a></p>
       <label class="consent">
         <input type="checkbox" name="consent" value="да" required aria-describedby={f("consent-error")} />
         <span>Согласен на обработку имени, контакта и ответов анкеты, чтобы договориться о встрече. Данные хранятся в сервисах Google, в том числе за пределами России. <a href="/privacy/">Политика конфиденциальности</a></span>

@@ -162,6 +162,7 @@ describe("одна форма заявки для двух кнопок", () => 
     await withPage(desktop, "/razrabotka/", async (page) => {
       await ready(page);
       const heading = page.locator("#zayavka h2");
+      const messageHint = page.locator("#zayavka-forma-message-hint");
       await page.locator('#book [data-dialog="request"][data-topic="razrabotka"]').first().evaluate((el) => (el as HTMLElement).click());
       await page.waitForSelector("dialog#zayavka[open]");
       const requestTitle = await heading.textContent();
@@ -174,12 +175,15 @@ describe("одна форма заявки для двух кнопок", () => 
       const agentsTitle = await heading.textContent();
       expect(agentsTitle).not.toBe(requestTitle);
       expect(agentsTitle).toContain("агент");
+      expect(await messageHint.textContent()).toContain("хотим агентов для ревью");
       await page.keyboard.press("Escape");
       await page.waitForFunction(() => !document.querySelector("dialog[open]"));
 
       await page.locator('#book [data-dialog="request"][data-topic="razrabotka"]').first().evaluate((el) => (el as HTMLElement).click());
       await page.waitForSelector("dialog#zayavka[open]");
       expect(await heading.textContent()).toBe(requestTitle);
+      expect(await page.locator("#zayavka").getAttribute("aria-label")).toBe("Проект, работа или вопрос");
+      expect(await messageHint.textContent()).toContain("вакансия Senior Ruby");
     });
   });
 });

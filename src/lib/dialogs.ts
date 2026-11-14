@@ -31,13 +31,12 @@ export function initDialogs(): void {
     hashBeforeOpen = DIALOG_IDS.includes(location.hash.slice(1)) ? "" : location.hash;
     const select = dialog.querySelector<HTMLSelectElement>("select[name=topic]");
     if (select) select.value = topic && [...select.options].some((o) => o.value === topic) ? topic : "razrabotka";
-    const heading = dialog.querySelector<HTMLElement>("h2[data-topic-titles]");
-    if (heading) {
-      const titles = JSON.parse(heading.dataset.topicTitles!) as Record<string, string>;
-      const title = titles[select?.value ?? ""] ?? heading.dataset.defaultTitle!;
-      heading.textContent = title;
-      dialog.setAttribute("aria-label", title);
+    for (const element of dialog.querySelectorAll<HTMLElement>("[data-topic-texts]")) {
+      const texts = JSON.parse(element.dataset.topicTexts!) as Record<string, string>;
+      element.textContent = texts[select?.value ?? ""] ?? element.dataset.defaultText!;
     }
+    const heading = dialog.querySelector<HTMLElement>("h2[data-topic-texts]");
+    if (heading) dialog.setAttribute("aria-label", heading.textContent ?? "");
     dialog.showModal();
     history.replaceState(history.state, "", `${location.pathname}#${dialog.id}`);
   };
