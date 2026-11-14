@@ -436,6 +436,7 @@
 }
 
 #book:focus,
+.page[tabindex="-1"]:focus-visible,
 .page h1[tabindex="-1"]:focus-visible,
 .page h2[tabindex="-1"]:focus-visible {
   outline: none;

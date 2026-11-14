@@ -213,14 +213,21 @@ export function initBook(): void {
     document.title = chapterTitle(chapter);
   };
 
+  const labelledPage = (page: HTMLElement) => {
+    page.setAttribute("role", "group");
+    page.setAttribute("aria-label", chapterLabel(page.dataset.chapter ?? ""));
+    return page;
+  };
+
   const focusHeading = (index: number) => {
     const { right, left } = spreadOf(index);
-    const heading = [index, left, right]
-      .map((i) => pages[i]?.querySelector<HTMLElement>("h1, h2"))
-      .find((el): el is HTMLElement => Boolean(el));
-    if (!heading) return;
-    if (!heading.hasAttribute("tabindex")) heading.setAttribute("tabindex", "-1");
-    heading.focus({ preventScroll: true });
+    const spreadPages = [index, left, right].map((i) => pages[i]).filter((page): page is HTMLElement => Boolean(page));
+    const heading = spreadPages.map((page) => page.querySelector<HTMLElement>("h1, h2")).find((el): el is HTMLElement => Boolean(el));
+    const visiblePage = spreadPages.find((page) => page.getClientRects().length > 0);
+    const target = heading ?? (visiblePage ? labelledPage(visiblePage) : null);
+    if (!target) return;
+    if (!target.hasAttribute("tabindex")) target.setAttribute("tabindex", "-1");
+    target.focus({ preventScroll: true });
   };
 
   const targetAfter = (index: number, direction: number): number | null => {
