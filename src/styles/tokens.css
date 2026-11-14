@@ -1,16 +1,24 @@
 :root {
-  color-scheme: light dark;
+  color-scheme: dark;
 
-  --paper: #faf6ee;
-  --paper-deep: #f2ece0;
-  --ink: #2b2622;
-  --muted: #6b6158;
-  --rule: #e2d9ca;
-  --accent: #7a4450;
-  --accent-ink: #fbf3ec;
-  --cover: #7a4450;
-  --cover-ink: #f6ece4;
-  --focus: #2f5d8a;
+  --night: #0c1210;
+  --night-2: #11201a;
+  --cover: #1a4232;
+  --cover-deep: #12301f;
+  --cover-ink: #e7efe9;
+  --paper: #eef0e9;
+  --paper-deep: #e5e8df;
+  --ink: #13201a;
+  --muted: #5d6b63;
+  --muted-dark: #778880;
+  --rule: #cdd3c8;
+  --violet: #6f5bd8;
+  --violet-ink: #6551cf;
+  --violet-dark: #a99cff;
+  --emerald: #3fbf88;
+  --accent: var(--violet-dark);
+  --accent-ink: var(--night);
+  --focus: var(--violet-dark);
 
   --ch-razrabotka: #c9d8e8;
   --ch-proekty: #f0e1b0;
@@ -22,8 +30,10 @@
   --ribbon-psihologiya: #cfe0cc;
   --ribbon-zametki: #ecd4d9;
 
-  --font-serif: "Literata Variable", Georgia, "Times New Roman", serif;
-  --font-sans: "Golos Text Variable", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-head: "Tektur Variable", system-ui, sans-serif;
+  --font-text: "Onest Variable", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-serif: var(--font-head);
+  --font-sans: var(--font-text);
 
   --step--1: clamp(0.84rem, 0.82rem + 0.1vw, 0.9rem);
   --step-0: clamp(1.06rem, 1rem + 0.25vw, 1.19rem);
@@ -43,28 +53,6 @@
   --wrap: 72rem;
   --gutter: clamp(1rem, 4vw, 2.5rem);
   --radius: 6px;
-  --shadow-page: 0 1px 2px rgb(43 38 34 / 0.06), 0 12px 32px -12px rgb(43 38 34 / 0.18);
-  --ease: cubic-bezier(0.2, 0.7, 0.2, 1);
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --paper: #1c1916;
-    --paper-deep: #24201c;
-    --ink: #ece4d8;
-    --muted: #b3a797;
-    --rule: #3a332c;
-    --accent: #e3a9b3;
-    --accent-ink: #1c1916;
-    --cover: #5a2f39;
-    --cover-ink: #f3e6dc;
-    --focus: #9cc3ea;
-
-    --ch-razrabotka: #2c3846;
-    --ch-proekty: #423a22;
-    --ch-psihologiya: #2d3b2c;
-    --ch-zametki: #432f35;
-
-    --shadow-page: 0 1px 2px rgb(0 0 0 / 0.4), 0 12px 32px -12px rgb(0 0 0 / 0.6);
-  }
+  --shadow-page: 0 1px 2px rgb(0 0 0 / 0.3), 0 12px 32px -12px rgb(0 0 0 / 0.5);
+  --ease: cubic-bezier(0.22, 0.8, 0.2, 1);
 }

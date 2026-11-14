@@ -1,11 +1,12 @@
 ---
-import "@fontsource-variable/literata/wght.css";
-import "@fontsource-variable/literata/wght-italic.css";
-import "@fontsource-variable/golos-text/wght.css";
+import "@fontsource-variable/tektur/wght.css";
+import "@fontsource-variable/onest/wght.css";
 import "../styles/tokens.css";
 import "../styles/base.css";
-import literataLatin from "@fontsource-variable/literata/files/literata-latin-wght-normal.woff2?url";
-import literataCyrillic from "@fontsource-variable/literata/files/literata-cyrillic-wght-normal.woff2?url";
+import tekturLatin from "@fontsource-variable/tektur/files/tektur-latin-wght-normal.woff2?url";
+import tekturCyrillic from "@fontsource-variable/tektur/files/tektur-cyrillic-wght-normal.woff2?url";
+import onestLatin from "@fontsource-variable/onest/files/onest-latin-wght-normal.woff2?url";
+import onestCyrillic from "@fontsource-variable/onest/files/onest-cyrillic-wght-normal.woff2?url";
 import { goatcounterCode, googleVerification, yandexVerification } from "../data/analytics";
 import { chapters } from "../data/chapters";
 import { AUTHOR, SITE_URL } from "../data/site";
@@ -35,10 +36,11 @@ const year = new Date().getFullYear();
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <link rel="alternate" type="application/rss+xml" title={`${AUTHOR} — заметки`} href="/rss.xml" />
     <link rel="sitemap" href="/sitemap-index.xml" />
-    <link rel="preload" href={literataLatin} as="font" type="font/woff2" crossorigin />
-    <link rel="preload" href={literataCyrillic} as="font" type="font/woff2" crossorigin />
-    <meta name="theme-color" content="#faf6ee" media="(prefers-color-scheme: light)" />
-    <meta name="theme-color" content="#1c1916" media="(prefers-color-scheme: dark)" />
+    <link rel="preload" href={tekturLatin} as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href={tekturCyrillic} as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href={onestLatin} as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href={onestCyrillic} as="font" type="font/woff2" crossorigin />
+    <meta name="theme-color" content="#0c1210" />
     <meta name="author" content={AUTHOR} />
 
     <meta property="og:type" content="website" />
