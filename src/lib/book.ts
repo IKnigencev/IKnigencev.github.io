@@ -24,6 +24,7 @@ const SERVICE_LABELS: Record<string, string> = {
 const CHAPTER_LABELS: Record<string, string> = Object.fromEntries(
   chapters.map((c) => [c.id, `${String(c.n).padStart(2, "0")} · ${c.title}`]),
 );
+const WHEEL_LINE_PX = 16;
 const TYPING_SELECTOR = "input, textarea, select, button, a, dialog, [contenteditable]";
 
 export function entryFromPath(pathname: string): BookEntry {
@@ -71,4 +72,14 @@ export function chapterLabel(chapter: string): string {
 
 export function chapterPath(chapter: string | undefined): string {
   return HASH_ENTRIES.find((entry) => entry === chapter) ? ENTRY_PATH[chapter as BookEntry] : "/";
+}
+
+export function wheelDistance(
+  event: { deltaX: number; deltaY: number; deltaMode: number },
+  pageHeight: number,
+): number {
+  const delta = Math.abs(event.deltaY) >= Math.abs(event.deltaX) ? event.deltaY : event.deltaX;
+  if (event.deltaMode === 1) return delta * WHEEL_LINE_PX;
+  if (event.deltaMode === 2) return delta * pageHeight;
+  return delta;
 }

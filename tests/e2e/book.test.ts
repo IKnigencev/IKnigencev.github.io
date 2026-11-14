@@ -60,6 +60,53 @@ describe("книга", () => {
     });
   });
 
+  it("колесо в строках (deltaMode 1) листает", async () => {
+    await withPage(desktop, "/", async (page) => {
+      await ready(page);
+      await page.evaluate(() =>
+        document.querySelector(".stage")!.dispatchEvent(
+          new WheelEvent("wheel", { deltaY: 3, deltaMode: 1, bubbles: true, cancelable: true }),
+        ),
+      );
+      await labelContains(page, "Титульный лист");
+    });
+  });
+
+  it("запасной вид не включается после создания книги, даже если кадры не рисуются", async () => {
+    await withPage(
+      desktop,
+      "/",
+      async (page) => {
+        await page.waitForFunction(() => Boolean((window as any).__book), null, { timeout: 10000 });
+        await page.waitForTimeout(3500);
+        expect(await page.evaluate(() => document.documentElement.classList.contains("book-on"))).toBe(true);
+      },
+      { initScript: "window.requestAnimationFrame = () => 0;" },
+    );
+  });
+
+  it("клик с модификатором по ссылке главы не перехватывается", async () => {
+    await withPage(desktop, "/", async (page) => {
+      await ready(page);
+      const preventedByBook = await page.evaluate(() => {
+        let prevented: boolean | null = null;
+        addEventListener(
+          "click",
+          (e) => {
+            prevented = e.defaultPrevented;
+            e.preventDefault();
+          },
+          { once: true },
+        );
+        document
+          .querySelector('.chapters a[data-go="oglavlenie"]')!
+          .dispatchEvent(new MouseEvent("click", { bubbles: true, cancelable: true, ctrlKey: true }));
+        return prevented;
+      });
+      expect(preventedByBook).toBe(false);
+    });
+  });
+
   it("без JS на 375x667 все страницы идут колонкой без горизонтальной прокрутки", async () => {
     await withPage(
       phone,

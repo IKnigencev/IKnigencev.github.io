@@ -36,7 +36,7 @@ const jsonLdText = jsonLd ? JSON.stringify(jsonLd).replace(/</g, "\\u003c") : nu
           (function () {
             var root = document.documentElement;
             root.classList.add("book-on");
-            setTimeout(function () {
+            window.__bookFallback = setTimeout(function () {
               if (root.classList.contains("book-ready")) return;
               root.classList.remove("book-on");
               (window.__pendingEvents = window.__pendingEvents || []).push("book-fallback");

@@ -8,6 +8,7 @@ import {
   entryFromPath,
   isTypingTarget,
   spreadChapter,
+  wheelDistance,
 } from "../../src/lib/book";
 
 describe("entryFromPath", () => {
@@ -103,5 +104,16 @@ describe("chapterPath", () => {
     expect(chapterPath("oglavlenie")).toBe("/");
     expect(chapterPath("home")).toBe("/");
     expect(chapterPath(undefined)).toBe("/");
+  });
+});
+
+describe("wheelDistance", () => {
+  it("keeps pixel deltas along the dominant axis", () => {
+    expect(wheelDistance({ deltaX: 2, deltaY: -60, deltaMode: 0 }, 800)).toBe(-60);
+    expect(wheelDistance({ deltaX: 30, deltaY: 5, deltaMode: 0 }, 800)).toBe(30);
+  });
+  it("converts lines and pages to pixels", () => {
+    expect(wheelDistance({ deltaX: 0, deltaY: 3, deltaMode: 1 }, 800)).toBe(48);
+    expect(wheelDistance({ deltaX: 0, deltaY: -1, deltaMode: 2 }, 800)).toBe(-800);
   });
 });

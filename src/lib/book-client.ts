@@ -7,11 +7,13 @@ import {
   entryFromHash,
   isTypingTarget,
   spreadChapter,
+  wheelDistance,
 } from "./book";
 
 declare global {
   interface Window {
     __book?: PageFlip;
+    __bookFallback?: number;
   }
 }
 
@@ -25,6 +27,7 @@ export function initBook(): void {
   const book = document.getElementById("book");
   const stage = document.querySelector<HTMLElement>(".stage");
   if (!book || !stage || !root.classList.contains("book-on")) return;
+  clearTimeout(window.__bookFallback);
 
   const pages = [...book.querySelectorAll<HTMLElement>(".page")];
   const lastIndex = pages.length - 1;
@@ -162,7 +165,7 @@ export function initBook(): void {
     (event) => {
       event.preventDefault();
       if (isFirstOfGesture(performance.now())) wheelArmed = true;
-      const delta = Math.abs(event.deltaY) >= Math.abs(event.deltaX) ? event.deltaY : event.deltaX;
+      const delta = wheelDistance(event, innerHeight);
       if (!wheelArmed || Math.abs(delta) < WHEEL_MIN_DELTA) return;
       wheelArmed = false;
       turn(Math.sign(delta));
@@ -208,6 +211,7 @@ export function initBook(): void {
       turn(Number(turnButton.dataset.turn));
       return;
     }
+    if (event.button !== 0 || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
     const link = target?.closest<HTMLElement>("[data-go]");
     const index = link ? firstPageOf(link.dataset.go ?? "") : -1;
     if (index < 0) return;
