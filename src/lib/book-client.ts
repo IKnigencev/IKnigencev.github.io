@@ -128,7 +128,9 @@ export function initBook(): void {
     if (labelText) labelText.textContent = chapterLabel(chapter);
     if (labelPosition) labelPosition.textContent = `, страница ${index + 1} из ${pages.length}`;
     label?.classList.toggle("is-tagline", chapter === "oblozhka");
-    markChapters(pinnedChapter ? [pinnedChapter] : activeChapters(rightChapter, leftChapter));
+    const active = activeChapters(rightChapter, leftChapter);
+    if (pinnedChapter && !active.includes(pinnedChapter)) pinnedChapter = null;
+    markChapters(pinnedChapter ? [pinnedChapter] : active);
     const path = chapterPath(chapter);
     if (location.pathname + location.hash !== path) history.replaceState(history.state, "", path);
     document.title = chapterTitle(chapter);
@@ -165,6 +167,7 @@ export function initBook(): void {
   const goTo = (index: number) => {
     if (spreadOf(index).right === spreadOf(flip.getCurrentPageIndex()).right) {
       focusHeading(index);
+      showPosition(flip.getCurrentPageIndex());
       return;
     }
     focusAfterFlip = true;

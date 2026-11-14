@@ -88,4 +88,19 @@ describe("шесть входов", () => {
       expect(index + (index % 2)).toBe(target);
     });
   });
+
+  it("подсветка в полосе следует за разворотом при листании средствами page-flip", async () => {
+    await withPage(desktop, "/razrabotka/", async (page) => {
+      await ready(page);
+      const current = () =>
+        page
+          .locator('.chapters a[aria-current="true"]')
+          .allTextContents()
+          .then((t) => t.map((x) => x.replace(/\s+/g, " ").trim()));
+      expect(await current()).toEqual(["01 Разработка"]);
+      await turnTo(page, (await firstIndexOf(page, "psihologiya")) + 2);
+      await pathIs(page, "/psihologiya/");
+      expect(await current()).toEqual(["03 Психология"]);
+    });
+  });
 });
