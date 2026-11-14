@@ -10,6 +10,7 @@ interface Props {
 
 const { id = "vstrecha" } = Astro.props;
 const f = (name: string) => `${id}-${name}`;
+const consentHint = "Если не хотите оставлять данные в форме — напишите в";
 const channels = ["Telegram", "WhatsApp", "Звонок", "Email"];
 ---
 
@@ -26,7 +27,8 @@ const channels = ["Telegram", "WhatsApp", "Звонок", "Email"];
     </div>
     <div class="field">
       <label for={f("contact")}>Контакт для связи</label>
-      <input id={f("contact")} name="contact" required aria-describedby={f("contact-error")} />
+      <p class="field__hint" id={f("contact-hint")}>@ник в Telegram или email</p>
+      <input id={f("contact")} name="contact" required aria-describedby={`${f("contact-hint")} ${f("contact-error")}`} />
       <span class="field__error" id={f("contact-error")} data-error-for="contact" aria-live="polite"></span>
     </div>
     <div class="field">
@@ -37,7 +39,7 @@ const channels = ["Telegram", "WhatsApp", "Звонок", "Email"];
     </div>
     <div class="field">
       <label for={f("goal")}>С чем хотите прийти</label>
-      <p class="field__hint" id={f("goal-hint")}>Без диагнозов и медицинских подробностей, пары предложений хватит</p>
+      <p class="field__hint" id={f("goal-hint")}>Достаточно пары слов, подробности обсудим на встрече. Диагнозы и медицинские подробности писать не нужно</p>
       <textarea id={f("goal")} name="goal" maxlength="500" required aria-describedby={`${f("goal-hint")} ${f("goal-error")}`}></textarea>
       <span class="field__error" id={f("goal-error")} data-error-for="goal" aria-live="polite"></span>
     </div>
@@ -55,6 +57,7 @@ const channels = ["Telegram", "WhatsApp", "Звонок", "Email"];
         <span>Согласен на обработку имени, контакта и ответов анкеты, чтобы договориться о встрече. Данные хранятся в сервисах Google, в том числе за пределами России. <a href="/privacy/">Политика конфиденциальности</a></span>
       </label>
       <span class="field__error" id={f("consent-error")} data-error-for="consent" aria-live="polite"></span>
+      <p class="field__hint">{consentHint} <a href={contacts.telegramUrl}>Telegram</a> или на <a href={`mailto:${contacts.email}`}>почту</a></p>
     </div>
     <div class="form-actions">
       <button class="button" type="submit">Отправить анкету</button>

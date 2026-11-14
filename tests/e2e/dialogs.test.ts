@@ -156,3 +156,30 @@ describe("формы в диалогах", () => {
     });
   });
 });
+
+describe("одна форма заявки для двух кнопок", () => {
+  it("«Настроить агентов» открывает форму с темой «AI-агенты» и своим заголовком", async () => {
+    await withPage(desktop, "/razrabotka/", async (page) => {
+      await ready(page);
+      const heading = page.locator("#zayavka h2");
+      await page.locator('#book [data-dialog="request"][data-topic="razrabotka"]').first().evaluate((el) => (el as HTMLElement).click());
+      await page.waitForSelector("dialog#zayavka[open]");
+      const requestTitle = await heading.textContent();
+      await page.keyboard.press("Escape");
+      await page.waitForFunction(() => !document.querySelector("dialog[open]"));
+
+      await page.locator('#book [data-dialog="request"][data-topic="ai"]').first().evaluate((el) => (el as HTMLElement).click());
+      await page.waitForSelector("dialog#zayavka[open]");
+      expect(await page.locator("#zayavka select[name=topic]").inputValue()).toBe("ai");
+      const agentsTitle = await heading.textContent();
+      expect(agentsTitle).not.toBe(requestTitle);
+      expect(agentsTitle).toContain("агент");
+      await page.keyboard.press("Escape");
+      await page.waitForFunction(() => !document.querySelector("dialog[open]"));
+
+      await page.locator('#book [data-dialog="request"][data-topic="razrabotka"]').first().evaluate((el) => (el as HTMLElement).click());
+      await page.waitForSelector("dialog#zayavka[open]");
+      expect(await heading.textContent()).toBe(requestTitle);
+    });
+  });
+});
