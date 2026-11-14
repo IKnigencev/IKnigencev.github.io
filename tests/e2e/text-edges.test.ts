@@ -43,3 +43,20 @@ describe("текст не выходит за край страницы", () => 
     });
   }
 });
+
+describe("подпись города на титульном листе", () => {
+  it("отделена от кнопок отступом на 360x640", async () => {
+    await withPage({ width: 360, height: 640 }, "/", async (page) => {
+      await page.waitForSelector("html.book-ready", { timeout: 10000 });
+      await page.evaluate(() => (window as any).__book.turnToPage(2));
+      await page.waitForTimeout(800);
+      const gap = await page.evaluate(() => {
+        const titul = document.querySelector<HTMLElement>('#book .page[data-chapter="titul"]')!;
+        const actions = titul.querySelector<HTMLElement>(".actions")!.getBoundingClientRect();
+        const folio = titul.querySelector<HTMLElement>(".folio > *")!.getBoundingClientRect();
+        return folio.top - actions.bottom;
+      });
+      expect(gap).toBeGreaterThanOrEqual(8);
+    });
+  });
+});

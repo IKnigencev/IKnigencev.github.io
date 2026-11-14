@@ -78,6 +78,7 @@
 
 .page .folio {
   margin: auto 0 0;
+  padding-top: 10px;
   display: flex;
   justify-content: space-between;
   font: 500 12px/1 var(--font-head);
