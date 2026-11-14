@@ -12,4 +12,4 @@ const { chapter, start, class: className, id } = Astro.props;
 const Tag = chapter === start ? "h1" : "h2";
 ---
 
-<Tag class={className} id={id}><slot /></Tag>
+<Tag class:list={["chapter-title", className]} id={id}><slot /></Tag>

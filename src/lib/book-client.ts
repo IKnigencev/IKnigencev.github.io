@@ -34,6 +34,11 @@ const PREV_KEYS = ["ArrowLeft", "ArrowUp", "PageUp"];
 const WHEEL_MIN_DELTA = 8;
 const SWIPE_MIN_DISTANCE = 40;
 const CHAPTER_IDS: string[] = chapters.map((c) => c.id);
+const PORTRAIT_QUERY = "(max-width: 720px)";
+const LANDSCAPE_PAGE = { width: 440, height: 616 };
+const PORTRAIT_PAGE = { width: 360, height: 600 };
+
+const pageSize = (portrait: boolean) => (portrait ? PORTRAIT_PAGE : LANDSCAPE_PAGE);
 
 type FlipSource = "wheel" | "touch" | "key" | "nav" | "drag";
 
@@ -129,16 +134,16 @@ export function initBook(): void {
   const chapterNav = document.querySelector<HTMLElement>(".chapters");
   const chapterLinks = [...document.querySelectorAll<HTMLAnchorElement>(".chapters a[data-go]")];
 
+  const portraitLayout = matchMedia(PORTRAIT_QUERY);
   let flip: PageFlip;
   try {
     flip = new PageFlip(book, {
-      width: 440,
-      height: 616,
+      ...pageSize(portraitLayout.matches),
       size: "stretch",
       minWidth: 260,
-      maxWidth: 520,
+      maxWidth: 640,
       minHeight: 364,
-      maxHeight: 728,
+      maxHeight: 896,
       showCover: true,
       usePortrait: true,
       mobileScrollSupport: false,
@@ -155,6 +160,11 @@ export function initBook(): void {
     fallBackToColumns(root);
     return;
   }
+
+  portraitLayout.addEventListener("change", ({ matches }) => {
+    Object.assign(flip.getSettings(), pageSize(matches));
+    flip.update();
+  });
 
   let laidOut = false;
   new ResizeObserver(() => {

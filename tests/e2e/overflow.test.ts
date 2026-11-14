@@ -4,7 +4,10 @@ import { withPage } from "./setup";
 const screens = [
   { width: 360, height: 640 },
   { width: 375, height: 667 },
+  { width: 390, height: 844 },
+  { width: 1024, height: 768 },
   { width: 1440, height: 900 },
+  { width: 1920, height: 1080 },
 ];
 
 describe("переполнение страниц книги", () => {
