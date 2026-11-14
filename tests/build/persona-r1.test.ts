@@ -43,11 +43,10 @@ describe("формулировки по отзывам", () => {
     expect(chapterHtml("titul")).toContain('href="mailto:knigencev.i@gmail.com"');
   });
 
-  it("в главе «Психология» кнопка «Познакомиться» есть на странице о ходе встречи", () => {
-    const meetingPage = chapterHtml("psihologiya")
-      .split(/(?=<div[^>]*\sclass="page[\s"])/)
-      .find((block) => block.includes("Как проходит встреча"))!;
-    expect(meetingPage).toContain('data-dialog="meeting"');
+  it("в главе «Психология» кнопка «Познакомиться» стоит на опенере и на последней странице", () => {
+    const pages = chapterHtml("psihologiya").split(/(?=<div[^>]*\sclass="page[\s"])/).filter((block) => block.trim());
+    const withButton = pages.map((block) => block.includes('data-dialog="meeting"'));
+    expect(withButton).toEqual(pages.map((_, i) => i === 0 || i === pages.length - 1));
   });
 
   it("кнопка заявки зовёт в проект или на интервью, а заявка про агентов называется иначе", () => {

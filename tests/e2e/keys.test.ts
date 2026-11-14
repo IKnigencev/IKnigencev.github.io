@@ -44,7 +44,7 @@ describe("клавиши на интерактивных элементах", ()
     await withPage(desktop, "/razrabotka/", async (page) => {
       await ready(page);
       const before = await index(page);
-      await focusOn(page, '#book [data-dialog="request"]');
+      await focusOn(page, '#book .page[data-chapter="razrabotka"] [data-dialog="request"]');
       await page.keyboard.press("Space");
       await page.waitForSelector("dialog#zayavka[open]");
       await page.keyboard.press("Escape");

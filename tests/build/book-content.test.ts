@@ -75,3 +75,43 @@ describe("содержимое книги", () => {
     expect(html.includes('href="/resume.pdf"')).toBe(existsSync("public/resume.pdf"));
   });
 });
+
+const pageBlocks = (chapter: string) =>
+  [...html.matchAll(PAGE_TAG)]
+    .map((match, i, all) => html.slice(match.index, all[i + 1]?.index ?? html.indexOf('<nav class="controls"', match.index)))
+    .filter((block) => block.includes(`data-chapter="${chapter}"`));
+const plain = (fragment: string) => fragment.replace(/<[^>]*>/g, " ").replace(/\s+/g, " ").trim();
+
+describe("«Разработка» после перепаковки", () => {
+  const razrabotka = pageBlocks("razrabotka");
+
+  it("открывается лентой опыта вместо фразы с титула", () => {
+    const opener = plain(razrabotka[0]);
+    for (const place of ["Umbrellio", "с августа 2026", "Билайн (Callibri)", "2022–2026", "техлид группы с 2025", "УрФУ", "2022"])
+      expect(opener).toContain(place);
+    expect(opener).not.toContain("Четыре года коммерческой разработки");
+    expect(razrabotka.some((block) => block.includes(">Образование<"))).toBe(false);
+  });
+
+  it("зовёт в проект только с опенера, а настроить агентов только в конце блока AI", () => {
+    const withRequest = razrabotka.map((block) => block.includes('data-topic="razrabotka"'));
+    const withAgents = razrabotka.map((block) => block.includes('data-topic="ai"'));
+    expect(withRequest).toEqual(razrabotka.map((_, i) => i === 0));
+    expect(withAgents).toEqual(razrabotka.map((_, i) => i === razrabotka.length - 1));
+  });
+
+  it("ставит метки стека только из текста своего кейса", () => {
+    const cases = razrabotka.filter((block) => block.includes('class="tags"'));
+    expect(cases.map((block) => [...block.matchAll(/<ul class="tags"[^>]*>([\s\S]*?)<\/ul>/g)].length)).toEqual([1, 1]);
+    const tagsOf = (block: string) =>
+      [.../<ul class="tags"[^>]*>([\s\S]*?)<\/ul>/.exec(block)![1].matchAll(/<li>([^<]*)<\/li>/g)].map((m) => m[1]);
+    expect(cases.map(tagsOf)).toEqual([
+      ["Go", "Redis", "Kafka", "ClickHouse"],
+      ["ClickHouse", "Elasticsearch", "PostgreSQL"],
+    ]);
+    for (const block of cases) {
+      const caseText = plain(block.replace(/<ul class="tags"[^>]*>[\s\S]*?<\/ul>/, ""));
+      for (const tag of tagsOf(block)) expect(caseText).toContain(tag);
+    }
+  });
+});

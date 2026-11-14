@@ -19,7 +19,7 @@ const firstParagraph = latest?.body
   .split(/\n\s*\n/)
   .map((block) => block.trim())
   .find((block) => block && !/^(#|>|-|\*|\d+\.|```|!\[)/.test(block));
-const sides = ["right", "left"] as const;
+const sides = ["left", "right"] as const;
 ---
 
 {

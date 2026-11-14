@@ -16,8 +16,8 @@ const lastIndexOf = (page: Page, chapter: string) =>
   );
 const pathIs = (page: Page, path: string) => page.waitForFunction((p) => location.pathname === p, path, { timeout: 5000 });
 
-describe("смешанный разворот психология и заметки", () => {
-  it("«Познакомиться» на левой странице психологии тихо и берёт источник из страницы", async () => {
+describe("последний разворот психологии", () => {
+  it("«Познакомиться» на последней странице психологии тихо и берёт источник из страницы", async () => {
     await withPage(
       desktop,
       "/",
@@ -25,7 +25,7 @@ describe("смешанный разворот психология и замет
         await ready(page);
         const index = await lastIndexOf(page, "psihologiya");
         await page.evaluate((i) => (window as any).__book.turnToPage(i), index);
-        await pathIs(page, "/zametki/");
+        await pathIs(page, "/psihologiya/");
         const config = await page.locator("#vstrecha form").evaluate((el) => JSON.parse((el as HTMLElement).dataset.config!));
         const bodies: string[] = [];
         await page.route(config.action, (route) => {
@@ -48,14 +48,16 @@ describe("смешанный разворот психология и замет
     );
   });
 
-  it("после поворота адрес и подпись обновляются", async () => {
+  it("после поворота адрес и подпись остаются у главы видимой страницы", async () => {
     await withPage(desktop, "/", async (page) => {
       await ready(page);
       const index = await lastIndexOf(page, "psihologiya");
       await page.evaluate((i) => (window as any).__book.turnToPage(i), index);
-      await pathIs(page, "/zametki/");
-      await page.setViewportSize(phone);
       await pathIs(page, "/psihologiya/");
+      await page.setViewportSize(phone);
+      await page.waitForTimeout(1000);
+      expect(new URL(page.url()).pathname).toBe("/psihologiya/");
+      expect(await page.locator("#label").textContent()).toContain("Психология");
     });
   });
 });

@@ -14,7 +14,7 @@ const { start, hasResume } = Astro.props;
 const year = new Date().getFullYear();
 ---
 
-<BookPage chapter="obo-mne" side="right">
+<BookPage chapter="obo-mne" side="left">
   <p class="kicker">Об авторе</p>
   <ChapterTitle chapter="obo-mne" start={start}>Обо мне</ChapterTitle>
   <p>Родился в Глубоком под Усть-Каменогорском, в Казахстане. Окончил УрФУ, живу в Челябинске.</p>
@@ -24,8 +24,7 @@ const year = new Date().getFullYear();
   </p>
 </BookPage>
 
-<BookPage chapter="obo-mne" side="left">
-  <p class="kicker">Об авторе</p>
+<BookPage chapter="obo-mne" side="right">
   <h2>Контакты</h2>
   <ul class="facts contacts">
     <li>
@@ -39,12 +38,9 @@ const year = new Date().getFullYear();
       Написать
     </button>
   </p>
-</BookPage>
-
-<BookPage chapter="konec" side="right" kind="endpaper">
-  <p class="t">Продолжение следует</p>
-  <p class="endpaper__small">
-    © {year} · <a href="/privacy/">Конфиденциальность</a> · <a href="/rss.xml">RSS</a>
+  <p class="colophon">
+    <span>Продолжение следует</span>
+    <span>© {year} · <a href="/privacy/">Конфиденциальность</a> · <a href="/rss.xml">RSS</a></span>
   </p>
 </BookPage>
 

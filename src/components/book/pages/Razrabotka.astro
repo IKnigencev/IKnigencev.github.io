@@ -13,20 +13,45 @@ interface Props {
 const { start, hasResume } = Astro.props;
 ---
 
-<BookPage chapter="razrabotka" side="right" opener>
+<BookPage chapter="razrabotka" side="left" opener>
   <ChapterTitle chapter="razrabotka" start={start}>Разработка</ChapterTitle>
-  <p>
-    Senior backend-разработчик на Ruby и Go. Четыре года коммерческой разработки: финтех, высоконагруженные сервисы,
-    техлидство.
-  </p>
-  <p class="when">Два кейса · опыт · AI-агенты</p>
+  <ol class="timeline" aria-label="Опыт и образование">
+    <li>
+      <span class="timeline__when">с августа 2026</span>
+      <span><b>Umbrellio</b> · FinTech, команда антифрода</span>
+    </li>
+    <li>
+      <span class="timeline__when">2022–2026</span>
+      <span><b>Билайн (Callibri)</b> · техлид группы с 2025</span>
+    </li>
+    <li>
+      <span class="timeline__when">2022</span>
+      <span><b>УрФУ</b> · «Прикладная информатика», бакалавр</span>
+    </li>
+  </ol>
   <p class="actions">
-    {hasResume && <a class="btn" href="/resume.pdf" data-track="resume-pdf-razrabotka">Резюме в PDF</a>}
     <button type="button" class="btn btn--violet" data-dialog="request" data-topic="razrabotka">
       Позвать в проект или на интервью
     </button>
+    {hasResume && <a class="btn" href="/resume.pdf" data-track="resume-pdf-razrabotka">Резюме в PDF</a>}
     <a class="btn btn--quiet" href={contacts.github}>GitHub</a>
   </p>
+</BookPage>
+
+<BookPage chapter="razrabotka" side="right">
+  <p class="kicker">Опыт</p>
+  <h2>Umbrellio</h2>
+  <p class="when">Ruby и Go · FinTech, команда антифрода</p>
+  <p>Сервисы антифрода на Go, интеграции и бизнес-логика платформы на Ruby.</p>
+  <p>Интеграции с внешними платёжными провайдерами:</p>
+  <ul class="list">
+    <li>Transactional Outbox;</li>
+    <li>идемпотентные консьюмеры;</li>
+    <li>circuit breaker;</li>
+    <li>повторы с backoff;</li>
+    <li>DLQ;</li>
+    <li>проверка подписи вебхуков.</li>
+  </ul>
 </BookPage>
 
 <BookPage chapter="razrabotka" side="left">
@@ -37,15 +62,21 @@ const { start, hasResume } = Astro.props;
     <b>Решение.</b> Сервис скоринга на Go, velocity-проверки на Redis, правила обновляются без перезапуска, события и
     решения уходят через Kafka в ClickHouse для аудита.
   </p>
+  <ul class="tags" aria-label="Стек">
+    <li>Go</li>
+    <li>Redis</li>
+    <li>Kafka</li>
+    <li>ClickHouse</li>
+  </ul>
 </BookPage>
 
 <BookPage chapter="razrabotka" side="right">
-  <p class="kicker">Кейс · Umbrellio</p>
   <h2>Результат</h2>
   <ul class="facts">
     <li><span>операций в сутки</span><b>2M+</b></li>
     <li><span>пиковая нагрузка</span><b>300+ RPS</b></li>
     <li><span>задержка, p99</span><b>&lt; 50 мс</b></li>
+    <li><span>velocity-проверки на Redis</span><b>&lt; 5 мс</b></li>
     <li><span>новое правило в работе за</span><b>5 мин вместо 1–2 дней</b></li>
     <li><span>ложных срабатываний</span><b>−20<span class="pct">%</span></b></li>
   </ul>
@@ -53,35 +84,27 @@ const { start, hasResume } = Astro.props;
 
 <BookPage chapter="razrabotka" side="left">
   <p class="kicker">Опыт</p>
-  <h2>Umbrellio</h2>
-  <p class="when">с августа 2026 · Ruby и Go · FinTech, команда антифрода</p>
-  <p>Сервисы антифрода на Go, интеграции и бизнес-логика платформы на Ruby.</p>
-  <ul class="list">
-    <li>velocity-проверки на Redis с задержкой меньше 5 мс;</li>
-    <li>
-      интеграции с внешними платёжными провайдерами: Transactional Outbox, идемпотентные консьюмеры, circuit breaker,
-      повторы с backoff, DLQ, проверка подписи вебхуков.
-    </li>
+  <h2>Билайн (Callibri)</h2>
+  <p class="when">ноябрь 2022 – июль 2026 · Ruby и Go</p>
+  <ul class="facts">
+    <li><span>техлид группы с начала 2025</span><b>3–5 разработчиков</b></li>
   </ul>
+  <p>SaaS сквозной аналитики и лид-менеджмента, 6000+ клиентов. Монолит на Ruby on Rails и микросервисы на Go.</p>
+  <p>CRM-интеграции «лид, чат, Bitrix24 или amoCRM»: передача быстрее 2 с, новых клиентов на 10% больше.</p>
 </BookPage>
 
 <BookPage chapter="razrabotka" side="right">
-  <p class="kicker">Опыт</p>
-  <h2>Билайн (Callibri)</h2>
-  <p class="when">ноябрь 2022 – июль 2026 · Ruby и Go · техлид группы 3–5 разработчиков с начала 2025</p>
-  <p>SaaS сквозной аналитики и лид-менеджмента, 6000+ клиентов. Монолит на Ruby on Rails и микросервисы на Go.</p>
-  <ul class="list">
-    <li>CRM-интеграции «лид, чат, Bitrix24 или amoCRM»: передача быстрее 2 с, новых клиентов на 10% больше;</li>
-  </ul>
-</BookPage>
-
-<BookPage chapter="razrabotka" side="left">
   <p class="kicker">Кейс · Билайн (Callibri)</p>
   <h2>Отчёты и поиск</h2>
   <p>
     Отчёты по событиям клиентов строились по 20 секунд. Event-хранилище на ClickHouse для событий и отчётов, поиск
     вынесен в Elasticsearch.
   </p>
+  <ul class="tags" aria-label="Стек">
+    <li>ClickHouse</li>
+    <li>Elasticsearch</li>
+    <li>PostgreSQL</li>
+  </ul>
   <ul class="facts">
     <li><span>отчёт по 10M+ событий</span><b>300 мс вместо 20 с</b></li>
     <li><span>поиск</span><b>в 10 раз быстрее</b></li>
@@ -90,7 +113,7 @@ const { start, hasResume } = Astro.props;
   </ul>
 </BookPage>
 
-<BookPage chapter="razrabotka" side="right">
+<BookPage chapter="razrabotka" side="left">
   <p class="kicker">Билайн (Callibri)</p>
   <h2>Интеграции и команда</h2>
   <ul class="list">
@@ -101,33 +124,14 @@ const { start, hasResume } = Astro.props;
   </ul>
 </BookPage>
 
-<BookPage chapter="razrabotka" side="left">
-  <p class="kicker">Опыт</p>
-  <h2>Образование</h2>
-  <p>УрФУ, Институт радиоэлектроники и информационных технологий, «Прикладная информатика», бакалавр, 2022.</p>
-  <p class="actions">
-    {hasResume && <a class="btn" href="/resume.pdf" data-track="resume-pdf-razrabotka">Резюме в PDF</a>}
-    <button type="button" class="btn btn--violet" data-dialog="request" data-topic="razrabotka">
-      Позвать в проект или на интервью
-    </button>
-  </p>
-</BookPage>
-
 <BookPage chapter="razrabotka" side="right" id="ai">
-  <p class="kicker">AI-агенты</p>
   <h2>AI-агенты для разработчика и команды</h2>
   <p>
     Настраиваю AI-агентов под отдельного разработчика: под его стек, трекер и правила команды. Агенты берут на себя
     путь от задачи до ревью, а решения остаются за человеком.
   </p>
-  <p class="actions">
-    <button type="button" class="btn btn--violet" data-dialog="request" data-topic="ai">
-      Настроить агентов
-    </button>
-    <a class="btn btn--quiet" href={telegramLink("Здравствуйте, Иван. Я по поводу работы или проекта: ")} data-track="tg-click-razrabotka">
-      Telegram
-    </a>
-  </p>
+  <h3>Где живут код и данные</h3>
+  <p>Код и данные не покидают систем, которые разрешены у вас в компании. Настройка учитывает это с первого шага.</p>
 </BookPage>
 
 <BookPage chapter="razrabotka" side="left">
@@ -144,13 +148,14 @@ const { start, hasResume } = Astro.props;
 
 <BookPage chapter="razrabotka" side="right">
   <p class="kicker">AI-агенты</p>
-  <h3>Где живут код и данные</h3>
-  <p>Код и данные не покидают систем, которые разрешены у вас в компании. Настройка учитывает это с первого шага.</p>
   <h3>Для команды</h3>
   <p>Тот же подход можно развернуть на команду: общие правила, общие агенты-ревьюеры, единые шаблоны задач.</p>
   <p class="actions">
     <button type="button" class="btn btn--violet" data-dialog="request" data-topic="ai">
       Настроить агентов
     </button>
+    <a class="btn btn--quiet" href={telegramLink("Здравствуйте, Иван. Я по поводу работы или проекта: ")} data-track="tg-click-razrabotka">
+      Telegram
+    </a>
   </p>
 </BookPage>

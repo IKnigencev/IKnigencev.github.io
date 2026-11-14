@@ -16,7 +16,7 @@ async function openContents(page: Page): Promise<void> {
   await ready(page);
   await page.evaluate(() => {
     const book = (window as any).__book;
-    book.turnToPage(4);
+    book.turnToPage(3);
     (window as any).__flips = [];
     book.on("flip", (event: { data: number }) => (window as any).__flips.push(event.data));
   });
@@ -51,7 +51,7 @@ describe.each([
     await withPage(viewport, "/", async (page) => {
       await openContents(page);
       await swipe(page, { from: { x: right, y: 500 }, to: { x: right - 100, y: 200 }, holdMs: 350 });
-      expect(await flipsAfterSettling(page)).toEqual([5]);
+      expect(await flipsAfterSettling(page)).toEqual([4]);
       expect(new URL(page.url()).pathname).toBe("/");
     }, touchOptions);
   });
@@ -60,7 +60,7 @@ describe.each([
     await withPage(viewport, "/", async (page) => {
       await openContents(page);
       await swipe(page, { from: { x: 120, y: 500 }, to: { x: 20, y: 200 }, holdMs: 350 });
-      expect(await flipsAfterSettling(page)).toEqual([5]);
+      expect(await flipsAfterSettling(page)).toEqual([4]);
     }, touchOptions);
   });
 
@@ -68,7 +68,7 @@ describe.each([
     await withPage(viewport, "/", async (page) => {
       await openContents(page);
       await swipe(page, { from: { x: right - 40, y: 650 }, to: { x: right - 40, y: 350 }, moves: 10, moveGapMs: 40 });
-      expect(await flipsAfterSettling(page)).toEqual([5]);
+      expect(await flipsAfterSettling(page)).toEqual([4]);
     }, touchOptions);
   });
 
@@ -76,7 +76,7 @@ describe.each([
     await withPage(viewport, "/", async (page) => {
       await openContents(page);
       await swipe(page, { from: { x: viewport.width / 2, y: 350 }, to: { x: viewport.width / 2, y: 650 }, moves: 3 });
-      expect(await flipsAfterSettling(page)).toEqual([3]);
+      expect(await flipsAfterSettling(page)).toEqual([2]);
     }, touchOptions);
   });
 
@@ -84,7 +84,7 @@ describe.each([
     await withPage(viewport, "/", async (page) => {
       await openContents(page);
       await swipe(page, { from: { x: right - 40, y: 500 }, to: { x: right - 240, y: 510 }, moves: 3 });
-      expect(await flipsAfterSettling(page)).toEqual([5]);
+      expect(await flipsAfterSettling(page)).toEqual([4]);
     }, touchOptions);
   });
 });
@@ -125,7 +125,7 @@ describe.each([
       expect(await flipsAfterSettling(page)).toEqual([]);
       const x = viewport.width / 2;
       await swipe(page, { from: { x, y: viewport.height * 0.7 }, to: { x, y: viewport.height * 0.35 }, moves: 3 });
-      expect(await flipsAfterSettling(page)).toEqual([5]);
+      expect(await flipsAfterSettling(page)).toEqual([4]);
     }, touchOptions);
   });
 });
@@ -149,7 +149,7 @@ describe("касание ссылки", () => {
     await withPage(phone, "/", async (page) => {
       await openContents(page);
       await page.waitForTimeout(500);
-      const link = page.locator("#book .page").nth(4).locator("a[data-go]").first();
+      const link = page.locator("#book .page").nth(3).locator("a[data-go]").first();
       const chapter = await link.getAttribute("data-go");
       await link.tap();
       await page.waitForFunction((c) => location.pathname === `/${c}/`, chapter, { timeout: 5000 });
