@@ -1,4 +1,5 @@
 import { track } from "./analytics";
+import { pagePath } from "./book";
 
 const DIALOG_IDS = ["zayavka", "vstrecha"];
 const DIALOG_FOR: Record<string, string> = { request: "zayavka", meeting: "vstrecha" };
@@ -14,6 +15,7 @@ export function initDialogs(): void {
   if (!dialogs.length) return;
   let opener: HTMLElement | null = null;
   let pressedOn: EventTarget | null = null;
+  let hashBeforeOpen = "";
 
   const focusFallback = () => {
     const book = document.getElementById("book");
@@ -22,8 +24,11 @@ export function initDialogs(): void {
     book.focus({ preventScroll: true });
   };
 
-  const show = (dialog: HTMLDialogElement, topic?: string) => {
+  const show = (dialog: HTMLDialogElement, topic?: string, sourcePath?: string) => {
     if (dialog.open) return;
+    if (sourcePath) dialog.dataset.sourcePath = sourcePath;
+    else delete dialog.dataset.sourcePath;
+    hashBeforeOpen = DIALOG_IDS.includes(location.hash.slice(1)) ? "" : location.hash;
     const select = dialog.querySelector<HTMLSelectElement>("select[name=topic]");
     if (select) select.value = topic && [...select.options].some((o) => o.value === topic) ? topic : "razrabotka";
     dialog.showModal();
@@ -32,7 +37,7 @@ export function initDialogs(): void {
 
   for (const dialog of dialogs) {
     dialog.addEventListener("close", () => {
-      if (location.hash === `#${dialog.id}`) history.replaceState(history.state, "", location.pathname);
+      if (location.hash === `#${dialog.id}`) history.replaceState(history.state, "", location.pathname + hashBeforeOpen);
       const returnTo = opener;
       opener = null;
       requestAnimationFrame(() => (returnTo ? returnTo.focus() : focusFallback()));
@@ -54,8 +59,9 @@ export function initDialogs(): void {
     if (!trigger || !(dialog instanceof HTMLDialogElement)) return;
     event.preventDefault();
     opener = trigger;
-    if (!dialog.open) track(dialog.id === "vstrecha" ? "form-open-meeting" : `form-open-${trigger.dataset.topic || "razrabotka"}`);
-    show(dialog, trigger.dataset.topic);
+    const sourcePath = pagePath(trigger);
+    if (!dialog.open) track(dialog.id === "vstrecha" ? "form-open-meeting" : `form-open-${trigger.dataset.topic || "razrabotka"}`, sourcePath);
+    show(dialog, trigger.dataset.topic, sourcePath);
   });
 
   const openFromHash = () => {

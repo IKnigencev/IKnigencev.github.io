@@ -21,6 +21,7 @@ declare global {
   interface Window {
     __book?: PageFlip;
     __bookFallback?: number;
+    __pendingEvents?: string[];
   }
 }
 
@@ -41,11 +42,43 @@ function decodeHash(hash: string): string {
   }
 }
 
+function scrollToEntry(): void {
+  const hashEntry = entryFromHash(location.hash);
+  const hashPage = document.getElementById(decodeHash(location.hash))?.closest<HTMLElement>(".page");
+  const startEntry = entryFromPath(location.pathname);
+  const chapter = hashEntry ?? (hashPage ? null : startEntry === "home" ? null : startEntry);
+  const target = chapter ? document.querySelector<HTMLElement>(`.page[data-chapter="${chapter}"]`) : hashPage;
+  target?.scrollIntoView({ behavior: "instant" });
+}
+
+function scrollToEntryWhileLayoutSettles(): void {
+  scrollToEntry();
+  let touched = false;
+  const markTouched = () => (touched = true);
+  for (const type of ["wheel", "touchstart", "keydown"]) addEventListener(type, markTouched, { once: true, passive: true });
+  const rescroll = () => {
+    if (!touched) scrollToEntry();
+  };
+  document.fonts?.ready.then(rescroll);
+  addEventListener("load", rescroll, { once: true });
+}
+
+function fallBackToColumns(root: HTMLElement): void {
+  root.classList.remove("book-on");
+  (window.__pendingEvents = window.__pendingEvents || []).push("book-fallback");
+  document.dispatchEvent(new Event("book-fallback"));
+}
+
 export function initBook(): void {
   const root = document.documentElement;
   const book = document.getElementById("book");
   const stage = document.querySelector<HTMLElement>(".stage");
-  if (!book || !stage || !root.classList.contains("book-on")) return;
+  if (!book || !stage) return;
+  if (!root.classList.contains("book-on")) {
+    scrollToEntryWhileLayoutSettles();
+    return;
+  }
+  document.addEventListener("book-fallback", scrollToEntryWhileLayoutSettles, { once: true });
   clearTimeout(window.__bookFallback);
 
   const loadedPath = location.pathname;
@@ -59,24 +92,30 @@ export function initBook(): void {
   const chapterNav = document.querySelector<HTMLElement>(".chapters");
   const chapterLinks = [...document.querySelectorAll<HTMLAnchorElement>(".chapters a[data-go]")];
 
-  const flip = new PageFlip(book, {
-    width: 440,
-    height: 616,
-    size: "stretch",
-    minWidth: 260,
-    maxWidth: 520,
-    minHeight: 364,
-    maxHeight: 728,
-    showCover: true,
-    usePortrait: true,
-    mobileScrollSupport: false,
-    maxShadowOpacity: 0.45,
-    disableFlipByClick: true,
-    flippingTime: reduceMotion ? 1 : 1000,
-    drawShadow: true,
-    startPage: Number(book.dataset.startIndex) || 0,
-  });
-  flip.loadFromHTML(pages);
+  let flip: PageFlip;
+  try {
+    flip = new PageFlip(book, {
+      width: 440,
+      height: 616,
+      size: "stretch",
+      minWidth: 260,
+      maxWidth: 520,
+      minHeight: 364,
+      maxHeight: 728,
+      showCover: true,
+      usePortrait: true,
+      mobileScrollSupport: false,
+      maxShadowOpacity: 0.45,
+      disableFlipByClick: true,
+      flippingTime: reduceMotion ? 1 : 1000,
+      drawShadow: true,
+      startPage: Number(book.dataset.startIndex) || 0,
+    });
+    flip.loadFromHTML(pages);
+  } catch {
+    fallBackToColumns(root);
+    return;
+  }
 
   let laidOut = false;
   new ResizeObserver(() => {
@@ -145,7 +184,7 @@ export function initBook(): void {
     if (pinnedChapter && !active.includes(pinnedChapter)) pinnedChapter = null;
     markChapters(pinnedChapter ? [pinnedChapter] : active);
     const dialogId = openDialog()?.id;
-    const path = chapterPath(chapter) + (dialogId ? `#${dialogId}` : "");
+    const path = dialogId ? `${chapterPath(chapter).split("#")[0]}#${dialogId}` : chapterPath(chapter);
     if (location.pathname + location.hash !== path) history.replaceState(history.state, "", path);
     document.title = chapterTitle(chapter);
   };
@@ -225,7 +264,11 @@ export function initBook(): void {
     const index = flip.getCurrentPageIndex();
     if (state === "flipping" && (index === 0 || index === lastIndex)) setClosed(null);
   });
-  flip.on("changeOrientation", () => setClosed(flip.getCurrentPageIndex()));
+  flip.on("changeOrientation", () => {
+    const index = flip.getCurrentPageIndex();
+    setClosed(index);
+    showPosition(index);
+  });
 
   const isFirstOfGesture = createGestureGate();
   let wheelArmed = false;

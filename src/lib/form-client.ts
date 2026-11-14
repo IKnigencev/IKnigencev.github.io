@@ -48,7 +48,8 @@ export function bindForm(form: HTMLFormElement) {
   form.addEventListener("submit", async (event) => {
     event.preventDefault();
     const values = collect(form);
-    values.source = sourceOf(location, readCoverIndex(), kind === "meeting");
+    const pathname = form.closest<HTMLElement>("dialog")?.dataset.sourcePath || location.pathname;
+    values.source = sourceOf({ pathname, search: location.search }, readCoverIndex(), kind === "meeting");
     showErrors(form, validate(kind, values));
     button.disabled = true;
     const result = await submitForm(config, kind, values);

@@ -53,6 +53,12 @@ export function activeChapters(right?: string, left?: string): string[] {
   return [...new Set(chapters)];
 }
 
+export function pagePath(el: { closest(selector: string): unknown } | null): string | undefined {
+  const page = el?.closest(".page") as { dataset?: { chapter?: string } } | null | undefined;
+  const chapter = page?.dataset?.chapter;
+  return chapter ? chapterPath(chapter).split("#")[0] : undefined;
+}
+
 export function isTypingTarget(el: { closest(selector: string): unknown } | null): boolean {
   return el !== null && Boolean(el.closest(TYPING_SELECTOR));
 }

@@ -1,3 +1,4 @@
+import { pagePath } from "./book";
 type GoatCounter = { count: (event: { path: string; title?: string; event?: boolean }) => void };
 type TrackerGlobal = { goatcounter?: GoatCounter; location?: { pathname: string }; __pendingEvents?: string[] };
 
@@ -13,8 +14,8 @@ export function isAllowed(name: string, path: string): boolean {
   return !path.startsWith(QUIET_CHAPTER) || QUIET_CHAPTER_EVENTS.has(name);
 }
 
-export function track(name: string): void {
-  if (!isAllowed(name, env().location?.pathname ?? "/")) return;
+export function track(name: string, path: string = env().location?.pathname ?? "/"): void {
+  if (!isAllowed(name, path)) return;
   const counter = env().goatcounter;
   if (counter?.count) send(counter, name);
   else queue.push(name);
@@ -30,13 +31,13 @@ export function flushQueue(): void {
 export function drainPending(): void {
   const pending = env().__pendingEvents ?? [];
   env().__pendingEvents = [];
-  pending.forEach(track);
+  pending.forEach((name) => track(name));
 }
 
 export function bindTrackedClicks(root: Document): void {
   root.addEventListener("click", (event) => {
     const target = (event.target as Element | null)?.closest<HTMLElement>("[data-track]");
-    if (target?.dataset.track) track(target.dataset.track);
+    if (target?.dataset.track) track(target.dataset.track, pagePath(target));
   });
 }
 

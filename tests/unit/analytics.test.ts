@@ -75,8 +75,13 @@ describe("drainPending", () => {
 });
 
 describe("bindTrackedClicks", () => {
-  const clickTracked = (listener: (e: unknown) => void, name: string) =>
-    listener({ target: { closest: () => ({ dataset: { track: name } }) } });
+  const clickTracked = (listener: (e: unknown) => void, name: string, chapter?: string) => {
+    const trigger = {
+      dataset: { track: name },
+      closest: (selector: string) => (selector === ".page" && chapter ? { dataset: { chapter } } : null),
+    };
+    listener({ target: { closest: () => trigger } });
+  };
 
   it("evaluates the quiet rule at click time, not at bind time", () => {
     g.goatcounter = counter;
@@ -96,6 +101,24 @@ describe("bindTrackedClicks", () => {
     g.location = { pathname: "/zametki/" };
     clickTracked(listener, "nav-zametki");
     expect(sent).toEqual(["nav-zametki"]);
+  });
+});
+
+describe("bindTrackedClicks on a mixed spread", () => {
+  it("uses the chapter of the clicked page instead of the address", () => {
+    g.goatcounter = counter;
+    g.location = { pathname: "/zametki/" };
+    let listener: (e: unknown) => void = () => {};
+    bindTrackedClicks({ addEventListener: (_: string, fn: (e: unknown) => void) => (listener = fn) } as unknown as Document);
+    listener({
+      target: {
+        closest: () => ({
+          dataset: { track: "nav-zametki" },
+          closest: () => ({ dataset: { chapter: "psihologiya" } }),
+        }),
+      },
+    });
+    expect(sent).toEqual([]);
   });
 });
 

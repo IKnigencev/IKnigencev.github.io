@@ -9,6 +9,7 @@ import {
   entryFromHash,
   entryFromPath,
   isTypingTarget,
+  pagePath,
   spreadChapter,
   wheelDistance,
 } from "../../src/lib/book";
@@ -107,6 +108,22 @@ describe("chapterPath", () => {
     expect(chapterPath("oglavlenie")).toBe("/#oglavlenie");
     expect(chapterPath("home")).toBe("/");
     expect(chapterPath(undefined)).toBe("/");
+  });
+});
+
+describe("pagePath", () => {
+  const inPage = (chapter?: string) => ({
+    closest: () => (chapter ? { dataset: { chapter } } : null),
+  });
+
+  it("gives the path of the page that contains the element", () => {
+    expect(pagePath(inPage("psihologiya"))).toBe("/psihologiya/");
+    expect(pagePath(inPage("oglavlenie"))).toBe("/");
+  });
+
+  it("gives nothing outside a page", () => {
+    expect(pagePath(inPage())).toBeUndefined();
+    expect(pagePath(null)).toBeUndefined();
   });
 });
 
