@@ -176,11 +176,13 @@ export function initBook(): void {
 
   const isPortrait = () => flip.getOrientation() === "portrait";
   const firstPageOf = (chapter: string) => pages.findIndex((page) => page.dataset.chapter === chapter);
-  const spreadOf = (index: number) => {
-    if (isPortrait()) return { right: index, left: -1 };
+  const landscapeSpreadOf = (index: number) => {
     const right = Math.min(index + (index % 2), lastIndex);
     return { right, left: right - 1 };
   };
+  const spreadOf = (index: number) => (isPortrait() ? { right: index, left: -1 } : landscapeSpreadOf(index));
+  let lastPortraitIndex = isPortrait() ? flip.getCurrentPageIndex() : -1;
+  let portraitIndexBeforeLandscape = -1;
 
   const pageOfElementId = (hash: string) => {
     const id = decodeHash(hash);
@@ -317,6 +319,7 @@ export function initBook(): void {
   };
 
   flip.on("flip", ({ data: index }) => {
+    if (isPortrait()) lastPortraitIndex = index;
     setClosed(index);
     showPosition(index);
     trackFlip(index);
@@ -327,8 +330,14 @@ export function initBook(): void {
     const index = flip.getCurrentPageIndex();
     if (state === "flipping" && (index === 0 || index === lastIndex)) setClosed(null);
   });
-  flip.on("changeOrientation", () => {
-    const index = flip.getCurrentPageIndex();
+  flip.on("changeOrientation", ({ data: orientation }) => {
+    let index = flip.getCurrentPageIndex();
+    const { left, right } = landscapeSpreadOf(index);
+    if (orientation === "landscape") portraitIndexBeforeLandscape = lastPortraitIndex;
+    else if (portraitIndexBeforeLandscape !== index && [left, right].includes(portraitIndexBeforeLandscape)) {
+      index = portraitIndexBeforeLandscape;
+      flip.turnToPage(index);
+    }
     setClosed(index);
     showPosition(index);
   });

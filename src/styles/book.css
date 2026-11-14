@@ -497,7 +497,7 @@ html.book-on .stage {
 
 html.book-on .book-wrap {
   position: relative;
-  width: min(1280px, 94vw, calc((100svh - 140px) * 1.4286));
+  width: min(1280px, 94vw, calc((100svh - 166px) * 1.4286));
 }
 
 html.book-on #book {
@@ -531,7 +531,7 @@ html.book-on:not(.book-ready) #book .page:first-child {
 
 @media (max-width: 720px) {
   html.book-on .book-wrap {
-    width: min(94vw, calc((100svh - 200px) * 0.6));
+    width: min(94vw, calc((100svh - 204px) * 0.6));
   }
 
   html.book-on #book {
