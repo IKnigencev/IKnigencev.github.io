@@ -60,4 +60,45 @@ describe("история браузера и кнопка назад", () => {
       expect(await index(page)).toBeLessThan(5);
     });
   });
+
+  it("«назад» при открытом диалоге закрывает его и показывает книгу по новому адресу", async () => {
+    await withPage(desktop, "/", async (page) => {
+      await ready(page);
+      await page.locator(".chapters a", { hasText: "Проекты" }).click();
+      await waitForPath(page, "/proekty/");
+      await page.waitForTimeout(1500);
+      await page.locator('#book [data-dialog="request"], .chapters [data-dialog="request"]').first().evaluate((el) => (el as HTMLElement).click());
+      await page.waitForSelector("dialog#zayavka[open]");
+      expect(new URL(page.url()).hash).toBe("#zayavka");
+
+      await page.goBack();
+      await page.waitForFunction(() => !document.querySelector("dialog[open]"), null, { timeout: 5000 });
+      await page.waitForFunction(() => (window as any).__book.getCurrentPageIndex() === 0, null, { timeout: 5000 });
+      await page.waitForTimeout(1500);
+      const url = new URL(page.url());
+      expect(url.pathname + url.hash).toBe("/");
+      expect(await page.evaluate(() => document.getElementById("label")?.textContent ?? "")).not.toContain("Проекты");
+    });
+  });
+
+  it("два быстрых «назад» подряд: книга на странице, соответствующей адресу", async () => {
+    await withPage(desktop, "/", async (page) => {
+      await ready(page);
+      await page.locator(".chapters a", { hasText: "Разработка" }).click();
+      await waitForPath(page, "/razrabotka/");
+      await page.waitForTimeout(1500);
+      await page.locator(".chapters a", { hasText: "Психология" }).click();
+      await waitForPath(page, "/psihologiya/");
+      await page.waitForTimeout(1500);
+
+      await page.goBack();
+      await page.goBack();
+      await waitForPath(page, "/");
+      await page.waitForFunction(() => (window as any).__book.getState() === "read", null, { timeout: 8000 });
+      await page.waitForTimeout(2500);
+      expect(new URL(page.url()).pathname).toBe("/");
+      expect(await index(page)).toBe(0);
+      expect(await page.evaluate(() => (window as any).__book.getState())).toBe("read");
+    });
+  });
 });

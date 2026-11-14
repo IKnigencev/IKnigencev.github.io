@@ -152,7 +152,8 @@ export function initBook(): void {
   let ended = false;
   const endedChapters = new Set<string>();
   let pinnedChapter: string | null = null;
-  let pushNextPosition = false;
+  let pushTargetRight: number | null = null;
+  let popstatePending = false;
 
   const setClosed = (index: number | null) => {
     const landscape = !isPortrait();
@@ -187,11 +188,11 @@ export function initBook(): void {
     markChapters(pinnedChapter ? [pinnedChapter] : active);
     const dialogId = openDialog()?.id;
     const path = dialogId ? `${chapterPath(chapter).split("#")[0]}#${dialogId}` : chapterPath(chapter);
-    if (location.pathname + location.hash !== path) {
-      if (pushNextPosition) history.pushState(history.state, "", path);
+    if (!popstatePending && location.pathname + location.hash !== path) {
+      if (pushTargetRight === right) history.pushState(history.state, "", path);
       else history.replaceState(history.state, "", path);
     }
-    pushNextPosition = false;
+    pushTargetRight = null;
     document.title = chapterTitle(chapter);
   };
 
@@ -218,7 +219,7 @@ export function initBook(): void {
     flipSource = source;
     focusAfterFlip = moveFocus;
     pinnedChapter = null;
-    pushNextPosition = false;
+    pushTargetRight = null;
     const target = targetAfter(flip.getCurrentPageIndex(), direction);
     if (target !== null) flip.flip(target);
     else if (direction > 0) flip.flipNext();
@@ -339,20 +340,32 @@ export function initBook(): void {
     if (index < 0) return;
     event.preventDefault();
     pinnedChapter = link?.dataset.go ?? null;
-    pushNextPosition = true;
+    pushTargetRight = spreadOf(index).right;
     goTo(index);
   });
 
-  addEventListener("popstate", () => {
-    if (openDialog()) return;
+  const showLocation = () => {
     const hashEntry = entryFromHash(location.hash);
     const entry = entryFromPath(location.pathname);
     const hashPage = pageOfElementId(location.hash);
     const index = hashEntry ? firstPageOf(hashEntry) : hashPage >= 0 ? hashPage : entry === "home" ? 0 : firstPageOf(entry);
     if (index < 0) return;
+    openDialog()?.close();
     pinnedChapter = hashEntry ?? (entry === "home" ? null : entry);
-    pushNextPosition = false;
+    pushTargetRight = null;
     goTo(index);
+  };
+
+  addEventListener("popstate", () => {
+    if (flip.getState() === "read") showLocation();
+    else popstatePending = true;
+  });
+
+  flip.on("changeState", ({ data: state }) => {
+    if (state === "user_fold") pushTargetRight = null;
+    if (state !== "read" || !popstatePending) return;
+    popstatePending = false;
+    showLocation();
   });
 
   const cover = pages[0];
