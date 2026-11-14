@@ -931,6 +931,11 @@ html.book-on:not(.book-ready) #book .page:first-child {
     padding: 6px 0;
   }
 
+  .page .section-title {
+    margin-top: 10px;
+    padding-top: 10px;
+  }
+
   .page .page__num {
     padding-top: 6px;
   }
