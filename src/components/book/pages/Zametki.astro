@@ -1,0 +1,90 @@
+---
+import BookPage from "../BookPage.astro";
+import ChapterTitle from "../ChapterTitle.astro";
+import type { BookEntry } from "../../../lib/book";
+import { loadNotes, SHOW_DRAFTS } from "../../../lib/content";
+import { renderInline } from "../../../lib/inline-markdown";
+import { RUBRIC_LABEL, plural, published, readingMinutes } from "../../../lib/notes";
+
+interface Props {
+  start: BookEntry;
+}
+
+const { start } = Astro.props;
+
+const NOTES_PER_PAGE = 2;
+const notes = published(await loadNotes(), SHOW_DRAFTS);
+const neededPages = Math.max(1, Math.ceil(notes.length / NOTES_PER_PAGE));
+const listPageCount = neededPages % 2 === 1 ? neededPages : neededPages + 1;
+const listPages = Array.from({ length: listPageCount }, (_, i) =>
+  notes.slice(Math.floor((i * notes.length) / listPageCount), Math.floor(((i + 1) * notes.length) / listPageCount)),
+);
+const latest = notes[0];
+const firstParagraph = latest?.body
+  .split(/\n\s*\n/)
+  .map((block) => block.trim())
+  .find((block) => block && !/^(#|>|-|\*|\d+\.|```|!\[)/.test(block));
+const sides = ["right", "left"] as const;
+---
+
+{
+  listPages.map((page, i) => (
+    <BookPage chapter="zametki" side={sides[i % 2]}>
+      {i === 0 ? (
+        <>
+          <p class="kicker">
+            <span class="num">04</span> · Заметки
+          </p>
+          <ChapterTitle chapter="zametki" start={start}>
+            Заметки
+          </ChapterTitle>
+          <p>Короткие главы о коде, агентах и о том, как люди принимают решения.</p>
+        </>
+      ) : (
+        <p class="kicker">Заметки</p>
+      )}
+      {page.length > 0 && (
+        <ol class="toc toc--notes">
+          {page.map((n) => (
+            <li>
+              <a href={`/zametki/${n.slug}/`}>
+                <span class="t">{n.title}</span>
+                <small>
+                  {RUBRIC_LABEL[n.rubric]} · {readingMinutes(n.body)} мин
+                </small>
+              </a>
+            </li>
+          ))}
+        </ol>
+      )}
+      {i === listPages.length - 1 && (
+        <p class="folio">
+          <span>{notes.length > 0 ? plural(notes.length, ["глава", "главы", "глав"]) : ""}</span>
+          <a href="/rss.xml">RSS</a>
+        </p>
+      )}
+    </BookPage>
+  ))
+}
+
+<BookPage chapter="zametki" side={sides[listPages.length % 2]}>
+  <p class="kicker">Свежая глава</p>
+  {
+    latest ? (
+      <>
+        <h2>{latest.title}</h2>
+        <p class="when">{latest.description}</p>
+        {firstParagraph && <p class="excerpt" set:html={renderInline(firstParagraph)} />}
+        <p class="actions">
+          <a class="btn btn--violet" href={`/zametki/${latest.slug}/`} data-track="fresh-read">
+            Читать главу
+          </a>
+        </p>
+      </>
+    ) : (
+      <p>
+        Первые главы пишутся. Пока можно <a href="/rss.xml">подписаться через RSS</a>.
+      </p>
+    )
+  }
+</BookPage>

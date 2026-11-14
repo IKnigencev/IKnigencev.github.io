@@ -1,39 +1,30 @@
 ---
-import "page-flip/src/Style/stPageFlip.css";
-import "../../styles/book.css";
-import { chapterLabel, type BookEntry } from "../../lib/book";
+import { existsSync } from "node:fs";
+import { join } from "node:path";
+import BookFrame from "./BookFrame.astro";
+import CoverPage from "./CoverPage.astro";
+import Front from "./pages/Front.astro";
+import Razrabotka from "./pages/Razrabotka.astro";
+import Proekty from "./pages/Proekty.astro";
+import Psihologiya from "./pages/Psihologiya.astro";
+import Zametki from "./pages/Zametki.astro";
+import Back from "./pages/Back.astro";
+import type { BookEntry } from "../../lib/book";
 
 interface Props {
   start: BookEntry;
 }
 
 const { start } = Astro.props;
-const pagesHtml = await Astro.slots.render("default");
-const pageChapters = [...pagesHtml.matchAll(/<div[^>]*\sclass="page[\s"][^>]*>/g)].map(
-  ([tag]) => /data-chapter="([^"]*)"/.exec(tag)?.[1],
-);
-const startIndex = Math.max(start === "home" ? 0 : pageChapters.indexOf(start), 0);
-const startChapter = pageChapters[startIndex] ?? "oblozhka";
+const hasResume = existsSync(join(process.cwd(), "public", "resume.pdf"));
 ---
 
-<div class="stage">
-  <div class="book-wrap">
-    <div id="book" class:list={{ "is-closed-front": startIndex === 0 }} data-start-index={startIndex}>
-      <Fragment set:html={pagesHtml} />
-    </div>
-  </div>
-</div>
-<nav class="controls" aria-label="Листание">
-  <p class="chapter-label" class:list={{ "is-tagline": startChapter === "oblozhka" }} id="label" aria-live="polite">
-    <span data-label-text>{chapterLabel(startChapter)}</span><span class="visually-hidden" data-label-position></span>
-  </p>
-  <p class="hint" id="hint">Прокрутите, чтобы листать</p>
-  <button type="button" class="controls__turn visually-hidden-focusable" data-turn="-1">Предыдущая страница</button>
-  <button type="button" class="controls__turn visually-hidden-focusable" data-turn="1">Следующая страница</button>
-</nav>
-
-<script>
-  import { initBook } from "../../lib/book-client";
-
-  initBook();
-</script>
+<BookFrame start={start}>
+  <CoverPage start={start} />
+  <Front start={start} hasResume={hasResume} />
+  <Razrabotka start={start} hasResume={hasResume} />
+  <Proekty start={start} />
+  <Psihologiya start={start} />
+  <Zametki start={start} />
+  <Back start={start} hasResume={hasResume} />
+</BookFrame>

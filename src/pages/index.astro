@@ -1,61 +1,10 @@
 ---
 import Base from "../layouts/Base.astro";
 import Book from "../components/book/Book.astro";
-import BookPage from "../components/book/BookPage.astro";
-import CoverPage from "../components/book/CoverPage.astro";
-import { chapters } from "../data/chapters";
-import { contacts } from "../data/contacts";
 import { personJsonLd } from "../data/person";
 import { HOME_DESCRIPTION, HOME_TITLE } from "../data/site";
-
-const start = "home";
 ---
 
 <Base title={HOME_TITLE} description={HOME_DESCRIPTION} jsonLd={personJsonLd} book>
-  <Book start={start}>
-    <CoverPage start={start} />
-    <BookPage chapter="oblozhka" side="left" kind="endpaper">
-      <p class="t">IKnigencev</p>
-      <p class="t">2026</p>
-    </BookPage>
-    <BookPage chapter="titul" side="right">
-      <p class="kicker">Титульный лист</p>
-      <h2>Иван Книженцев</h2>
-      <p>
-        Senior backend-разработчик на Ruby и Go. Четыре года коммерческой разработки: финтех, высоконагруженные сервисы,
-        техлидство.
-      </p>
-      <ul class="facts">
-        <li><span>платёжных операций в сутки</span><b>2M+</b></li>
-        <li><span>задержка скоринга, p99</span><b>&lt; 50 мс</b></li>
-        <li><span>техлид группы</span><b>3–5 человек</b></li>
-      </ul>
-      <p class="folio"><span>Челябинск</span><span>i</span></p>
-    </BookPage>
-    <BookPage chapter="oglavlenie" side="left" id="oglavlenie">
-      <p class="kicker">Оглавление</p>
-      <ol class="toc">
-        {
-          chapters.map((c) => (
-            <li>
-              <a href={c.href} data-go={c.id}>
-                <span class="t">{c.title}</span>
-                <span class="num">{String(c.n).padStart(2, "0")}</span>
-                <small>{c.promise}</small>
-              </a>
-            </li>
-          ))
-        }
-      </ol>
-      <p class="folio"><span>ii</span><span></span></p>
-    </BookPage>
-    <BookPage chapter="konec" side="right" kind="endpaper">
-      <p class="t">Продолжение следует</p>
-      <a href="/privacy/">Конфиденциальность</a>
-      <a href="/rss.xml">RSS</a>
-    </BookPage>
-    <BookPage chapter="konec" side="left" kind="cover">
-      <p class="cover__pos"><a href={contacts.telegramUrl}>t.me/iknigencev</a></p>
-    </BookPage>
-  </Book>
+  <Book start="home" />
 </Base>

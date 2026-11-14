@@ -1,0 +1,71 @@
+---
+import BookPage from "../BookPage.astro";
+import ChapterTitle from "../ChapterTitle.astro";
+import { PSYCHOLOGY_PROGRAM_URL } from "../../../data/site";
+import type { BookEntry } from "../../../lib/book";
+
+interface Props {
+  start: BookEntry;
+}
+
+const { start } = Astro.props;
+---
+
+<BookPage chapter="psihologiya" side="right">
+  <p class="kicker"><span class="num">03</span> · Психология</p>
+  <ChapterTitle chapter="psihologiya" start={start}>Психология</ChapterTitle>
+  <p>Учусь на психолога-консультанта и приглашаю на бесплатную встречу-знакомство по видеосвязи.</p>
+  <ul class="facts">
+    <li><span>встреча по видео</span><b>20 минут</b></li>
+    <li><span>стоимость</span><b>бесплатно</b></li>
+  </ul>
+  <p class="actions">
+    <button type="button" class="btn btn--violet" data-dialog="meeting" data-track="form-open-meeting">Познакомиться</button>
+  </p>
+</BookPage>
+
+<BookPage chapter="psihologiya" side="left">
+  <p class="kicker">Психология</p>
+  <h2>Где я сейчас</h2>
+  <p>
+    Учусь в НЦРДО по программе{" "}
+    {PSYCHOLOGY_PROGRAM_URL ? <a href={PSYCHOLOGY_PROGRAM_URL}>«Психолог-консультант»</a> : "«Психолог-консультант»"}{" "}
+    со специализацией в психотерапии: КПТ, гештальт и другие подходы. Начал в ноябре 2026 года, окончание ориентировочно
+    в начале 2028-го.
+  </p>
+  <p>Я студент, а не практикующий психолог. Встречи — моя наработка опыта, поэтому они бесплатные. Денег я не беру.</p>
+</BookPage>
+
+<BookPage chapter="psihologiya" side="right">
+  <p class="kicker">Психология</p>
+  <h2>Как проходит встреча</h2>
+  <ol class="list">
+    <li>Вы заполняете короткую анкету.</li>
+    <li>Созваниваемся по видео на 20 минут.</li>
+    <li>Вместе решаем, что дальше.</li>
+  </ol>
+  <h3>Что это не</h3>
+  <ul class="list">
+    <li>не психотерапия;</li>
+    <li>не диагностика;</li>
+    <li>не кризисная помощь.</li>
+  </ul>
+</BookPage>
+
+<BookPage chapter="psihologiya" side="left">
+  <p class="kicker">Условия</p>
+  <h3>Кому встреча не подойдёт</h3>
+  <ul class="list">
+    <li>если нужна срочная помощь;</li>
+    <li>если нужны диагноз или лекарства: это к врачу-психиатру или психотерапевту;</li>
+    <li>если вам нет 18 лет.</li>
+  </ul>
+  <h3>Конфиденциальность</h3>
+  <p>
+    То, о чём мы говорим, остаётся между нами. Встречу я не записываю. Анкета хранится в Google Таблице, доступ к ней
+    есть только у меня. По вашей просьбе удалю её.
+  </p>
+  <p class="actions">
+    <button type="button" class="btn btn--violet" data-dialog="meeting" data-track="form-open-meeting">Познакомиться</button>
+  </p>
+</BookPage>

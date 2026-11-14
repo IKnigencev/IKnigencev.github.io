@@ -1,0 +1,157 @@
+---
+import BookPage from "../BookPage.astro";
+import ChapterTitle from "../ChapterTitle.astro";
+import { contacts } from "../../../data/contacts";
+import type { BookEntry } from "../../../lib/book";
+import { telegramLink } from "../../../lib/forms";
+
+interface Props {
+  start: BookEntry;
+  hasResume: boolean;
+}
+
+const { start, hasResume } = Astro.props;
+---
+
+<BookPage chapter="razrabotka" side="left">
+  <p class="kicker"><span class="num">01</span> · Разработка</p>
+  <ChapterTitle chapter="razrabotka" start={start}>Разработка</ChapterTitle>
+  <p>
+    Senior backend-разработчик на Ruby и Go. Четыре года коммерческой разработки: финтех, высоконагруженные сервисы,
+    техлидство.
+  </p>
+  <p class="when">Два кейса · опыт · AI-агенты</p>
+  <p class="actions">
+    {hasResume && <a class="btn" href="/resume.pdf" data-track="resume-pdf-razrabotka">Резюме в PDF</a>}
+    <button type="button" class="btn btn--violet" data-dialog="request" data-topic="razrabotka" data-track="form-open-razrabotka">
+      Обсудить проект
+    </button>
+    <a class="btn btn--quiet" href={contacts.github}>GitHub</a>
+  </p>
+</BookPage>
+
+<BookPage chapter="razrabotka" side="right">
+  <p class="kicker">Кейс · Umbrellio</p>
+  <h2>Скоринг платежей в реальном времени</h2>
+  <p><b>Задача.</b> Проверять каждую платёжную операцию на мошенничество так, чтобы платёж не ждал проверку.</p>
+  <p>
+    <b>Решение.</b> Сервис скоринга на Go, velocity-проверки на Redis, правила обновляются без перезапуска, события и
+    решения уходят через Kafka в ClickHouse для аудита.
+  </p>
+</BookPage>
+
+<BookPage chapter="razrabotka" side="left">
+  <p class="kicker">Кейс · Umbrellio</p>
+  <h2>Результат</h2>
+  <ul class="facts">
+    <li><span>операций в сутки</span><b>2M+</b></li>
+    <li><span>пиковая нагрузка</span><b>300+ RPS</b></li>
+    <li><span>задержка, p99</span><b>&lt; 50 мс</b></li>
+    <li><span>новое правило в работе вместо 1–2 дней</span><b>5 мин</b></li>
+    <li><span>ложных срабатываний</span><b>−20%</b></li>
+  </ul>
+</BookPage>
+
+<BookPage chapter="razrabotka" side="right">
+  <p class="kicker">Опыт</p>
+  <h2>Umbrellio</h2>
+  <p class="when">с августа 2026 · Ruby и Go · FinTech, команда антифрода</p>
+  <p>Сервисы антифрода на Go, интеграции и бизнес-логика платформы на Ruby.</p>
+  <ul class="list">
+    <li>velocity-проверки на Redis с задержкой меньше 5 мс;</li>
+    <li>
+      интеграции с внешними платёжными провайдерами: Transactional Outbox, идемпотентные консьюмеры, circuit breaker,
+      повторы с backoff, DLQ, проверка подписи вебхуков.
+    </li>
+  </ul>
+</BookPage>
+
+<BookPage chapter="razrabotka" side="left">
+  <p class="kicker">Опыт</p>
+  <h2>Билайн (Callibri)</h2>
+  <p class="when">ноябрь 2022 – июль 2026 · Ruby и Go · техлид группы 3–5 разработчиков с начала 2025</p>
+  <p>SaaS сквозной аналитики и лид-менеджмента, 6000+ клиентов. Монолит на Ruby on Rails и микросервисы на Go.</p>
+  <ul class="list">
+    <li>CRM-интеграции «лид, чат, Bitrix24 или amoCRM»: передача быстрее 2 с, новых клиентов на 10% больше;</li>
+  </ul>
+</BookPage>
+
+<BookPage chapter="razrabotka" side="right">
+  <p class="kicker">Кейс · Билайн (Callibri)</p>
+  <h2>Отчёты и поиск</h2>
+  <p>
+    Отчёты по событиям клиентов строились по 20 секунд. Event-хранилище на ClickHouse для событий и отчётов, поиск
+    вынесен в Elasticsearch.
+  </p>
+  <ul class="facts">
+    <li><span>отчёт по 10M+ событий</span><b>300 мс вместо 20 с</b></li>
+    <li><span>поиск</span><b>в 10 раз быстрее</b></li>
+    <li><span>запросов к поиску</span><b>1000+ RPS</b></li>
+    <li><span>нагрузка на PostgreSQL</span><b>ниже в 8 раз</b></li>
+  </ul>
+</BookPage>
+
+<BookPage chapter="razrabotka" side="left">
+  <p class="kicker">Билайн (Callibri)</p>
+  <h2>Интеграции и команда</h2>
+  <ul class="list">
+    <li>реферальный сервис: 100K+ транзакций, автоматические выплаты, органический прирост +15%;</li>
+    <li>партнёрская авторизация OAuth 2.0 и SSO (eLama, Билайн): клиентов из партнёрских каналов на 18% больше;</li>
+    <li>сервис Telegram-рассылок на 50K+ пользователей, доставка в 6 раз быстрее;</li>
+    <li>2000+ code review, онбординг 5 стажёров, трое выросли до middle.</li>
+  </ul>
+</BookPage>
+
+<BookPage chapter="razrabotka" side="right">
+  <p class="kicker">Опыт</p>
+  <h2>Образование</h2>
+  <p>УрФУ, Институт радиоэлектроники и информационных технологий, «Прикладная информатика», бакалавр, 2022.</p>
+  <p class="actions">
+    {hasResume && <a class="btn" href="/resume.pdf" data-track="resume-pdf-razrabotka">Резюме в PDF</a>}
+    <button type="button" class="btn btn--violet" data-dialog="request" data-topic="razrabotka" data-track="form-open-razrabotka">
+      Обсудить проект
+    </button>
+  </p>
+</BookPage>
+
+<BookPage chapter="razrabotka" side="left" id="ai">
+  <p class="kicker">AI-агенты</p>
+  <h2>AI-агенты для разработчика</h2>
+  <p>
+    Настраиваю AI-агентов под отдельного разработчика: под его стек, трекер и правила команды. Агенты берут на себя
+    путь от задачи до ревью, а решения остаются за человеком.
+  </p>
+  <p class="actions">
+    <button type="button" class="btn btn--violet" data-dialog="request" data-topic="ai" data-track="form-open-ai">
+      Настроить агентов
+    </button>
+    <a class="btn btn--quiet" href={telegramLink("Здравствуйте, Иван. Я по поводу работы или проекта: ")} data-track="tg-click-razrabotka">
+      Telegram
+    </a>
+  </p>
+</BookPage>
+
+<BookPage chapter="razrabotka" side="right">
+  <p class="kicker">AI-агенты</p>
+  <h2>Как это работает</h2>
+  <ol class="list">
+    <li>Агент разбирает задачу из трекера и изучает код, который она затрагивает.</li>
+    <li>Предлагает решение по паттернам вашего проекта.</li>
+    <li>Пишет реализацию с тестами.</li>
+    <li>Агенты-ревьюеры проверяют код по стилю команды до того, как его увидит ревьюер-человек.</li>
+    <li>Отдельно проверяются QA и тест-план, эпики раскладываются на задачи по вашим шаблонам.</li>
+  </ol>
+</BookPage>
+
+<BookPage chapter="razrabotka" side="left">
+  <p class="kicker">AI-агенты</p>
+  <h3>Где живут код и данные</h3>
+  <p>Код и данные не покидают систем, которые разрешены у вас в компании. Настройка учитывает это с первого шага.</p>
+  <h3>Для команды</h3>
+  <p>Тот же подход можно развернуть на команду: общие правила, общие агенты-ревьюеры, единые шаблоны задач.</p>
+  <p class="actions">
+    <button type="button" class="btn btn--violet" data-dialog="request" data-topic="ai" data-track="form-open-ai">
+      Настроить агентов
+    </button>
+  </p>
+</BookPage>

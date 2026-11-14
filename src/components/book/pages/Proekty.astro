@@ -1,0 +1,60 @@
+---
+import BookPage from "../BookPage.astro";
+import ChapterTitle from "../ChapterTitle.astro";
+import type { BookEntry } from "../../../lib/book";
+import { telegramLink } from "../../../lib/forms";
+
+interface Props {
+  start: BookEntry;
+}
+
+const { start } = Astro.props;
+---
+
+<BookPage chapter="proekty" side="right">
+  <ChapterTitle chapter="proekty" start={start} class="kicker"><span class="num">02</span> · Проекты</ChapterTitle>
+  <h2>Заначка</h2>
+  <p>Сохранили рилс или ссылку одним действием, а через неделю пришёл вопрос по нему.</p>
+  <p>
+    Заначка разбирает сохранённое с помощью AI и помогает его запомнить через интервальные повторения: короткие вопросы
+    приходят тогда, когда материал начинает забываться.
+  </p>
+</BookPage>
+
+<BookPage chapter="proekty" side="left">
+  <p class="kicker">Заначка</p>
+  <p>Сначала бот в Telegram, позже другие мессенджеры и веб-интерфейс.</p>
+  <ul class="facts">
+    <li><span>Статус</span><b>в разработке</b></li>
+  </ul>
+  <p>У проекта будет свой сайт, ссылка появится здесь.</p>
+  <p class="actions">
+    <a class="btn" href={telegramLink("Здравствуйте, Иван. Хочу узнать о Заначке: ")} data-track="tg-click-zanachka">
+      Написать о проекте
+    </a>
+  </p>
+</BookPage>
+
+<BookPage chapter="proekty" side="right">
+  <section data-projects>
+    <p class="kicker">Проекты</p>
+    <h2>GGSEL</h2>
+    <p>Маркетплейс цифровых товаров, 7M+ MAU, Ruby и Go. Что сделано:</p>
+    <ul class="list">
+      <li>около 10 интеграций с платёжными системами;</li>
+      <li>премодерация товаров перед публикацией на витрине;</li>
+      <li>система рекламных ставок, где продавцы продвигают товары на выбранные даты;</li>
+    </ul>
+  </section>
+</BookPage>
+
+<BookPage chapter="proekty" side="left">
+  <section data-projects>
+    <p class="kicker">GGSEL</p>
+    <ul class="list">
+      <li>аналитика на ClickHouse;</li>
+      <li>стандарты разработки для команды: код-стайл, линтеры, строгий CI, работа с производительностью;</li>
+      <li>проработка проектов разного масштаба и собственные продуктовые предложения.</li>
+    </ul>
+  </section>
+</BookPage>

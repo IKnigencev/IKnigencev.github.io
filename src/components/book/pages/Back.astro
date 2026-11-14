@@ -1,0 +1,60 @@
+---
+import BookPage from "../BookPage.astro";
+import ChapterTitle from "../ChapterTitle.astro";
+import { contacts } from "../../../data/contacts";
+import type { BookEntry } from "../../../lib/book";
+import { telegramLink } from "../../../lib/forms";
+
+interface Props {
+  start: BookEntry;
+  hasResume: boolean;
+}
+
+const { start, hasResume } = Astro.props;
+const year = new Date().getFullYear();
+---
+
+<BookPage chapter="obo-mne" side="right">
+  <p class="kicker">Об авторе</p>
+  <ChapterTitle chapter="obo-mne" start={start}>Обо мне</ChapterTitle>
+  <p>Родился в Глубоком под Усть-Каменогорском, в Казахстане. Окончил УрФУ, живу в Челябинске.</p>
+  <p>
+    Четыре года пишу backend: сначала в Билайн (Callibri), где дорос до техлида, теперь в Umbrellio, в финтехе.
+    Параллельно делаю проекты, настраиваю AI-агентов под разработчиков и учусь на психолога-консультанта.
+  </p>
+</BookPage>
+
+<BookPage chapter="obo-mne" side="left">
+  <p class="kicker">Об авторе</p>
+  <h2>Контакты</h2>
+  <ul class="facts contacts">
+    <li>
+      <span>Telegram</span><a href={telegramLink("Здравствуйте, Иван. ")} data-track="tg-click-obo-mne">{contacts.telegram}</a>
+    </li>
+    <li><span>Email</span><a href={`mailto:${contacts.email}`}>{contacts.email}</a></li>
+    <li><span>GitHub</span><a href={contacts.github}>IKnigencev</a></li>
+  </ul>
+  <p class="actions">
+    <button type="button" class="btn btn--violet" data-dialog="request" data-topic="partnerstvo" data-track="form-open-partnerstvo">
+      Написать
+    </button>
+  </p>
+</BookPage>
+
+<BookPage chapter="konec" side="right" kind="endpaper">
+  <p class="t">Продолжение следует</p>
+  <p class="endpaper__small">
+    © {year} · <a href="/privacy/">Конфиденциальность</a> · <a href="/rss.xml">RSS</a>
+  </p>
+</BookPage>
+
+<BookPage chapter="konec" side="left" kind="cover">
+  <p class="cover__pos"><a href={contacts.telegramUrl} data-track="tg-click-back">t.me/iknigencev</a></p>
+  <p class="cover__mail"><a href={`mailto:${contacts.email}`}>{contacts.email}</a></p>
+  <p class="actions">
+    <button type="button" class="btn btn--light" data-dialog="request" data-topic="partnerstvo" data-track="form-open-partnerstvo">
+      Написать
+    </button>
+    {hasResume && <a class="btn btn--light" href="/resume.pdf" data-track="resume-pdf-back">Резюме в PDF</a>}
+  </p>
+</BookPage>
