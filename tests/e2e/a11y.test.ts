@@ -31,7 +31,7 @@ describe("размеры для доступности", () => {
                 .filter(visible)
                 .filter((el) => el.getBoundingClientRect().height < minTarget)
                 .map((el) => `${el.className || el.tagName}: ${el.textContent?.trim()}`);
-              const fonts = [...document.querySelectorAll<HTMLElement>(".kicker, .folio, .cover__pos, .toc small")]
+              const fonts = [...document.querySelectorAll<HTMLElement>(".kicker, .folio, .page__head, .page__num, .cover__pos, .toc small")]
                 .filter(visible)
                 .filter((el) => parseFloat(getComputedStyle(el).fontSize) < minFont)
                 .map((el) => `${el.className}: ${getComputedStyle(el).fontSize}`);

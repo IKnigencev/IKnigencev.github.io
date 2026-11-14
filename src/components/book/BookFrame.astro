@@ -1,15 +1,21 @@
 ---
 import "page-flip/src/Style/stPageFlip.css";
 import "../../styles/book.css";
-import { chapterLabel, type BookEntry } from "../../lib/book";
+import { PAGE_NUMBER_SLOT, chapterLabel, type BookEntry } from "../../lib/book";
 
 interface Props {
   start: BookEntry;
 }
 
 const { start } = Astro.props;
-const pagesHtml = await Astro.slots.render("default");
-const pageChapters = [...pagesHtml.matchAll(/<div[^>]*\sclass="page[\s"][^>]*>/g)].map(
+const PAGE_TAG = /<div[^>]*\sclass="page[\s"][^>]*>/;
+const renderedPages = await Astro.slots.render("default");
+let pageNumber = 0;
+const pagesHtml = renderedPages.replace(
+  new RegExp(`${PAGE_TAG.source}|${PAGE_NUMBER_SLOT}`, "g"),
+  (match) => (match === PAGE_NUMBER_SLOT ? String(pageNumber) : (pageNumber++, match)),
+);
+const pageChapters = [...pagesHtml.matchAll(new RegExp(PAGE_TAG, "g"))].map(
   ([tag]) => /data-chapter="([^"]*)"/.exec(tag)?.[1],
 );
 const startIndex = Math.max(start === "home" ? 0 : pageChapters.indexOf(start), 0);

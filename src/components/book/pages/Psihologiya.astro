@@ -11,8 +11,7 @@ interface Props {
 const { start } = Astro.props;
 ---
 
-<BookPage chapter="psihologiya" side="right">
-  <p class="kicker"><span class="num">03</span> · Психология</p>
+<BookPage chapter="psihologiya" side="right" opener>
   <ChapterTitle chapter="psihologiya" start={start}>Психология</ChapterTitle>
   <p>Учусь на психолога-консультанта и приглашаю на бесплатную встречу-знакомство по видеосвязи.</p>
   <p>Встречи провожу я, Иван Книженцев. По основной работе я backend-разработчик.</p>
@@ -38,7 +37,6 @@ const { start } = Astro.props;
 </BookPage>
 
 <BookPage chapter="psihologiya" side="right">
-  <p class="kicker">Психология</p>
   <h2>Как проходит встреча</h2>
   <ol class="list">
     <li>Вы заполняете короткую анкету.</li>

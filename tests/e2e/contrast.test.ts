@@ -7,6 +7,8 @@ const SELECTORS = [
   ".page .kicker",
   ".page .when",
   ".page .folio",
+  ".page .page__head",
+  ".page .page__num",
   ".page .toc small",
   ".page .toc__meta",
   ".page .facts span",

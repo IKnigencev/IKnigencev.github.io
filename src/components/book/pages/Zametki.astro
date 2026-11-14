@@ -24,19 +24,16 @@ const sides = ["right", "left"] as const;
 
 {
   listPages.map((page, i) => (
-    <BookPage chapter="zametki" side={sides[i % 2]}>
+    <BookPage chapter="zametki" side={sides[i % 2]} opener={i === 0}>
       {i === 0 ? (
         <>
-          <p class="kicker">
-            <span class="num">04</span> · Заметки
-          </p>
           <ChapterTitle chapter="zametki" start={start}>
             Заметки
           </ChapterTitle>
           <p>Короткие главы о коде, агентах и о том, как люди принимают решения.</p>
         </>
       ) : (
-        <p class="kicker">Заметки</p>
+        sides[i % 2] === "left" && <p class="kicker">Заметки</p>
       )}
       {page.length > 0 && (
         <ol class="toc toc--notes">

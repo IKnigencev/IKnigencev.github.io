@@ -13,8 +13,7 @@ interface Props {
 const { start, hasResume } = Astro.props;
 ---
 
-<BookPage chapter="razrabotka" side="right">
-  <p class="kicker"><span class="num">01</span> · Разработка</p>
+<BookPage chapter="razrabotka" side="right" opener>
   <ChapterTitle chapter="razrabotka" start={start}>Разработка</ChapterTitle>
   <p>
     Senior backend-разработчик на Ruby и Go. Четыре года коммерческой разработки: финтех, высоконагруженные сервисы,

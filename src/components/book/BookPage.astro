@@ -1,19 +1,31 @@
 ---
+import { chapters } from "../../data/chapters";
+import { PAGE_NUMBER_SLOT, chapterLabel } from "../../lib/book";
+
 interface Props {
   chapter: string;
   side: "left" | "right";
   kind?: "paper" | "endpaper" | "cover";
   id?: string;
+  opener?: boolean;
 }
 
-const { chapter, side, kind = "paper", id } = Astro.props;
+const { chapter, side, kind = "paper", id, opener = false } = Astro.props;
+const numbered = kind === "paper" && chapter !== "titul";
+const runningHead = numbered && !opener ? (side === "left" ? "Иван Книженцев" : chapterLabel(chapter)) : undefined;
+const openerNumber = opener ? chapters.find((c) => c.id === chapter)?.n : undefined;
 ---
 
 <div
-  class:list={["page", `page--${side}`, { "page--hard cover": kind === "cover", endpaper: kind === "endpaper" }]}
+  class:list={["page", `page--${side}`, { "page--hard cover": kind === "cover", endpaper: kind === "endpaper", "page--opener": opener }]}
   id={id}
   data-chapter={chapter}
   data-density={kind === "cover" ? "hard" : undefined}
 >
-  <div class="page__in"><slot /></div>
+  <div class="page__in">
+    {runningHead && <p class="page__head" aria-hidden="true">{runningHead}</p>}
+    {openerNumber && <p class="opener-num" aria-hidden="true">{String(openerNumber).padStart(2, "0")}</p>}
+    <slot />
+    {numbered && <p class="page__num" aria-hidden="true">{PAGE_NUMBER_SLOT}</p>}
+  </div>
 </div>

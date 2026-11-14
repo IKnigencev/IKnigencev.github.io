@@ -11,14 +11,12 @@ interface Props {
 const { start } = Astro.props;
 ---
 
-<BookPage chapter="proekty" side="left">
-  <p class="kicker"><span class="num">02</span> · Проекты</p>
+<BookPage chapter="proekty" side="left" opener>
   <ChapterTitle chapter="proekty" start={start}>Проекты</ChapterTitle>
   <p>То, что строю сам, и продукты, в которых участвовал.</p>
 </BookPage>
 
 <BookPage chapter="proekty" side="right">
-  <p class="kicker">Проекты</p>
   <h2>Заначка</h2>
   <p>Сохранили рилс или ссылку одним действием, а через неделю пришёл вопрос по нему.</p>
   <p>
@@ -43,7 +41,6 @@ const { start } = Astro.props;
 
 <BookPage chapter="proekty" side="right">
   <section data-projects>
-    <p class="kicker">Проекты</p>
     <h2>GGSEL</h2>
     <p>Маркетплейс цифровых товаров, 7M+ MAU, Ruby и Go. Что сделано:</p>
     <ul class="list">
