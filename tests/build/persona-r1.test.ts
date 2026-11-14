@@ -21,7 +21,7 @@ describe("формулировки по отзывам", () => {
   });
 
   it("подсказывает формат контакта в обеих формах", () => {
-    for (const id of ["zayavka", "vstrecha"]) expect(dialog(id)).toContain("@ник в Telegram или email");
+    for (const id of ["zayavka", "vstrecha"]) expect(dialog(id)).toContain("@ник, email или номер");
   });
 
   it("анкета встречи мягко просит не писать подробности", () => {

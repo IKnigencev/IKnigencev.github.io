@@ -27,7 +27,7 @@ const channels = ["Telegram", "WhatsApp", "Звонок", "Email"];
     </div>
     <div class="field">
       <label for={f("contact")}>Контакт для связи</label>
-      <p class="field__hint" id={f("contact-hint")}>@ник в Telegram или email</p>
+      <p class="field__hint" id={f("contact-hint")}>@ник, email или номер</p>
       <input id={f("contact")} name="contact" required aria-describedby={`${f("contact-hint")} ${f("contact-error")}`} />
       <span class="field__error" id={f("contact-error")} data-error-for="contact" aria-live="polite"></span>
     </div>
@@ -52,16 +52,17 @@ const channels = ["Telegram", "WhatsApp", "Звонок", "Email"];
       <input id={f("website")} name="website" tabindex="-1" autocomplete="off" />
     </div>
     <div class="field">
+      <p class="field__hint">{consentHint} <a href={contacts.telegramUrl}>Telegram</a> или на <a href={`mailto:${contacts.email}`}>почту</a></p>
       <label class="consent">
         <input type="checkbox" name="consent" value="да" required aria-describedby={f("consent-error")} />
         <span>Согласен на обработку имени, контакта и ответов анкеты, чтобы договориться о встрече. Данные хранятся в сервисах Google, в том числе за пределами России. <a href="/privacy/">Политика конфиденциальности</a></span>
       </label>
       <span class="field__error" id={f("consent-error")} data-error-for="consent" aria-live="polite"></span>
-      <p class="field__hint">{consentHint} <a href={contacts.telegramUrl}>Telegram</a> или на <a href={`mailto:${contacts.email}`}>почту</a></p>
     </div>
     <div class="form-actions">
       <button class="button" type="submit">Отправить анкету</button>
     </div>
+    <p class="field__hint">Отвечу выбранным способом связи по контакту, который вы указали.</p>
   </form>
   <div data-when="sent" tabindex="-1" role="status">
     <p><strong>Анкета у меня.</strong> Выберите время в календаре или дождитесь моего сообщения.</p>
