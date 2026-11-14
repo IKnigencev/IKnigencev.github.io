@@ -1,6 +1,7 @@
 ---
 import { existsSync } from "node:fs";
 import { join } from "node:path";
+import FormDialog from "./FormDialog.astro";
 import BookFrame from "./BookFrame.astro";
 import CoverPage from "./CoverPage.astro";
 import Front from "./pages/Front.astro";
@@ -28,3 +29,4 @@ const hasResume = existsSync(join(process.cwd(), "public", "resume.pdf"));
   <Zametki start={start} />
   <Back start={start} hasResume={hasResume} />
 </BookFrame>
+<FormDialog />

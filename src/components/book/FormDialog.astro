@@ -1,0 +1,89 @@
+---
+import RequestForm from "../RequestForm.astro";
+import MeetingForm from "../MeetingForm.astro";
+---
+
+<dialog class="sheet" id="zayavka" aria-label="Заявка">
+  <div class="sheet__in">
+    <button type="button" class="sheet__close" data-dialog-close>Закрыть</button>
+    <RequestForm id="zayavka-forma" />
+  </div>
+</dialog>
+
+<dialog class="sheet" id="vstrecha" aria-label="Встреча-знакомство">
+  <div class="sheet__in">
+    <button type="button" class="sheet__close" data-dialog-close>Закрыть</button>
+    <MeetingForm id="vstrecha-forma" />
+  </div>
+</dialog>
+
+<style is:global>
+  .sheet {
+    --accent: var(--violet-ink);
+    --accent-ink: #fff;
+    --focus: var(--violet-ink);
+    --muted: #55635b;
+    color-scheme: light;
+    box-sizing: border-box;
+    width: min(40rem, calc(100vw - 24px));
+    max-height: calc(100dvh - 24px);
+    margin: auto;
+    padding: 0;
+    overflow: auto;
+    overscroll-behavior: contain;
+    border: 0;
+    border-radius: 10px;
+    background: var(--paper);
+    color: var(--ink);
+    box-shadow: 0 24px 60px -20px rgb(0 0 0 / 0.7);
+  }
+
+  .sheet:focus-visible {
+    outline: none;
+  }
+
+  .sheet::backdrop {
+    background: rgb(8 14 11 / 0.72);
+  }
+
+  .sheet__in {
+    position: relative;
+    padding: clamp(20px, 5vw, 36px);
+  }
+
+  .sheet__close {
+    position: absolute;
+    top: 8px;
+    right: 8px;
+    min-height: 44px;
+    padding: 0 14px;
+    border: 0;
+    border-radius: var(--radius);
+    background: transparent;
+    color: var(--ink);
+    font: 500 14px/1 var(--font-text);
+    cursor: pointer;
+  }
+
+  .sheet__close:hover {
+    background: var(--paper-deep);
+  }
+
+  .sheet h2 {
+    margin-right: 5.5rem;
+    font-size: var(--step-2);
+    color: var(--ink);
+  }
+
+  .sheet .field__error {
+    color: #a3201a;
+  }
+
+  .sheet .field [aria-invalid="true"] {
+    border-color: #a3201a;
+  }
+
+  .sheet .consent a {
+    color: var(--violet-ink);
+  }
+</style>

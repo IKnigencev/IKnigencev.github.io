@@ -12,6 +12,7 @@ import {
   spreadChapter,
   wheelDistance,
 } from "./book";
+import { openDialog } from "./dialogs";
 
 declare global {
   interface Window {
@@ -131,7 +132,8 @@ export function initBook(): void {
     const active = activeChapters(rightChapter, leftChapter);
     if (pinnedChapter && !active.includes(pinnedChapter)) pinnedChapter = null;
     markChapters(pinnedChapter ? [pinnedChapter] : active);
-    const path = chapterPath(chapter);
+    const dialogId = openDialog()?.id;
+    const path = chapterPath(chapter) + (dialogId ? `#${dialogId}` : "");
     if (location.pathname + location.hash !== path) history.replaceState(history.state, "", path);
     document.title = chapterTitle(chapter);
   };
@@ -192,6 +194,7 @@ export function initBook(): void {
   stage.addEventListener(
     "wheel",
     (event) => {
+      if (openDialog()) return;
       event.preventDefault();
       if (isFirstOfGesture(performance.now())) wheelArmed = true;
       const delta = wheelDistance(event, innerHeight);
@@ -213,7 +216,7 @@ export function initBook(): void {
   stage.addEventListener(
     "touchend",
     (event) => {
-      if (!touchStart) return;
+      if (!touchStart || openDialog()) return;
       const dx = event.changedTouches[0].clientX - touchStart.x;
       const dy = event.changedTouches[0].clientY - touchStart.y;
       touchStart = null;
@@ -224,7 +227,7 @@ export function initBook(): void {
 
   document.addEventListener("keydown", (event) => {
     const target = event.target instanceof Element ? event.target : null;
-    if (event.defaultPrevented || event.altKey || event.ctrlKey || event.metaKey || isTypingTarget(target)) return;
+    if (openDialog() || event.defaultPrevented || event.altKey || event.ctrlKey || event.metaKey || isTypingTarget(target)) return;
     if (NEXT_KEYS.includes(event.key)) turn(1, true);
     else if (PREV_KEYS.includes(event.key)) turn(-1, true);
     else if (event.key === "Home" || event.key === "End") {

@@ -46,7 +46,7 @@
 }
 
 .field [aria-invalid="true"] {
-  border-color: #b3261e;
+  border-color: #a3201a;
 }
 
 .field__hint {
@@ -56,14 +56,9 @@
 }
 
 .field__error {
-  color: #b3261e;
+  color: #a3201a;
   font-size: var(--step--1);
   min-height: 0;
-}
-
-@media (prefers-color-scheme: dark) {
-  .field [aria-invalid="true"] { border-color: #f2b8b5; }
-  .field__error { color: #f2b8b5; }
 }
 
 .consent {

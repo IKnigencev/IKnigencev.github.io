@@ -4,7 +4,11 @@ import { forms } from "../data/forms";
 import { contacts } from "../data/contacts";
 import { telegramLink } from "../lib/forms";
 
-const id = "vstrecha";
+interface Props {
+  id?: string;
+}
+
+const { id = "vstrecha" } = Astro.props;
 const f = (name: string) => `${id}-${name}`;
 const channels = ["Telegram", "WhatsApp", "Звонок", "Email"];
 ---
