@@ -297,10 +297,12 @@ export function initBook(): void {
 
   const isFirstOfGesture = createGestureGate();
   let wheelArmed = false;
-  stage.addEventListener(
+  const scrollsChapterBar = (event: WheelEvent) =>
+    Math.abs(event.deltaX) > Math.abs(event.deltaY) && event.target instanceof Element && Boolean(event.target.closest(".chapters"));
+  document.addEventListener(
     "wheel",
     (event) => {
-      if (openDialog() || event.ctrlKey || event.metaKey) return;
+      if (openDialog() || event.ctrlKey || event.metaKey || scrollsChapterBar(event)) return;
       event.preventDefault();
       if (isFirstOfGesture(performance.now())) wheelArmed = true;
       const delta = wheelDistance(event, innerHeight);

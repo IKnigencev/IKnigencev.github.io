@@ -40,6 +40,32 @@ describe("книга", () => {
     });
   });
 
+  it("колесо при курсоре над шапкой листает одну страницу", async () => {
+    await withPage(desktop, "/", async (page) => {
+      await ready(page);
+      await page.mouse.move(20, 20);
+      for (let i = 0; i < 15; i++) await page.mouse.wheel(0, 60);
+      await labelContains(page, "Титульный лист");
+      await page.waitForTimeout(1500);
+      expect(await page.evaluate(() => (window as any).__book.getCurrentPageIndex())).toBe(1);
+    });
+  });
+
+  it("горизонтальная прокрутка полосы глав не перехватывается", async () => {
+    await withPage(phone, "/", async (page) => {
+      await ready(page);
+      const prevented = await page.evaluate(() => {
+        const nav = document.querySelector(".chapters")!;
+        const sideways = new WheelEvent("wheel", { deltaX: 40, deltaY: 2, cancelable: true, bubbles: true });
+        const down = new WheelEvent("wheel", { deltaX: 0, deltaY: 40, cancelable: true, bubbles: true });
+        nav.dispatchEvent(sideways);
+        nav.dispatchEvent(down);
+        return { sideways: sideways.defaultPrevented, down: down.defaultPrevented };
+      });
+      expect(prevented).toEqual({ sideways: false, down: true });
+    });
+  });
+
   it("клик по странице не листает", async () => {
     await withPage(desktop, "/", async (page) => {
       await ready(page);
