@@ -11,16 +11,16 @@ const hasResume = existsSync(join(process.cwd(), "public", "resume.pdf"));
 <header class="bar">
   <a class="bar__brand" href="/">IKnigencev</a>
   <nav class="chapters" aria-label="Главы">
-    <a href="/#oglavlenie" data-go="oglavlenie">Оглавление</a>
+    <a href="/#oglavlenie" data-go="oglavlenie" data-track="nav-oglavlenie">Оглавление</a>
     {
       chapters.map((c) => (
-        <a href={ENTRY_PATH[c.id as BookEntry]} data-go={c.id} aria-current={current === c.id ? "true" : undefined}>
+        <a href={ENTRY_PATH[c.id as BookEntry]} data-go={c.id} data-track={`nav-${c.id}`} aria-current={current === c.id ? "true" : undefined}>
           <i>{String(c.n).padStart(2, "0")}</i> {c.title}
         </a>
       ))
     }
     <span class="chapters__rule" aria-hidden="true"></span>
-    {hasResume && <a class="chapters__quiet" href="/resume.pdf" data-track="resume-pdf">Резюме</a>}
+    {hasResume && <a class="chapters__quiet" href="/resume.pdf" data-track="resume-pdf-header">Резюме</a>}
     <a class="chapters__quiet" href="/obo-mne/#zayavka" data-dialog="request">Написать</a>
   </nav>
 </header>

@@ -12,6 +12,8 @@ import {
   spreadChapter,
   wheelDistance,
 } from "./book";
+import { markChapterSeen, track, trackChapterView } from "./analytics";
+import { chapters } from "../data/chapters";
 import { openDialog } from "./dialogs";
 
 declare global {
@@ -26,6 +28,9 @@ const NEXT_KEYS = ["ArrowRight", "ArrowDown", "PageDown", " "];
 const PREV_KEYS = ["ArrowLeft", "ArrowUp", "PageUp"];
 const WHEEL_MIN_DELTA = 8;
 const SWIPE_MIN_DISTANCE = 40;
+const CHAPTER_IDS: string[] = chapters.map((c) => c.id);
+
+type FlipSource = "wheel" | "touch" | "key" | "nav" | "drag";
 
 function decodeHash(hash: string): string {
   try {
@@ -99,6 +104,11 @@ export function initBook(): void {
   };
 
   let focusAfterFlip = false;
+  let flipSource: FlipSource | null = null;
+  let tracking = false;
+  let opened = false;
+  let ended = false;
+  const endedChapters = new Set<string>();
   let pinnedChapter: string | null = null;
 
   const setClosed = (index: number | null) => {
@@ -155,8 +165,9 @@ export function initBook(): void {
     return null;
   };
 
-  const turn = (direction: number, moveFocus = false) => {
+  const turn = (direction: number, source: FlipSource, moveFocus = false) => {
     if (flip.getState() !== "read") return;
+    flipSource = source;
     focusAfterFlip = moveFocus;
     pinnedChapter = null;
     const target = targetAfter(flip.getCurrentPageIndex(), direction);
@@ -166,20 +177,44 @@ export function initBook(): void {
     hint?.classList.add("is-gone");
   };
 
-  const goTo = (index: number) => {
+  const goTo = (index: number, source: FlipSource = "nav") => {
     if (spreadOf(index).right === spreadOf(flip.getCurrentPageIndex()).right) {
       focusHeading(index);
       showPosition(flip.getCurrentPageIndex());
       return;
     }
     focusAfterFlip = true;
+    flipSource = source;
     flip.flip(index);
     hint?.classList.add("is-gone");
+  };
+
+  const trackFlip = (index: number) => {
+    const source = flipSource ?? "drag";
+    flipSource = null;
+    if (!tracking) return;
+    if (!opened) {
+      opened = true;
+      track(`book-open-${source}`);
+    }
+    const { right, left } = spreadOf(index);
+    const chapter = spreadChapter(pages[right]?.dataset.chapter, pages[left]?.dataset.chapter, pages[right]?.classList.contains("endpaper") ?? false) ?? "";
+    trackChapterView(chapterPath(chapter).split("#")[0]);
+    const lastOfChapter = pages.map((page) => page.dataset.chapter).lastIndexOf(chapter);
+    if (CHAPTER_IDS.includes(chapter) && right >= lastOfChapter && !endedChapters.has(chapter)) {
+      endedChapters.add(chapter);
+      track(`chapter-end-${chapter}`);
+    }
+    if (right === lastIndex && !ended) {
+      ended = true;
+      track("book-end");
+    }
   };
 
   flip.on("flip", ({ data: index }) => {
     setClosed(index);
     showPosition(index);
+    trackFlip(index);
     if (focusAfterFlip) focusHeading(index);
     focusAfterFlip = false;
   });
@@ -200,7 +235,7 @@ export function initBook(): void {
       const delta = wheelDistance(event, innerHeight);
       if (!wheelArmed || Math.abs(delta) < WHEEL_MIN_DELTA) return;
       wheelArmed = false;
-      turn(Math.sign(delta));
+      turn(Math.sign(delta), "wheel");
     },
     { passive: false },
   );
@@ -220,7 +255,7 @@ export function initBook(): void {
       const dx = event.changedTouches[0].clientX - touchStart.x;
       const dy = event.changedTouches[0].clientY - touchStart.y;
       touchStart = null;
-      if (Math.abs(dy) > SWIPE_MIN_DISTANCE && Math.abs(dy) > Math.abs(dx)) turn(dy < 0 ? 1 : -1);
+      if (Math.abs(dy) > SWIPE_MIN_DISTANCE && Math.abs(dy) > Math.abs(dx)) turn(dy < 0 ? 1 : -1, "touch");
     },
     { passive: true },
   );
@@ -228,11 +263,11 @@ export function initBook(): void {
   document.addEventListener("keydown", (event) => {
     const target = event.target instanceof Element ? event.target : null;
     if (openDialog() || event.defaultPrevented || event.altKey || event.ctrlKey || event.metaKey || isTypingTarget(target)) return;
-    if (NEXT_KEYS.includes(event.key)) turn(1, true);
-    else if (PREV_KEYS.includes(event.key)) turn(-1, true);
+    if (NEXT_KEYS.includes(event.key)) turn(1, "key", true);
+    else if (PREV_KEYS.includes(event.key)) turn(-1, "key", true);
     else if (event.key === "Home" || event.key === "End") {
       pinnedChapter = null;
-      goTo(event.key === "Home" ? 0 : lastIndex);
+      goTo(event.key === "Home" ? 0 : lastIndex, "key");
     } else return;
     event.preventDefault();
   });
@@ -241,7 +276,7 @@ export function initBook(): void {
     const target = event.target instanceof Element ? event.target : null;
     const turnButton = target?.closest<HTMLElement>("[data-turn]");
     if (turnButton) {
-      turn(Number(turnButton.dataset.turn));
+      turn(Number(turnButton.dataset.turn), "nav");
       return;
     }
     if (event.button !== 0 || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
@@ -284,5 +319,7 @@ export function initBook(): void {
   setClosed(current);
   showPosition(current);
 
+  markChapterSeen(location.pathname);
+  tracking = true;
   window.__book = flip;
 }

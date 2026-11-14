@@ -1,5 +1,14 @@
 import { beforeEach, describe, expect, it } from "vitest";
-import { drainPending, flushQueue, isAllowed, track } from "../../src/lib/analytics";
+import {
+  bindTrackedClicks,
+  drainPending,
+  flushQueue,
+  isAllowed,
+  markChapterSeen,
+  resetChapterViews,
+  track,
+  trackChapterView,
+} from "../../src/lib/analytics";
 
 type Pending = { __pendingEvents?: string[] };
 type Counter = { count: (e: { path: string; title: string; event: boolean }) => void };
@@ -14,6 +23,7 @@ beforeEach(() => {
   g.location = { pathname: "/" };
   flushQueue();
   sent = [];
+  resetChapterViews();
 });
 
 describe("isAllowed", () => {
@@ -61,5 +71,57 @@ describe("drainPending", () => {
     drainPending();
     expect(sent).toEqual(["cover-q-3"]);
     expect(pg.__pendingEvents).toEqual([]);
+  });
+});
+
+describe("bindTrackedClicks", () => {
+  const clickTracked = (listener: (e: unknown) => void, name: string) =>
+    listener({ target: { closest: () => ({ dataset: { track: name } }) } });
+
+  it("evaluates the quiet rule at click time, not at bind time", () => {
+    g.goatcounter = counter;
+    let listener: (e: unknown) => void = () => {};
+    bindTrackedClicks({ addEventListener: (_: string, fn: (e: unknown) => void) => (listener = fn) } as unknown as Document);
+    g.location = { pathname: "/psihologiya/" };
+    clickTracked(listener, "nav-zametki");
+    clickTracked(listener, "form-meeting");
+    expect(sent).toEqual(["form-meeting"]);
+  });
+
+  it("tracks clicks after the visitor leaves the quiet chapter", () => {
+    g.goatcounter = counter;
+    g.location = { pathname: "/psihologiya/" };
+    let listener: (e: unknown) => void = () => {};
+    bindTrackedClicks({ addEventListener: (_: string, fn: (e: unknown) => void) => (listener = fn) } as unknown as Document);
+    g.location = { pathname: "/zametki/" };
+    clickTracked(listener, "nav-zametki");
+    expect(sent).toEqual(["nav-zametki"]);
+  });
+});
+
+describe("trackChapterView", () => {
+  it("sends one view per chapter per visit", () => {
+    g.goatcounter = counter;
+    trackChapterView("/razrabotka/");
+    trackChapterView("/razrabotka/");
+    trackChapterView("/proekty/");
+    expect(sent).toEqual(["/razrabotka/", "/proekty/"]);
+  });
+
+  it("does not count the chapter the visit started on", () => {
+    g.goatcounter = counter;
+    markChapterSeen("/razrabotka/");
+    trackChapterView("/razrabotka/");
+    expect(sent).toEqual([]);
+  });
+
+  it("stays quiet for the psychology chapter", () => {
+    g.goatcounter = counter;
+    trackChapterView("/psihologiya/");
+    expect(sent).toEqual([]);
+  });
+
+  it("is a no-op without the counter", () => {
+    expect(() => trackChapterView("/zametki/")).not.toThrow();
   });
 });

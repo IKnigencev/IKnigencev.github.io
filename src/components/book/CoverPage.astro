@@ -29,7 +29,7 @@ const defaultLink = links[DEFAULT_QUESTION.chapter];
 
 <BookPage chapter="oblozhka" side="right" kind="cover">
   <p class="cover__q" id="q">{DEFAULT_QUESTION.text}</p>
-  <a class="cover__link" id="q-link" href={defaultLink.href} data-go={defaultLink.go} data-track="cover-question">{defaultLink.label}</a>
+  <a class="cover__link" id="q-link" href={defaultLink.href} data-go={defaultLink.go}>{defaultLink.label}</a>
   <script is:inline define:vars={{ questions: coverQuestions, links }}>
     (function () {
       var total = questions.reduce(function (sum, q) { return sum + q.weight; }, 0);
@@ -39,10 +39,13 @@ const defaultLink = links[DEFAULT_QUESTION.chapter];
         point -= questions[i].weight;
         if (point < 0) { index = i; break; }
       }
+      var firstInSession = true;
       try {
         var saved = sessionStorage.getItem("cover-q");
-        if (saved !== null && questions[Number(saved)]) index = Number(saved);
-        else sessionStorage.setItem("cover-q", String(index));
+        if (saved !== null && questions[Number(saved)]) {
+          index = Number(saved);
+          firstInSession = false;
+        } else sessionStorage.setItem("cover-q", String(index));
       } catch (e) {}
       var q = questions[index];
       var link = links[q.chapter];
@@ -51,8 +54,9 @@ const defaultLink = links[DEFAULT_QUESTION.chapter];
       anchor.textContent = link.label;
       anchor.href = link.href;
       anchor.dataset.go = link.go;
+      anchor.dataset.track = "cover-link-" + index;
       document.documentElement.dataset.highlight = q.chapter;
-      (window.__pendingEvents = window.__pendingEvents || []).push("cover-q-" + index);
+      if (firstInSession) (window.__pendingEvents = window.__pendingEvents || []).push("open-q-" + index);
     })();
   </script>
   <ChapterTitle chapter="home" start={start} class="cover__name"><small>Иван</small> Книженцев</ChapterTitle>

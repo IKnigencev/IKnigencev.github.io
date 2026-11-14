@@ -35,7 +35,7 @@ const year = new Date().getFullYear();
     <li><span>GitHub</span><a href={contacts.github}>IKnigencev</a></li>
   </ul>
   <p class="actions">
-    <button type="button" class="btn btn--violet" data-dialog="request" data-topic="partnerstvo" data-track="form-open-partnerstvo">
+    <button type="button" class="btn btn--violet" data-dialog="request" data-topic="partnerstvo">
       Написать
     </button>
   </p>
@@ -52,7 +52,7 @@ const year = new Date().getFullYear();
   <p class="cover__pos"><a href={contacts.telegramUrl} data-track="tg-click-back">t.me/iknigencev</a></p>
   <p class="cover__mail"><a href={`mailto:${contacts.email}`}>{contacts.email}</a></p>
   <p class="actions">
-    <button type="button" class="btn btn--light" data-dialog="request" data-topic="partnerstvo" data-track="form-open-partnerstvo">
+    <button type="button" class="btn btn--light" data-dialog="request" data-topic="partnerstvo">
       Написать
     </button>
     {hasResume && <a class="btn btn--light" href="/resume.pdf" data-track="resume-pdf-back">Резюме в PDF</a>}

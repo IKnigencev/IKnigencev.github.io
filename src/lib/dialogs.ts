@@ -1,3 +1,5 @@
+import { track } from "./analytics";
+
 const DIALOG_IDS = ["zayavka", "vstrecha"];
 const DIALOG_FOR: Record<string, string> = { request: "zayavka", meeting: "vstrecha" };
 
@@ -52,6 +54,7 @@ export function initDialogs(): void {
     if (!trigger || !(dialog instanceof HTMLDialogElement)) return;
     event.preventDefault();
     opener = trigger;
+    if (!dialog.open) track(dialog.id === "vstrecha" ? "form-open-meeting" : `form-open-${trigger.dataset.topic || "razrabotka"}`);
     show(dialog, trigger.dataset.topic);
   });
 

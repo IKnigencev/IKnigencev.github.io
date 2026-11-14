@@ -23,7 +23,7 @@ const { start, hasResume } = Astro.props;
   <p class="when">Два кейса · опыт · AI-агенты</p>
   <p class="actions">
     {hasResume && <a class="btn" href="/resume.pdf" data-track="resume-pdf-razrabotka">Резюме в PDF</a>}
-    <button type="button" class="btn btn--violet" data-dialog="request" data-topic="razrabotka" data-track="form-open-razrabotka">
+    <button type="button" class="btn btn--violet" data-dialog="request" data-topic="razrabotka">
       Обсудить проект
     </button>
     <a class="btn btn--quiet" href={contacts.github}>GitHub</a>
@@ -108,7 +108,7 @@ const { start, hasResume } = Astro.props;
   <p>УрФУ, Институт радиоэлектроники и информационных технологий, «Прикладная информатика», бакалавр, 2022.</p>
   <p class="actions">
     {hasResume && <a class="btn" href="/resume.pdf" data-track="resume-pdf-razrabotka">Резюме в PDF</a>}
-    <button type="button" class="btn btn--violet" data-dialog="request" data-topic="razrabotka" data-track="form-open-razrabotka">
+    <button type="button" class="btn btn--violet" data-dialog="request" data-topic="razrabotka">
       Обсудить проект
     </button>
   </p>
@@ -122,7 +122,7 @@ const { start, hasResume } = Astro.props;
     путь от задачи до ревью, а решения остаются за человеком.
   </p>
   <p class="actions">
-    <button type="button" class="btn btn--violet" data-dialog="request" data-topic="ai" data-track="form-open-ai">
+    <button type="button" class="btn btn--violet" data-dialog="request" data-topic="ai">
       Настроить агентов
     </button>
     <a class="btn btn--quiet" href={telegramLink("Здравствуйте, Иван. Я по поводу работы или проекта: ")} data-track="tg-click-razrabotka">
@@ -150,7 +150,7 @@ const { start, hasResume } = Astro.props;
   <h3>Для команды</h3>
   <p>Тот же подход можно развернуть на команду: общие правила, общие агенты-ревьюеры, единые шаблоны задач.</p>
   <p class="actions">
-    <button type="button" class="btn btn--violet" data-dialog="request" data-topic="ai" data-track="form-open-ai">
+    <button type="button" class="btn btn--violet" data-dialog="request" data-topic="ai">
       Настроить агентов
     </button>
   </p>

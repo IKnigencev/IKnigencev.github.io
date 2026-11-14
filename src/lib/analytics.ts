@@ -1,10 +1,11 @@
-type GoatCounter = { count: (event: { path: string; title: string; event: boolean }) => void };
+type GoatCounter = { count: (event: { path: string; title?: string; event?: boolean }) => void };
 type TrackerGlobal = { goatcounter?: GoatCounter; location?: { pathname: string }; __pendingEvents?: string[] };
 
 const QUIET_CHAPTER = "/psihologiya";
 const QUIET_CHAPTER_EVENTS = new Set(["form-meeting"]);
 
 let queue: string[] = [];
+const seenChapters = new Set<string>();
 
 const env = () => globalThis as unknown as TrackerGlobal;
 
@@ -33,11 +34,25 @@ export function drainPending(): void {
 }
 
 export function bindTrackedClicks(root: Document): void {
-  if (env().location?.pathname.startsWith(QUIET_CHAPTER)) return;
   root.addEventListener("click", (event) => {
     const target = (event.target as Element | null)?.closest<HTMLElement>("[data-track]");
     if (target?.dataset.track) track(target.dataset.track);
   });
+}
+
+export function markChapterSeen(path: string): void {
+  seenChapters.add(path);
+}
+
+export function resetChapterViews(): void {
+  seenChapters.clear();
+}
+
+export function trackChapterView(path: string): void {
+  if (seenChapters.has(path)) return;
+  seenChapters.add(path);
+  if (path.startsWith(QUIET_CHAPTER)) return;
+  env().goatcounter?.count?.({ path });
 }
 
 function send(counter: GoatCounter, name: string): void {
