@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
-  bookNotePages,
+  bookNotesLayout,
   chapterNumber,
   ctaFor,
   freshnessLabel,
@@ -160,23 +160,54 @@ describe("notes published on the same day", () => {
   });
 });
 
-describe("bookNotePages", () => {
-  const many = Array.from({ length: 7 }, (_, i) => note(`n${i}`, `2026-0${i + 1}-01`, "razrabotka"));
+describe("bookNotesLayout", () => {
+  const withMargin = (n: NoteMeta, margin?: string[]) => ({ ...n, margin });
+  const many = Array.from({ length: 6 }, (_, i) =>
+    withMargin(note(`n${i}`, `2026-0${i + 1}-01`, "razrabotka"), [`поле ${i}`]),
+  );
 
-  it("показывает в книге не больше пяти последних заметок", () => {
-    const pages = bookNotePages(many);
-    expect(pages.flat().map((n) => n.slug)).toEqual(["n0", "n1", "n2", "n3", "n4"]);
+  it("без заметок даёт вид «пусто» и рубрики с нулевыми счётчиками", () => {
+    expect(bookNotesLayout([])).toEqual({
+      view: "empty",
+      rubrics: [
+        { rubric: "razrabotka", count: 0 },
+        { rubric: "ai", count: 0 },
+        { rubric: "psihologiya", count: 0 },
+        { rubric: "znaniya", count: 0 },
+      ],
+    });
   });
 
-  it("раскладывает заметки на нечётное число страниц без пустых", () => {
-    for (let count = 0; count <= 7; count++) {
-      const pages = bookNotePages(many.slice(0, count));
-      expect(pages.length % 2, `заметок ${count}`).toBe(1);
-      if (count > 0) expect(pages.every((p) => p.length > 0 && p.length <= 2), `заметок ${count}`).toBe(true);
-    }
+  it("с одной заметкой даёт вид «одна» и считает её в рубрике", () => {
+    const layout = bookNotesLayout([b]);
+    expect(layout.view).toBe("one");
+    if (layout.view !== "one") return;
+    expect(layout.note).toBe(b);
+    expect(layout.rubrics.find((r) => r.rubric === "ai")?.count).toBe(1);
+    expect(layout.rubrics.filter((r) => r.count === 0)).toHaveLength(3);
   });
 
-  it("оставляет одну пустую страницу, если заметок нет", () => {
-    expect(bookNotePages([])).toEqual([[]]);
+  it("с тремя заметками даёт вид «список» со свежей главой и полями другой заметки", () => {
+    const layout = bookNotesLayout(many.slice(0, 3));
+    expect(layout.view).toBe("list");
+    if (layout.view !== "list") return;
+    expect(layout.toc.map((n) => n.slug)).toEqual(["n0", "n1", "n2"]);
+    expect(layout.fresh.slug).toBe("n0");
+    expect(layout.aside).toEqual({ note: many[1], margin: "поле 1" });
+  });
+
+  it("показывает в оглавлении не больше пяти заметок", () => {
+    const layout = bookNotesLayout(many);
+    expect(layout.view).toBe("list");
+    if (layout.view !== "list") return;
+    expect(layout.toc.map((n) => n.slug)).toEqual(["n0", "n1", "n2", "n3", "n4"]);
+  });
+
+  it("пропускает заметки без полей и не выводит врезку, если полей нет", () => {
+    const [first, second, third] = many;
+    const skip = bookNotesLayout([first, withMargin(second), third]);
+    expect(skip.view === "list" && skip.aside).toEqual({ note: third, margin: "поле 2" });
+    const none = bookNotesLayout([first, withMargin(second, []), withMargin(third)]);
+    expect(none.view === "list" && none.aside).toBeNull();
   });
 });

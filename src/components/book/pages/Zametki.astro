@@ -4,7 +4,7 @@ import ChapterTitle from "../ChapterTitle.astro";
 import type { BookEntry } from "../../../lib/book";
 import { loadNotes, SHOW_DRAFTS } from "../../../lib/content";
 import { renderInline } from "../../../lib/inline-markdown";
-import { RUBRIC_LABEL, bookNotePages, plural, published, readingMinutes } from "../../../lib/notes";
+import { RUBRIC_LABEL, bookNotesLayout, plural, published, readingMinutes } from "../../../lib/notes";
 
 interface Props {
   start: BookEntry;
@@ -13,33 +13,26 @@ interface Props {
 const { start } = Astro.props;
 
 const notes = published(await loadNotes(), SHOW_DRAFTS);
-const listPages = bookNotePages(notes);
-const latest = notes[0];
-const firstParagraph = latest?.body
-  .split(/\n\s*\n/)
-  .map((block) => block.trim())
-  .find((block) => block && !/^(#|>|-|\*|\d+\.|```|!\[)/.test(block));
-const sides = ["left", "right"] as const;
+const layout = bookNotesLayout(notes);
+const featured = layout.view === "one" ? layout.note : layout.view === "list" ? layout.fresh : undefined;
+const chaptersCount = plural(notes.length, ["глава", "главы", "глав"]);
 ---
 
-{
-  listPages.map((page, i) => (
-    <BookPage chapter="zametki" side={sides[i % 2]} opener={i === 0}>
-      {i === 0 ? (
-        <>
-          <ChapterTitle chapter="zametki" start={start}>
-            Заметки
-          </ChapterTitle>
-          <p>Короткие главы о коде, агентах и о том, как люди принимают решения.</p>
-        </>
-      ) : (
-        sides[i % 2] === "left" && <p class="kicker">Заметки</p>
-      )}
-      {page.length > 0 && (
+<BookPage chapter="zametki" side="left" opener>
+  <ChapterTitle chapter="zametki" start={start}>
+    Заметки
+  </ChapterTitle>
+  <p>Короткие главы о коде, агентах и о том, как люди принимают решения.</p>
+  {
+    layout.view === "list" ? (
+      <>
         <ol class="toc toc--notes">
-          {page.map((n) => (
+          {layout.toc.map((n, i) => (
             <li>
               <a href={`/zametki/${n.slug}/`}>
+                <span class="toc__n" aria-hidden="true">
+                  {String(i + 1).padStart(2, "0")}
+                </span>
                 <span class="t">{n.title}</span>
                 <small>
                   {RUBRIC_LABEL[n.rubric]} · {readingMinutes(n.body)} мин
@@ -48,35 +41,77 @@ const sides = ["left", "right"] as const;
             </li>
           ))}
         </ol>
-      )}
-      {i === listPages.length - 1 && (
         <p class="folio">
-          <span>{notes.length > 0 ? plural(notes.length, ["глава", "главы", "глав"]) : ""}</span>
+          <span>{chaptersCount}</span>
           <a href="/rss.xml">RSS</a>
-        </p>
-      )}
-    </BookPage>
-  ))
-}
-
-<BookPage chapter="zametki" side={sides[listPages.length % 2]}>
-  <p class="kicker">Свежая глава</p>
-  {
-    latest ? (
-      <>
-        <h2>{latest.title}</h2>
-        <p class="when">{latest.description}</p>
-        {firstParagraph && <p class="excerpt" set:html={renderInline(firstParagraph)} />}
-        <p class="actions">
-          <a class="btn btn--violet" href={`/zametki/${latest.slug}/`} data-track="fresh-read">
-            Читать главу
-          </a>
         </p>
       </>
     ) : (
-      <p>
-        Первые главы пишутся. Пока можно <a href="/rss.xml">подписаться через RSS</a>.
-      </p>
+      <>
+        <p class="kicker">Рубрики</p>
+        <ul class="rubrics">
+          {layout.rubrics.map((r) => (
+            <li>
+              <span class="rubrics__name">{RUBRIC_LABEL[r.rubric]}</span>
+              <span class="rubrics__count">{plural(r.count, ["глава", "главы", "глав"])}</span>
+            </li>
+          ))}
+        </ul>
+      </>
+    )
+  }
+</BookPage>
+
+<BookPage chapter="zametki" side="right">
+  {
+    featured ? (
+      <article class="inlay">
+        <p class="kicker">{layout.view === "one" ? chaptersCount : "Свежая глава"}</p>
+        <h3 class="inlay__title">{featured.title}</h3>
+        <p class="when">
+          {RUBRIC_LABEL[featured.rubric]} · {readingMinutes(featured.body)} мин
+        </p>
+        <p class="inlay__desc">{featured.description}</p>
+        {featured.margin?.[0] && (
+          <aside class="margin-note">
+            <p class="margin-note__label">На полях</p>
+            <p set:html={renderInline(featured.margin[0])} />
+          </aside>
+        )}
+        <p class="actions">
+          <a class="btn btn--violet" href={`/zametki/${featured.slug}/`} data-track="fresh-read">
+            Читать главу
+          </a>
+          {layout.view === "one" && (
+            <a class="btn btn--quiet" href="/rss.xml">
+              RSS
+            </a>
+          )}
+        </p>
+      </article>
+    ) : (
+      <>
+        <p class="kicker">Чистый лист</p>
+        <div class="blank-sheet">
+          <p>Первые главы пишутся.</p>
+        </div>
+        <p class="actions">
+          <a class="btn btn--quiet" href="/rss.xml">
+            Подписаться через RSS
+          </a>
+        </p>
+      </>
+    )
+  }
+  {
+    layout.view === "list" && layout.aside && (
+      <aside class="from-margins">
+        <p class="kicker">С полей</p>
+        <p class="from-margins__quote" set:html={renderInline(layout.aside.margin)} />
+        <a href={`/zametki/${layout.aside.note.slug}/`}>
+          {layout.aside.note.title} <span aria-hidden="true">→</span>
+        </a>
+      </aside>
     )
   }
 </BookPage>

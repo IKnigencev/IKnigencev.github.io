@@ -1,10 +1,22 @@
 export type Rubric = "razrabotka" | "ai" | "psihologiya" | "znaniya";
 export type Cta = { label: string; href: string };
-export type NoteMeta = { slug: string; title: string; date: Date; rubric: Rubric; draft: boolean; cta?: Cta };
+export type NoteMeta = {
+  slug: string;
+  title: string;
+  date: Date;
+  rubric: Rubric;
+  draft: boolean;
+  cta?: Cta;
+  margin?: string[];
+};
+export type RubricCount = { rubric: Rubric; count: number };
+export type BookNotesLayout<T extends NoteMeta> =
+  | { view: "empty"; rubrics: RubricCount[] }
+  | { view: "one"; note: T; rubrics: RubricCount[] }
+  | { view: "list"; toc: T[]; fresh: T; aside: { note: T; margin: string } | null };
 
 export const FRESH_MIN = 3;
 export const BOOK_NOTES_MAX = 5;
-export const BOOK_NOTES_PER_PAGE = 2;
 
 export const RUBRIC_LABEL: Record<Rubric, string> = {
   razrabotka: "Разработка",
@@ -66,13 +78,19 @@ export function notesSummary(notes: NoteMeta[], now: Date): { count: number; day
   };
 }
 
-export function bookNotePages<T>(notes: T[], perPage = BOOK_NOTES_PER_PAGE, max = BOOK_NOTES_MAX): T[][] {
-  const shown = notes.slice(0, max);
-  const needed = Math.max(1, Math.ceil(shown.length / perPage));
-  const count = needed % 2 === 1 ? needed : needed + 1;
-  return Array.from({ length: count }, (_, i) =>
-    shown.slice(Math.floor((i * shown.length) / count), Math.floor(((i + 1) * shown.length) / count)),
-  );
+export function bookNotesLayout<T extends NoteMeta>(notes: T[], max = BOOK_NOTES_MAX): BookNotesLayout<T> {
+  const [fresh, ...rest] = notes;
+  if (!fresh) return { view: "empty", rubrics: rubricCounts(notes) };
+  if (rest.length === 0) return { view: "one", note: fresh, rubrics: rubricCounts(notes) };
+  const aside = rest.flatMap((note) => (note.margin?.length ? [{ note, margin: note.margin[0] }] : []))[0] ?? null;
+  return { view: "list", toc: notes.slice(0, max), fresh, aside };
+}
+
+function rubricCounts(notes: NoteMeta[]): RubricCount[] {
+  return (Object.keys(RUBRIC_LABEL) as Rubric[]).map((rubric) => ({
+    rubric,
+    count: notes.filter((n) => n.rubric === rubric).length,
+  }));
 }
 
 export function readingMinutes(text: string): number {

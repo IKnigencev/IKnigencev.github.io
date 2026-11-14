@@ -1,7 +1,26 @@
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { published } from "../../src/lib/notes";
-import { notesFromDisk, page, showDrafts } from "./helpers";
+import { PAGE_TAG, notesFromDisk, page, showDrafts } from "./helpers";
+
+function chapterPages(html: string, chapter: string): string[] {
+  const starts = [...html.matchAll(PAGE_TAG)].map((m) => ({ index: m.index, tag: m[0] }));
+  return starts
+    .map((start, i) => ({ ...start, html: html.slice(start.index, starts[i + 1]?.index ?? html.indexOf('<nav class="controls"')) }))
+    .filter((p) => p.tag.includes(`data-chapter="${chapter}"`))
+    .map((p) => p.html);
+}
+
+const notesPages = () => chapterPages(page("zametki/index.html"), "zametki");
+
+describe("глава «Заметки» в книге", () => {
+  it("занимает ровно один разворот: опенер слева, продолжение справа", () => {
+    const [left, right, ...rest] = notesPages();
+    expect(rest).toHaveLength(0);
+    expect(left).toMatch(/class="page page--left[^"]*page--opener/);
+    expect(right).toContain("page--right");
+  });
+});
 
 describe.skipIf(showDrafts)("notes pages without drafts", () => {
   it("does not build a page for a draft", () => {
@@ -18,8 +37,10 @@ describe.skipIf(showDrafts)("notes pages without drafts", () => {
   });
 
   it("shows the empty-state line only while nothing is published", () => {
-    const emptyState = page("zametki/index.html").includes("Первые главы пишутся");
-    expect(emptyState).toBe(published(notesFromDisk()).length === 0);
+    const [, right] = notesPages();
+    const empty = published(notesFromDisk()).length === 0;
+    expect(right.includes("Первые главы пишутся")).toBe(empty);
+    if (empty) expect(right).toContain('href="/rss.xml"');
   });
 });
 
