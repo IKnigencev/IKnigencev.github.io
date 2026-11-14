@@ -36,6 +36,26 @@ describe("содержимое книги", () => {
     }
   });
 
+  it("сохраняет смысл обещаний глав в оглавлении", () => {
+    const toc = html.slice(html.indexOf('id="oglavlenie"'), html.indexOf("Вы здесь, чтобы"));
+    const promise = (id: string) =>
+      new RegExp(`data-go="${id}"[^>]*>[\\s\\S]*?<small>([\\s\\S]*?)</small>`).exec(toc)?.[1] ?? "";
+    expect(promise("razrabotka")).toContain("AI-агент");
+    expect(promise("proekty")).toContain("Заначка");
+    expect(promise("proekty")).toContain("маркетплейс цифровых товаров");
+    expect(promise("psihologiya")).toContain("психолога-консультанта");
+    expect(promise("zametki")).toContain("агент");
+  });
+
+  it("подписывает оглавление на странице оглавления", () => {
+    const tocPage = html.slice(html.indexOf('id="oglavlenie"'), html.indexOf('class="toc"'));
+    expect(tocPage).toContain("Оглавление");
+  });
+
+  it("называет главу «Проекты» заголовком главы", () => {
+    expect(html).toMatch(/<h[12][^>]*>Проекты<\/h[12]>/);
+  });
+
   it("ссылается на конфиденциальность и RSS", () => {
     expect(html).toContain('href="/privacy/"');
     expect(html).toContain('href="/rss.xml"');

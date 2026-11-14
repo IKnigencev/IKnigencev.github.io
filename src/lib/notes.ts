@@ -3,6 +3,8 @@ export type Cta = { label: string; href: string };
 export type NoteMeta = { slug: string; title: string; date: Date; rubric: Rubric; draft: boolean; cta?: Cta };
 
 export const FRESH_MIN = 3;
+export const BOOK_NOTES_MAX = 5;
+export const BOOK_NOTES_PER_PAGE = 2;
 
 export const RUBRIC_LABEL: Record<Rubric, string> = {
   razrabotka: "Разработка",
@@ -62,6 +64,15 @@ export function notesSummary(notes: NoteMeta[], now: Date): { count: number; day
     count: list.length,
     daysSinceLast: list.length ? daysBetween(list[0].date, now) : null,
   };
+}
+
+export function bookNotePages<T>(notes: T[], perPage = BOOK_NOTES_PER_PAGE, max = BOOK_NOTES_MAX): T[][] {
+  const shown = notes.slice(0, max);
+  const needed = Math.max(1, Math.ceil(shown.length / perPage));
+  const count = needed % 2 === 1 ? needed : needed + 1;
+  return Array.from({ length: count }, (_, i) =>
+    shown.slice(Math.floor((i * shown.length) / count), Math.floor(((i + 1) * shown.length) / count)),
+  );
 }
 
 export function readingMinutes(text: string): number {

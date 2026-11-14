@@ -4,7 +4,7 @@ import ChapterTitle from "../ChapterTitle.astro";
 import type { BookEntry } from "../../../lib/book";
 import { loadNotes, SHOW_DRAFTS } from "../../../lib/content";
 import { renderInline } from "../../../lib/inline-markdown";
-import { RUBRIC_LABEL, plural, published, readingMinutes } from "../../../lib/notes";
+import { RUBRIC_LABEL, bookNotePages, plural, published, readingMinutes } from "../../../lib/notes";
 
 interface Props {
   start: BookEntry;
@@ -12,13 +12,8 @@ interface Props {
 
 const { start } = Astro.props;
 
-const NOTES_PER_PAGE = 2;
 const notes = published(await loadNotes(), SHOW_DRAFTS);
-const neededPages = Math.max(1, Math.ceil(notes.length / NOTES_PER_PAGE));
-const listPageCount = neededPages % 2 === 1 ? neededPages : neededPages + 1;
-const listPages = Array.from({ length: listPageCount }, (_, i) =>
-  notes.slice(Math.floor((i * notes.length) / listPageCount), Math.floor(((i + 1) * notes.length) / listPageCount)),
-);
+const listPages = bookNotePages(notes);
 const latest = notes[0];
 const firstParagraph = latest?.body
   .split(/\n\s*\n/)

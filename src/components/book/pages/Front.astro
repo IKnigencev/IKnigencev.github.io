@@ -17,6 +17,7 @@ const notes = published(await loadNotes(), SHOW_DRAFTS);
 const lastDate = notes[0]?.date;
 const dateLabel = lastDate?.toLocaleDateString("ru-RU", { day: "numeric", month: "long", year: "numeric" });
 
+const tocPages = [chapters.slice(0, 2), chapters.slice(2)];
 const routes = [
   { text: "нанять или позвать в проект", href: "/razrabotka/", go: "razrabotka", chapter: "razrabotka" },
   { text: "настроить агентов под себя", href: "/razrabotka/#ai", chapter: "ai" },
@@ -49,37 +50,39 @@ const routes = [
   <p class="folio"><span>Челябинск</span></p>
 </BookPage>
 
-<BookPage chapter="oglavlenie" side="left" id="oglavlenie">
-  <ol class="toc">
-    {
-      chapters.map((c) => (
-        <li>
-          <a href={c.href} data-go={c.id} data-track={`toc-${c.id}`}>
-            <span class="t">{c.title}</span>
-            <span class="num">{String(c.n).padStart(2, "0")}</span>
-            <small>{c.promise}</small>
-          </a>
-          {c.id === "razrabotka" && (
-            <a class="toc__sub" href="/razrabotka/#ai" data-track="toc-ai">
-              AI-агенты для разработчика
+{
+  tocPages.map((pageChapters, i) => (
+    <BookPage chapter="oglavlenie" side={i === 0 ? "left" : "right"} id={i === 0 ? "oglavlenie" : undefined}>
+      {i === 0 && <p class="kicker">Оглавление</p>}
+      <ol class="toc">
+        {pageChapters.map((c) => (
+          <li>
+            <a href={c.href} data-go={c.id} data-track={`toc-${c.id}`}>
+              <span class="t">{c.title}</span>
+              <span class="num">{String(c.n).padStart(2, "0")}</span>
+              <small>{c.promise}</small>
             </a>
-          )}
-          {c.id === "zametki" && lastDate && (
-            <p class="toc__meta">
-              {plural(notes.length, ["глава", "главы", "глав"])}, последняя{" "}
-              <time datetime={lastDate.toISOString()} data-relative-date>
-                {dateLabel}
-              </time>
-            </p>
-          )}
-        </li>
-      ))
-    }
-  </ol>
-</BookPage>
+            {c.id === "razrabotka" && (
+              <a class="toc__sub" href="/razrabotka/#ai" data-track="toc-ai">
+                AI-агенты для разработчика
+              </a>
+            )}
+            {c.id === "zametki" && lastDate && (
+              <p class="toc__meta">
+                {plural(notes.length, ["глава", "главы", "глав"])}, последняя{" "}
+                <time datetime={lastDate.toISOString()} data-relative-date>
+                  {dateLabel}
+                </time>
+              </p>
+            )}
+          </li>
+        ))}
+      </ol>
+    </BookPage>
+  ))
+}
 
-<BookPage chapter="oglavlenie" side="right">
-  <p class="kicker">Оглавление</p>
+<BookPage chapter="oglavlenie" side="left">
   <h2>Вы здесь, чтобы…</h2>
   <ul class="routes">
     {

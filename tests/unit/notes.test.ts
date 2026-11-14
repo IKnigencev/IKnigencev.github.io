@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
+  bookNotePages,
   chapterNumber,
   ctaFor,
   freshnessLabel,
@@ -156,5 +157,26 @@ describe("notes published on the same day", () => {
     expect(nextChapter(byNumber[0], sameDay)?.slug).toBe(byNumber[1].slug);
     expect(nextChapter(byNumber[1], sameDay)?.slug).toBe(byNumber[2].slug);
     expect(nextChapter(byNumber[2], sameDay)?.slug).toBe(byNumber[1].slug);
+  });
+});
+
+describe("bookNotePages", () => {
+  const many = Array.from({ length: 7 }, (_, i) => note(`n${i}`, `2026-0${i + 1}-01`, "razrabotka"));
+
+  it("показывает в книге не больше пяти последних заметок", () => {
+    const pages = bookNotePages(many);
+    expect(pages.flat().map((n) => n.slug)).toEqual(["n0", "n1", "n2", "n3", "n4"]);
+  });
+
+  it("раскладывает заметки на нечётное число страниц без пустых", () => {
+    for (let count = 0; count <= 7; count++) {
+      const pages = bookNotePages(many.slice(0, count));
+      expect(pages.length % 2, `заметок ${count}`).toBe(1);
+      if (count > 0) expect(pages.every((p) => p.length > 0 && p.length <= 2), `заметок ${count}`).toBe(true);
+    }
+  });
+
+  it("оставляет одну пустую страницу, если заметок нет", () => {
+    expect(bookNotePages([])).toEqual([[]]);
   });
 });
