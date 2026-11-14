@@ -1,0 +1,85 @@
+import { describe, expect, it } from "vitest";
+import {
+  activeChapters,
+  createGestureGate,
+  entryFromHash,
+  entryFromPath,
+  isTypingTarget,
+  spreadChapter,
+} from "../../src/lib/book";
+
+describe("entryFromPath", () => {
+  it("maps known paths", () => {
+    expect(entryFromPath("/razrabotka/")).toBe("razrabotka");
+    expect(entryFromPath("/proekty")).toBe("proekty");
+    expect(entryFromPath("/")).toBe("home");
+  });
+  it("falls back to home", () => {
+    expect(entryFromPath("/unknown/")).toBe("home");
+  });
+});
+
+describe("entryFromHash", () => {
+  it("maps known hashes", () => {
+    expect(entryFromHash("#oglavlenie")).toBe("oglavlenie");
+    expect(entryFromHash("#psihologiya")).toBe("psihologiya");
+    expect(entryFromHash("#obo-mne")).toBe("obo-mne");
+  });
+  it("returns null for unknown", () => {
+    expect(entryFromHash("#foo")).toBeNull();
+    expect(entryFromHash("")).toBeNull();
+  });
+});
+
+describe("spreadChapter", () => {
+  it("prefers left page on endpaper", () => {
+    expect(spreadChapter("konec", "zametki", true)).toBe("zametki");
+  });
+  it("uses right page otherwise", () => {
+    expect(spreadChapter("razrabotka", "oglavlenie", false)).toBe("razrabotka");
+    expect(spreadChapter("titul", undefined, false)).toBe("titul");
+  });
+  it("uses right page on endpaper without left", () => {
+    expect(spreadChapter("konec", undefined, true)).toBe("konec");
+  });
+});
+
+describe("activeChapters", () => {
+  it("lists both pages", () => {
+    expect(activeChapters("razrabotka", "oglavlenie")).toEqual(["razrabotka", "oglavlenie"]);
+  });
+  it("highlights oglavlenie for titul", () => {
+    expect(activeChapters("titul", "oblozhka")).toContain("oglavlenie");
+  });
+  it("handles missing pages", () => {
+    expect(activeChapters()).toEqual([]);
+  });
+});
+
+describe("isTypingTarget", () => {
+  it("is true when closest finds a match", () => {
+    const el = { closest: (s: string) => (s.includes("input") ? {} : null) };
+    expect(isTypingTarget(el)).toBe(true);
+  });
+  it("is false when nothing matches", () => {
+    expect(isTypingTarget({ closest: () => null })).toBe(false);
+  });
+  it("is false for null", () => {
+    expect(isTypingTarget(null)).toBe(false);
+  });
+});
+
+describe("createGestureGate", () => {
+  it("passes only the first event of a gesture", () => {
+    const gate = createGestureGate();
+    const results: boolean[] = [];
+    for (let t = 0; t <= 1800; t += 16) results.push(gate(t));
+    expect(results[0]).toBe(true);
+    expect(results.slice(1).every((r) => !r)).toBe(true);
+  });
+  it("opens again after a pause", () => {
+    const gate = createGestureGate();
+    for (let t = 0; t <= 1800; t += 16) gate(t);
+    expect(gate(1800 + 300)).toBe(true);
+  });
+});
