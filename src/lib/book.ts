@@ -25,7 +25,9 @@ const CHAPTER_LABELS: Record<string, string> = Object.fromEntries(
   chapters.map((c) => [c.id, `${String(c.n).padStart(2, "0")} · ${c.title}`]),
 );
 const WHEEL_LINE_PX = 16;
-const TYPING_SELECTOR = "input, textarea, select, button, a, dialog, [contenteditable]";
+const TYPING_SELECTOR = "input, textarea, select, dialog, [contenteditable]";
+const ACTIVATABLE_SELECTOR = "button, a[href], summary, [role=button]";
+const ACTIVATION_KEYS = [" ", "Enter"];
 
 export function entryFromPath(pathname: string): BookEntry {
   const normalized = pathname.replace(/\/+$/, "") + "/";
@@ -61,6 +63,10 @@ export function pagePath(el: { closest(selector: string): unknown } | null): str
 
 export function isTypingTarget(el: { closest(selector: string): unknown } | null): boolean {
   return el !== null && Boolean(el.closest(TYPING_SELECTOR));
+}
+
+export function keepsKeyForActivation(el: { closest(selector: string): unknown } | null, key: string): boolean {
+  return ACTIVATION_KEYS.includes(key) && el !== null && Boolean(el.closest(ACTIVATABLE_SELECTOR));
 }
 
 export function createGestureGate(quietMs = 220): (now: number) => boolean {

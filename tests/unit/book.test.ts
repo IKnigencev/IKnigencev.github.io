@@ -9,6 +9,7 @@ import {
   entryFromHash,
   entryFromPath,
   isTypingTarget,
+  keepsKeyForActivation,
   pagePath,
   spreadChapter,
   wheelDistance,
@@ -73,6 +74,22 @@ describe("isTypingTarget", () => {
   });
   it("is false for null", () => {
     expect(isTypingTarget(null)).toBe(false);
+  });
+});
+
+describe("keepsKeyForActivation", () => {
+  const onButton = { closest: (s: string) => (s.includes("button") ? {} : null) };
+  it("leaves Space and Enter to the browser on interactive elements", () => {
+    expect(keepsKeyForActivation(onButton, " ")).toBe(true);
+    expect(keepsKeyForActivation(onButton, "Enter")).toBe(true);
+  });
+  it("lets other keys turn the page", () => {
+    expect(keepsKeyForActivation(onButton, "ArrowRight")).toBe(false);
+    expect(keepsKeyForActivation(onButton, "PageDown")).toBe(false);
+  });
+  it("does not apply outside interactive elements", () => {
+    expect(keepsKeyForActivation({ closest: () => null }, " ")).toBe(false);
+    expect(keepsKeyForActivation(null, " ")).toBe(false);
   });
 });
 

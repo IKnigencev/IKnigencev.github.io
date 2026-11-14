@@ -10,6 +10,7 @@ import {
   entryFromHash,
   entryFromPath,
   isTypingTarget,
+  keepsKeyForActivation,
   spreadChapter,
   wheelDistance,
 } from "./book";
@@ -308,7 +309,7 @@ export function initBook(): void {
 
   document.addEventListener("keydown", (event) => {
     const target = event.target instanceof Element ? event.target : null;
-    if (openDialog() || event.defaultPrevented || event.altKey || event.ctrlKey || event.metaKey || isTypingTarget(target)) return;
+    if (openDialog() || event.defaultPrevented || event.altKey || event.ctrlKey || event.metaKey || isTypingTarget(target) || keepsKeyForActivation(target, event.key)) return;
     if (NEXT_KEYS.includes(event.key)) turn(1, "key", true);
     else if (PREV_KEYS.includes(event.key)) turn(-1, "key", true);
     else if (event.key === "Home" || event.key === "End") {
