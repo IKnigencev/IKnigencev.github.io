@@ -69,6 +69,16 @@ export function keepsKeyForActivation(el: { closest(selector: string): unknown }
   return ACTIVATION_KEYS.includes(key) && el !== null && Boolean(el.closest(ACTIVATABLE_SELECTOR));
 }
 
+export function keepsTouchForActivation(el: { closest(selector: string): unknown } | null): boolean {
+  return el !== null && Boolean(el.closest(`${ACTIVATABLE_SELECTOR}, ${TYPING_SELECTOR}, label`));
+}
+
+export function swipeDirection(dx: number, dy: number, minDistance: number): number {
+  const distance = Math.abs(dy) >= Math.abs(dx) ? dy : dx;
+  if (Math.abs(distance) <= minDistance) return 0;
+  return distance < 0 ? 1 : -1;
+}
+
 export function createGestureGate(quietMs = 220): (now: number) => boolean {
   let last = -Infinity;
   return (now) => {

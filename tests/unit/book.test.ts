@@ -10,8 +10,10 @@ import {
   entryFromPath,
   isTypingTarget,
   keepsKeyForActivation,
+  keepsTouchForActivation,
   pagePath,
   spreadChapter,
+  swipeDirection,
   wheelDistance,
 } from "../../src/lib/book";
 import { HOME_TITLE } from "../../src/data/site";
@@ -173,5 +175,36 @@ describe("canTurn", () => {
     expect(canTurn(0, 1, 23)).toBe(true);
     expect(canTurn(2, -1, 23)).toBe(true);
     expect(canTurn(23, -1, 23)).toBe(true);
+  });
+});
+
+describe("swipeDirection", () => {
+  it("turns forward on a swipe up or right-to-left", () => {
+    expect(swipeDirection(0, -100, 40)).toBe(1);
+    expect(swipeDirection(-100, 5, 40)).toBe(1);
+  });
+  it("turns back on a swipe down or left-to-right", () => {
+    expect(swipeDirection(0, 100, 40)).toBe(-1);
+    expect(swipeDirection(100, -5, 40)).toBe(-1);
+  });
+  it("follows the dominant axis of a diagonal swipe", () => {
+    expect(swipeDirection(100, -300, 40)).toBe(1);
+    expect(swipeDirection(-300, 100, 40)).toBe(1);
+  });
+  it("ignores short movements", () => {
+    expect(swipeDirection(30, -39, 40)).toBe(0);
+  });
+});
+
+describe("keepsTouchForActivation", () => {
+  const inside = (selector: string) => ({ closest: (s: string) => (s.includes(selector) ? {} : null) });
+  it("keeps the browser's tap on links, buttons and fields", () => {
+    expect(keepsTouchForActivation(inside("a[href]"))).toBe(true);
+    expect(keepsTouchForActivation(inside("button"))).toBe(true);
+    expect(keepsTouchForActivation(inside("input"))).toBe(true);
+  });
+  it("takes over the touch on plain page content", () => {
+    expect(keepsTouchForActivation({ closest: () => null })).toBe(false);
+    expect(keepsTouchForActivation(null)).toBe(false);
   });
 });

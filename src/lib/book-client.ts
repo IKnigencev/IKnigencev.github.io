@@ -11,7 +11,9 @@ import {
   entryFromPath,
   isTypingTarget,
   keepsKeyForActivation,
+  keepsTouchForActivation,
   spreadChapter,
+  swipeDirection,
   wheelDistance,
 } from "./book";
 import { markChapterSeen, track, trackChapterView } from "./analytics";
@@ -325,8 +327,10 @@ export function initBook(): void {
     "touchstart",
     (event) => {
       touchStart = { x: event.touches[0].clientX, y: event.touches[0].clientY };
+      event.stopPropagation();
+      if (!keepsTouchForActivation(event.target instanceof Element ? event.target : null)) event.preventDefault();
     },
-    { passive: true },
+    { capture: true, passive: false },
   );
   stage.addEventListener(
     "touchend",
@@ -335,7 +339,8 @@ export function initBook(): void {
       const dx = event.changedTouches[0].clientX - touchStart.x;
       const dy = event.changedTouches[0].clientY - touchStart.y;
       touchStart = null;
-      if (Math.abs(dy) > SWIPE_MIN_DISTANCE && Math.abs(dy) > Math.abs(dx)) turn(dy < 0 ? 1 : -1, "touch");
+      const direction = swipeDirection(dx, dy, SWIPE_MIN_DISTANCE);
+      if (direction) turn(direction, "touch");
     },
     { passive: true },
   );
