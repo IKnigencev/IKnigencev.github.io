@@ -71,8 +71,9 @@ function violations(r: Rules, docs: Doc[] = documents()): string[] {
     }
   });
   Object.entries(r.maxCount).forEach(([word, max], i) => {
-    const total = docs.filter(isPage).reduce((n, d) => n + d.text.split(word).length - 1, 0);
-    if (total > max) found.push(`maxCount #${i} across the site`);
+    for (const d of docs.filter(isPage)) {
+      if (d.text.split(word).length - 1 > max) found.push(`maxCount #${i} in ${d.path}`);
+    }
   });
   Object.entries(r.required).forEach(([file, words], i) => {
     const doc = docs.find((d) => d.path === file);
@@ -92,6 +93,13 @@ describe("content guard", () => {
     ];
     const found = violations({ forbidden: ["ЗАПРЕТ-1", "ЗАПРЕТ-2", "ЗАПРЕТ-3"], patterns: [], maxCount: {}, required: {} }, docs);
     expect(found).toEqual(["forbidden #0 in a.html", "forbidden #1 in a.html", "forbidden #2 in rss.xml"]);
+  });
+
+  it("counts maxCount per page, not across the site", () => {
+    const doc = (path: string, html: string): Doc => ({ path, text: toText(html), html });
+    const docs = [doc("a.html", "<p>слово</p>"), doc("b.html", "<p>слово</p>"), doc("c.html", "<p>слово слово</p>")];
+    const found = violations({ forbidden: [], patterns: [], maxCount: { слово: 1 }, required: {} }, docs);
+    expect(found).toEqual(["maxCount #0 in c.html"]);
   });
 
   it.runIf(publish && !rules)("has rules when publishing", () => {

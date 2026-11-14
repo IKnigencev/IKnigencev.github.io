@@ -1,5 +1,5 @@
 import { chapters } from "../data/chapters";
-import { BOOK_TAGLINE } from "../data/site";
+import { BOOK_TAGLINE, ENTRY_META, HOME_TITLE } from "../data/site";
 
 export type BookEntry = "home" | "razrabotka" | "proekty" | "psihologiya" | "zametki" | "obo-mne";
 
@@ -70,7 +70,12 @@ export function chapterLabel(chapter: string): string {
   return CHAPTER_LABELS[chapter] ?? SERVICE_LABELS[chapter] ?? "";
 }
 
+export function chapterTitle(chapter: string | undefined): string {
+  return HASH_ENTRIES.find((entry) => entry === chapter) ? ENTRY_META[chapter as BookEntry].title : HOME_TITLE;
+}
+
 export function chapterPath(chapter: string | undefined): string {
+  if (chapter === "oglavlenie") return "/#oglavlenie";
   return HASH_ENTRIES.find((entry) => entry === chapter) ? ENTRY_PATH[chapter as BookEntry] : "/";
 }
 

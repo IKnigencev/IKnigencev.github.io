@@ -1,23 +1,8 @@
 import { existsSync } from "node:fs";
 import { describe, expect, it } from "vitest";
-import { page } from "./helpers";
+import { PAGE_TAG, page, withoutChapter } from "./helpers";
 
 const html = page("index.html");
-const PAGE_TAG = /<div[^>]*\sclass="page[\s"][^>]*>/g;
-
-function withoutChapter(source: string, chapter: string): string {
-  const starts = [...source.matchAll(PAGE_TAG)];
-  let rest = source;
-  for (let i = starts.length - 1; i >= 0; i--) {
-    const [tag] = starts[i];
-    if (!tag.includes(`data-chapter="${chapter}"`)) continue;
-    const from = starts[i].index;
-    const to = starts[i + 1]?.index ?? source.indexOf('<nav class="controls"', from);
-    rest = rest.slice(0, from) + rest.slice(to);
-  }
-  return rest;
-}
-
 describe("содержимое книги", () => {
   it("содержит факты всех глав", () => {
     for (const text of [

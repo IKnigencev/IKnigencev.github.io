@@ -24,3 +24,18 @@ export function notesFromDisk(): NoteMeta[] {
 }
 
 export const showDrafts = process.env.SHOW_DRAFTS === "1";
+
+export const PAGE_TAG = /<div[^>]*\sclass="page[\s"][^>]*>/g;
+
+export function withoutChapter(source: string, chapter: string): string {
+  const starts = [...source.matchAll(PAGE_TAG)];
+  let rest = source;
+  for (let i = starts.length - 1; i >= 0; i--) {
+    const [tag] = starts[i];
+    if (!tag.includes(`data-chapter="${chapter}"`)) continue;
+    const from = starts[i].index;
+    const to = starts[i + 1]?.index ?? source.indexOf('<nav class="controls"', from);
+    rest = rest.slice(0, from) + rest.slice(to);
+  }
+  return rest;
+}

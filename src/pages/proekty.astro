@@ -1,50 +1,13 @@
 ---
-import "../styles/chapter.css";
 import Base from "../layouts/Base.astro";
-import ChapterHead from "../components/ChapterHead.astro";
-import { AUTHOR } from "../data/site";
-import { telegramLink } from "../lib/forms";
+import Book from "../components/book/Book.astro";
+import { chapterJsonLd } from "../data/person";
+import { ENTRY_META } from "../data/site";
+import { ENTRY_PATH } from "../lib/book";
+
+const { title, description } = ENTRY_META["proekty"];
 ---
 
-<Base
-  title={`Проекты: Заначка и GGSEL — ${AUTHOR}`}
-  description="Заначка — проект в разработке: сохраните ссылку одним действием, а через неделю придёт вопрос по ней. GGSEL — маркетплейс цифровых товаров, где я сделал платёжный контур."
->
-  <div class="wrap">
-    <ChapterHead n={2} title="Проекты" chapter="proekty">
-      <p>То, что строю сам, и продукты, в которых участвовал.</p>
-    </ChapterHead>
-
-    <section class="chapter-section split" aria-labelledby="zanachka-title">
-      <div>
-        <h2 id="zanachka-title">Заначка</h2>
-        <p>Сохранили рилс или ссылку одним действием, а через неделю пришёл вопрос по нему.</p>
-        <p>
-          Заначка разбирает сохранённое с помощью AI и помогает его запомнить через интервальные повторения: короткие
-          вопросы приходят тогда, когда материал начинает забываться.
-        </p>
-        <p>Сначала бот в Telegram, позже другие мессенджеры и веб-интерфейс.</p>
-        <div class="chapter-actions">
-          <a class="button" href={telegramLink("Здравствуйте, Иван. Хочу узнать о Заначке: ")} data-track="tg-click-zanachka">Написать о проекте</a>
-        </div>
-      </div>
-      <div class="note-box" style="--ch: var(--ch-proekty)">
-        <p class="ui muted">Статус</p>
-        <p><strong>В разработке.</strong> У проекта будет свой сайт, ссылка появится здесь.</p>
-      </div>
-    </section>
-
-    <section class="chapter-section" data-projects aria-labelledby="ggsel-title">
-      <h2 id="ggsel-title">GGSEL</h2>
-      <p>Маркетплейс цифровых товаров, 7M+ MAU, Ruby и Go. Что сделано:</p>
-      <ul>
-        <li>около 10 интеграций с платёжными системами;</li>
-        <li>премодерация товаров перед публикацией на витрине;</li>
-        <li>система рекламных ставок, где продавцы продвигают товары на выбранные даты;</li>
-        <li>аналитика на ClickHouse;</li>
-        <li>стандарты разработки для команды: код-стайл, линтеры, строгий CI, работа с производительностью;</li>
-        <li>проработка проектов разного масштаба и собственные продуктовые предложения.</li>
-      </ul>
-    </section>
-  </div>
+<Base title={title} description={description} jsonLd={chapterJsonLd(ENTRY_PATH["proekty"], "Проекты", description)} book>
+  <Book start="proekty" />
 </Base>

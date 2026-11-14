@@ -3,6 +3,7 @@ import {
   activeChapters,
   chapterLabel,
   chapterPath,
+  chapterTitle,
   createGestureGate,
   entryFromHash,
   entryFromPath,
@@ -10,6 +11,7 @@ import {
   spreadChapter,
   wheelDistance,
 } from "../../src/lib/book";
+import { HOME_TITLE } from "../../src/data/site";
 
 describe("entryFromPath", () => {
   it("maps known paths", () => {
@@ -101,9 +103,17 @@ describe("chapterPath", () => {
   it("gives entry paths for chapters and the root for the rest", () => {
     expect(chapterPath("proekty")).toBe("/proekty/");
     expect(chapterPath("obo-mne")).toBe("/obo-mne/");
-    expect(chapterPath("oglavlenie")).toBe("/");
+    expect(chapterPath("oglavlenie")).toBe("/#oglavlenie");
     expect(chapterPath("home")).toBe("/");
     expect(chapterPath(undefined)).toBe("/");
+  });
+});
+
+describe("chapterTitle", () => {
+  it("gives the entry title for chapters and the home title for the rest", () => {
+    expect(chapterTitle("psihologiya")).toBe("Психология — Иван Книженцев");
+    expect(chapterTitle("oglavlenie")).toBe(HOME_TITLE);
+    expect(chapterTitle(undefined)).toBe(HOME_TITLE);
   });
 });
 

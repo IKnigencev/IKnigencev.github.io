@@ -3,8 +3,11 @@ import {
   activeChapters,
   chapterLabel,
   chapterPath,
+  chapterTitle,
   createGestureGate,
+  ENTRY_PATH,
   entryFromHash,
+  entryFromPath,
   isTypingTarget,
   spreadChapter,
   wheelDistance,
@@ -17,10 +20,19 @@ declare global {
   }
 }
 
+const ENTRY_PATHS = Object.values(ENTRY_PATH);
 const NEXT_KEYS = ["ArrowRight", "ArrowDown", "PageDown", " "];
 const PREV_KEYS = ["ArrowLeft", "ArrowUp", "PageUp"];
 const WHEEL_MIN_DELTA = 8;
 const SWIPE_MIN_DISTANCE = 40;
+
+function decodeHash(hash: string): string {
+  try {
+    return decodeURIComponent(hash.slice(1));
+  } catch {
+    return "";
+  }
+}
 
 export function initBook(): void {
   const root = document.documentElement;
@@ -74,7 +86,19 @@ export function initBook(): void {
     return { right, left: right - 1 };
   };
 
+  const pageOfElementId = (hash: string) => {
+    const id = decodeHash(hash);
+    const page = id ? document.getElementById(id)?.closest<HTMLElement>(".page") : null;
+    return page ? pages.indexOf(page) : -1;
+  };
+  const pageOfAnchor = (anchor: HTMLAnchorElement) => {
+    const url = new URL(anchor.href, location.href);
+    if (url.origin !== location.origin || !url.hash || !ENTRY_PATHS.includes(url.pathname)) return -1;
+    return pageOfElementId(url.hash);
+  };
+
   let focusAfterFlip = false;
+  let pinnedChapter: string | null = null;
 
   const setClosed = (index: number | null) => {
     const landscape = !isPortrait();
@@ -104,9 +128,10 @@ export function initBook(): void {
     if (labelText) labelText.textContent = chapterLabel(chapter);
     if (labelPosition) labelPosition.textContent = `, страница ${index + 1} из ${pages.length}`;
     label?.classList.toggle("is-tagline", chapter === "oblozhka");
-    markChapters(activeChapters(rightChapter, leftChapter));
+    markChapters(pinnedChapter ? [pinnedChapter] : activeChapters(rightChapter, leftChapter));
     const path = chapterPath(chapter);
-    if (location.pathname !== path || location.hash) history.replaceState(history.state, "", path);
+    if (location.pathname + location.hash !== path) history.replaceState(history.state, "", path);
+    document.title = chapterTitle(chapter);
   };
 
   const focusHeading = (index: number) => {
@@ -129,6 +154,7 @@ export function initBook(): void {
   const turn = (direction: number, moveFocus = false) => {
     if (flip.getState() !== "read") return;
     focusAfterFlip = moveFocus;
+    pinnedChapter = null;
     const target = targetAfter(flip.getCurrentPageIndex(), direction);
     if (target !== null) flip.flip(target);
     else if (direction > 0) flip.flipNext();
@@ -198,9 +224,10 @@ export function initBook(): void {
     if (event.defaultPrevented || event.altKey || event.ctrlKey || event.metaKey || isTypingTarget(target)) return;
     if (NEXT_KEYS.includes(event.key)) turn(1, true);
     else if (PREV_KEYS.includes(event.key)) turn(-1, true);
-    else if (event.key === "Home") goTo(0);
-    else if (event.key === "End") goTo(lastIndex);
-    else return;
+    else if (event.key === "Home" || event.key === "End") {
+      pinnedChapter = null;
+      goTo(event.key === "Home" ? 0 : lastIndex);
+    } else return;
     event.preventDefault();
   });
 
@@ -213,9 +240,11 @@ export function initBook(): void {
     }
     if (event.button !== 0 || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
     const link = target?.closest<HTMLElement>("[data-go]");
-    const index = link ? firstPageOf(link.dataset.go ?? "") : -1;
+    const anchor = target?.closest<HTMLAnchorElement>("a[href]");
+    const index = link ? firstPageOf(link.dataset.go ?? "") : anchor ? pageOfAnchor(anchor) : -1;
     if (index < 0) return;
     event.preventDefault();
+    pinnedChapter = link?.dataset.go ?? null;
     goTo(index);
   });
 
@@ -241,8 +270,10 @@ export function initBook(): void {
   }
 
   const hashEntry = entryFromHash(location.hash);
-  const hashIndex = hashEntry ? firstPageOf(hashEntry) : -1;
+  const hashIndex = hashEntry ? firstPageOf(hashEntry) : pageOfElementId(location.hash);
   if (hashIndex > 0) flip.turnToPage(hashIndex);
+  const startEntry = entryFromPath(location.pathname);
+  pinnedChapter = hashEntry ?? (startEntry === "home" ? null : startEntry);
   const current = flip.getCurrentPageIndex();
   setClosed(current);
   showPosition(current);

@@ -2,9 +2,9 @@
 import Base from "../layouts/Base.astro";
 import Book from "../components/book/Book.astro";
 import { personJsonLd } from "../data/person";
-import { HOME_DESCRIPTION, HOME_TITLE } from "../data/site";
+import { ENTRY_META } from "../data/site";
 ---
 
-<Base title={HOME_TITLE} description={HOME_DESCRIPTION} jsonLd={personJsonLd} book>
+<Base title={ENTRY_META.home.title} description={ENTRY_META.home.description} jsonLd={personJsonLd} book>
   <Book start="home" />
 </Base>
