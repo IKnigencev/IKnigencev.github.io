@@ -5,7 +5,7 @@
 .form {
   display: grid;
   gap: var(--space-3);
-  font-family: var(--font-sans);
+  font-family: var(--font-text);
 }
 
 .field {
@@ -91,7 +91,7 @@
 
 .form-root [data-when] {
   display: none;
-  font-family: var(--font-sans);
+  font-family: var(--font-text);
 }
 
 .form-root[data-state="sent"] .form {

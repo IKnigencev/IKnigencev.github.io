@@ -20,20 +20,8 @@
   --accent-ink: var(--night);
   --focus: var(--violet-dark);
 
-  --ch-razrabotka: #c9d8e8;
-  --ch-proekty: #f0e1b0;
-  --ch-psihologiya: #cfe0cc;
-  --ch-zametki: #ecd4d9;
-
-  --ribbon-razrabotka: #c9d8e8;
-  --ribbon-proekty: #f0e1b0;
-  --ribbon-psihologiya: #cfe0cc;
-  --ribbon-zametki: #ecd4d9;
-
   --font-head: "Tektur Variable", system-ui, sans-serif;
   --font-text: "Onest Variable", system-ui, -apple-system, "Segoe UI", sans-serif;
-  --font-serif: var(--font-head);
-  --font-sans: var(--font-text);
 
   --step--1: clamp(0.84rem, 0.82rem + 0.1vw, 0.9rem);
   --step-0: clamp(1.06rem, 1rem + 0.25vw, 1.19rem);

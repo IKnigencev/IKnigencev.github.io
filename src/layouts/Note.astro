@@ -1,7 +1,6 @@
 ---
 import Base from "./Base.astro";
 import Arrow from "../components/Arrow.astro";
-import AuthorCard from "../components/AuthorCard.astro";
 import { AUTHOR, PERSON_ID, SITE_URL } from "../data/site";
 import type { Note } from "../lib/content";
 import { renderInline } from "../lib/inline-markdown";
@@ -13,6 +12,7 @@ interface Props {
 }
 
 const { note, notes } = Astro.props;
+const cta = ctaFor(note);
 const next = nextChapter(note, notes);
 const related = relatedOther(note, notes);
 const margin = note.entry.data.margin ?? [];
@@ -20,20 +20,31 @@ const url = `${SITE_URL}/zametki/${note.slug}/`;
 const dateLabel = note.date.toLocaleDateString("ru-RU", { day: "numeric", month: "long", year: "numeric" });
 
 const posting = {
-  "@context": "https://schema.org",
   "@type": "BlogPosting",
   headline: note.title,
   description: note.description,
   datePublished: note.date.toISOString(),
+  dateModified: note.date.toISOString(),
   inLanguage: "ru",
   mainEntityOfPage: url,
   image: `${SITE_URL}/og.png`,
   author: { "@type": "Person", "@id": PERSON_ID, name: AUTHOR, url: `${SITE_URL}/obo-mne/` },
 };
+
+const breadcrumbs = {
+  "@type": "BreadcrumbList",
+  itemListElement: [
+    { "@type": "ListItem", position: 1, name: AUTHOR, item: `${SITE_URL}/` },
+    { "@type": "ListItem", position: 2, name: "Заметки", item: `${SITE_URL}/zametki/` },
+    { "@type": "ListItem", position: 3, name: note.title, item: url },
+  ],
+};
+
+const jsonLd = { "@context": "https://schema.org", "@graph": [posting, breadcrumbs] };
 ---
 
-<Base title={note.entry.data.seoTitle ?? `${note.title} — ${AUTHOR}`} description={note.description} jsonLd={posting}>
-  <article class="note wrap">
+<Base title={note.entry.data.seoTitle ?? `${note.title} — ${AUTHOR}`} description={note.description} jsonLd={jsonLd}>
+  <article class="note leaf">
     <header class="note__head">
       <p class="ui muted note__running">Книженцев · <a href="/zametki/">Заметки</a> · Глава {chapterNumber(note, notes)}</p>
       <h1>{note.title}</h1>
@@ -79,7 +90,14 @@ const posting = {
           </p>
         )
       }
-      <AuthorCard cta={ctaFor(note)} track={`cta-${note.rubric}`} />
+      <aside class="note__author" aria-label="Об авторе">
+        <p class="note__author-name">Иван Книженцев</p>
+        <p class="note__author-about">
+          Senior backend-разработчик на Ruby и Go, техлид. Настраиваю AI-агентов под разработчиков, учусь на
+          психолога-консультанта.
+        </p>
+        <a class="button" href={cta.href} data-track={`cta-${note.rubric}`}>{cta.label} <Arrow /></a>
+      </aside>
       <p class="ui muted"><a href="/rss.xml">Подписаться через RSS</a></p>
     </footer>
   </article>
@@ -102,12 +120,15 @@ const posting = {
 
 <style>
   .note {
-    padding-top: var(--space-5);
+    position: relative;
   }
 
   .note__head {
-    max-width: var(--measure);
     margin-bottom: var(--space-4);
+  }
+
+  .note__head h1 {
+    font-size: var(--step-3);
   }
 
   .note__running {
@@ -138,7 +159,6 @@ const posting = {
   }
 
   .note__text {
-    max-width: var(--measure);
     min-width: 0;
   }
 
@@ -172,29 +192,30 @@ const posting = {
   }
 
   .note__margin {
-    color: var(--muted);
-    border-top: 1px solid var(--rule);
-    padding-top: var(--space-2);
+    padding: var(--space-2);
+    background: var(--paper-deep);
+    border-left: 4px solid var(--violet-ink);
   }
 
-  @media (min-width: 1100px) {
-    .note__body {
-      grid-template-columns: minmax(0, var(--measure)) minmax(12rem, 18rem);
-      column-gap: var(--space-5);
-      align-items: start;
-    }
+  .note__margin :global(p:last-child) {
+    margin-bottom: 0;
+  }
 
+  @media (min-width: 1360px) {
     .note__margin {
-      position: sticky;
-      top: var(--space-3);
-      border-top: 0;
-      border-left: 1px solid var(--rule);
+      --accent: var(--violet-dark);
+      position: absolute;
+      top: 0;
+      left: calc(100% + var(--space-3));
+      width: 14rem;
       padding: 0 0 0 var(--space-2);
+      background: none;
+      border-left: 1px solid var(--muted-dark);
+      color: var(--muted-dark);
     }
   }
 
   .note__end {
-    max-width: var(--measure);
     margin-top: var(--space-5);
     display: grid;
     gap: var(--space-3);
@@ -213,11 +234,36 @@ const posting = {
     display: inline-flex;
     align-items: center;
     gap: 0.4em;
-    font-size: var(--step-2);
+    font-family: var(--font-head);
+    font-size: var(--step-1);
     line-height: 1.2;
   }
 
   .note__related {
     margin: 0;
+  }
+
+  .note__author {
+    display: grid;
+    gap: var(--space-1);
+    justify-items: start;
+    padding: var(--space-3);
+    background: var(--paper-deep);
+    border-left: 4px solid var(--violet-ink);
+  }
+
+  .note__author p {
+    margin: 0;
+  }
+
+  .note__author-name {
+    font-family: var(--font-head);
+    font-size: var(--step-1);
+  }
+
+  .note__author-about {
+    color: var(--muted);
+    font-size: var(--step--1);
+    margin-bottom: var(--space-1) !important;
   }
 </style>

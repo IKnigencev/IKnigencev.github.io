@@ -4,7 +4,7 @@ import Arrow from "../components/Arrow.astro";
 ---
 
 <Base title="Такой страницы в книге нет — Иван Книженцев" description="Страница не найдена. Вернитесь к оглавлению.">
-  <section class="wrap missing">
+  <section class="leaf missing">
     <p class="ui muted">Ошибка 404</p>
     <h1>Такой страницы в книге нет</h1>
     <p>Возможно, глава переехала или в ссылке опечатка.</p>
@@ -14,9 +14,11 @@ import Arrow from "../components/Arrow.astro";
 
 <style>
   .missing {
-    min-height: 70vh;
-    display: grid;
-    align-content: center;
-    padding-block: var(--space-6);
+    margin-block: var(--space-5);
+    padding-block: var(--space-5);
+  }
+
+  .missing h1 {
+    font-size: var(--step-3);
   }
 </style>
