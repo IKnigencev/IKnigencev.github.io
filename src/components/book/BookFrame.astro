@@ -27,7 +27,7 @@ const startChapter = pageChapters[startIndex] ?? "oblozhka";
   <p class="chapter-label" class:list={{ "is-tagline": startChapter === "oblozhka" }} id="label" aria-live="polite">
     <span data-label-text>{chapterLabel(startChapter)}</span><span class="visually-hidden" data-label-position></span>
   </p>
-  <p class="hint" id="hint">Прокрутите, чтобы листать</p>
+  <p class="hint" id="hint"><span class="hint__wheel">Прокрутите, чтобы листать</span><span class="hint__touch">Листайте свайпом вверх</span></p>
   <button type="button" class="controls__turn visually-hidden-focusable" data-turn="-1">Предыдущая страница</button>
   <button type="button" class="controls__turn visually-hidden-focusable" data-turn="1">Следующая страница</button>
 </nav>

@@ -662,3 +662,17 @@ html.book-on .controls {
   background: var(--cover-ink);
   color: var(--cover-deep);
 }
+
+.hint__touch {
+  display: none;
+}
+
+@media (hover: none) and (pointer: coarse) {
+  .hint__wheel {
+    display: none;
+  }
+
+  .hint__touch {
+    display: inline;
+  }
+}
