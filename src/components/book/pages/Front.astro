@@ -1,5 +1,6 @@
 ---
 import BookPage from "../BookPage.astro";
+import { contacts } from "../../../data/contacts";
 import { chapters } from "../../../data/chapters";
 import type { BookEntry } from "../../../lib/book";
 import { loadNotes, SHOW_DRAFTS } from "../../../lib/content";
@@ -46,6 +47,7 @@ const routes = [
   <p class="actions">
     {hasResume && <a class="btn" href="/resume.pdf" data-track="resume-pdf-titul">Резюме в PDF</a>}
     <a class="btn btn--quiet" href={telegramLink("Здравствуйте, Иван. ")} data-track="tg-click-home">Telegram</a>
+    <a class="btn btn--quiet" href={`mailto:${contacts.email}`}>Email</a>
   </p>
   <p class="folio"><span>Челябинск</span></p>
 </BookPage>
