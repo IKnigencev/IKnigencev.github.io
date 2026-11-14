@@ -1,6 +1,7 @@
 import { readFileSync, readdirSync } from "node:fs";
 import { join } from "node:path";
 import matter from "gray-matter";
+import { PAGE_TAG } from "../../src/lib/book";
 import type { NoteMeta } from "../../src/lib/notes";
 
 const NOTES_DIR = "src/content/notes";
@@ -25,7 +26,7 @@ export function notesFromDisk(): NoteMeta[] {
 
 export const showDrafts = process.env.SHOW_DRAFTS === "1";
 
-export const PAGE_TAG = /<div[^>]*\sclass="page[\s"][^>]*>/g;
+export { PAGE_TAG };
 
 export function withoutChapter(source: string, chapter: string): string {
   const starts = [...source.matchAll(PAGE_TAG)];

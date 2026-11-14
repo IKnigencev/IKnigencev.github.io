@@ -24,7 +24,7 @@ const SERVICE_LABELS: Record<string, string> = {
 const CHAPTER_LABELS: Record<string, string> = Object.fromEntries(
   chapters.map((c) => [c.id, `${String(c.n).padStart(2, "0")} · ${c.title}`]),
 );
-export const PAGE_NUMBER_SLOT = "%page-number%";
+export const PAGE_TAG = /<div[^>]*\sclass="page[\s"][^>]*>/g;
 const WHEEL_LINE_PX = 16;
 const TYPING_SELECTOR = "input, textarea, select, dialog, [contenteditable]";
 const ACTIVATABLE_SELECTOR = "button, a[href], summary, [role=button]";

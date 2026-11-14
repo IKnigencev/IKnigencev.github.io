@@ -6,14 +6,18 @@ import { PAGE_TAG, page } from "./helpers";
 const html = page("index.html");
 const bookEnd = html.indexOf('<nav class="controls"');
 const tags = [...html.matchAll(PAGE_TAG)];
+let paperCount = 0;
 const pages = tags.map((match, i) => {
   const [tag] = match;
   const body = html.slice(match.index + tag.length, tags[i + 1]?.index ?? bookEnd);
+  const paper = !/\b(cover|endpaper)\b/.test(/class="([^"]*)"/.exec(tag)?.[1] ?? "");
+  if (paper) paperCount++;
   return {
     index: i,
     chapter: /data-chapter="([^"]*)"/.exec(tag)?.[1] ?? "",
     side: tag.includes("page--left") ? "left" : "right",
-    unnumbered: /\b(cover|endpaper)\b/.test(/class="([^"]*)"/.exec(tag)?.[1] ?? "") || tag.includes('data-chapter="titul"'),
+    unnumbered: !paper || tag.includes('data-chapter="titul"'),
+    bookNumber: paper ? paperCount : undefined,
     body,
   };
 });
@@ -23,10 +27,23 @@ const pageNumber = (body: string) => /<p class="page__num"[^>]*>([\s\S]*?)<\/p>/
 const openers = new Set(chapters.map((c) => pages.find((p) => p.chapter === c.id)!.index));
 
 describe("колонтитулы и номера страниц", () => {
-  it("нумерует бумажные страницы по порядку с учётом обложек и форзацев", () => {
+  it("нумерует бумажные страницы с титула, не считая обложки и форзацы", () => {
     const paper = pages.filter((p) => !p.unnumbered);
     expect(paper.length).toBeGreaterThan(10);
-    for (const p of paper) expect(text(pageNumber(p.body) ?? ""), `страница ${p.index}`).toBe(String(p.index + 1));
+    expect(pages.find((p) => p.chapter === "titul")?.bookNumber).toBe(1);
+    expect(text(pageNumber(pages.find((p) => p.chapter === "razrabotka")!.body) ?? "")).toBe("5");
+    for (const p of paper) expect(text(pageNumber(p.body) ?? ""), `страница ${p.index}`).toBe(String(p.bookNumber));
+  });
+
+  it("ставит нечётные номера на правые страницы", () => {
+    for (const p of pages.filter((p) => !p.unnumbered))
+      expect(p.bookNumber! % 2, `страница ${p.index}`).toBe(p.side === "right" ? 1 : 0);
+  });
+
+  it("скрывает колонтитул, колонцифру и цифру опенера от экранных чтецов", () => {
+    const apparatus = [...html.matchAll(/<p class="(?:page__head|page__num|opener-num)"[^>]*>/g)].map(([tag]) => tag);
+    expect(apparatus.length).toBeGreaterThan(10);
+    for (const tag of apparatus) expect(tag).toContain('aria-hidden="true"');
   });
 
   it("не нумерует обложки, форзацы и титул", () => {
