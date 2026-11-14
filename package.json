@@ -10,7 +10,8 @@
     "build": "astro build",
     "preview": "astro preview",
     "test": "vitest run tests/unit --passWithNoTests",
-    "test:build": "astro build && vitest run tests/build --passWithNoTests"
+    "test:build": "astro build && vitest run tests/build --passWithNoTests",
+    "test:e2e": "astro build && vitest run -c vitest.e2e.config.ts"
   },
   "dependencies": {
     "@astrojs/rss": "^4.0.19",
