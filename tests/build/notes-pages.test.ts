@@ -20,6 +20,18 @@ describe("глава «Заметки» в книге", () => {
     expect(left).toMatch(/class="page page--left[^"]*page--opener/);
     expect(right).toContain("page--right");
   });
+
+  it("при двух и более заметках выводит оглавление, свежую главу и пометку «На полях»", () => {
+    const notes = published(notesFromDisk(), showDrafts);
+    const [left, right] = notesPages();
+    expect(notes.length).toBeGreaterThanOrEqual(2);
+    for (const note of notes.slice(0, 5)) expect(left).toContain(`href="/zametki/${note.slug}/"`);
+    expect(right).toContain("Свежая глава");
+    expect(right).toContain(`href="/zametki/${notes[0].slug}/"`);
+    expect(right).toContain("На полях");
+    expect(right).toContain("С полей");
+    expect(left).toContain('href="/rss.xml"');
+  });
 });
 
 describe.skipIf(showDrafts)("notes pages without drafts", () => {
@@ -36,11 +48,16 @@ describe.skipIf(showDrafts)("notes pages without drafts", () => {
     expect(page("sitemap-0.xml")).not.toContain("example-draft");
   });
 
-  it("shows the empty-state line only while nothing is published", () => {
-    const [, right] = notesPages();
-    const empty = published(notesFromDisk()).length === 0;
-    expect(right.includes("Первые главы пишутся")).toBe(empty);
-    if (empty) expect(right).toContain('href="/rss.xml"');
+  it("выводит опубликованные заметки списком вместо пустого состояния", () => {
+    const html = page("zametki/index.html");
+    expect(html).not.toContain("Первые главы пишутся");
+    for (const note of published(notesFromDisk())) expect(html).toContain(`href="/zametki/${note.slug}/"`);
+  });
+
+  it("собирает страницу каждой опубликованной заметки", () => {
+    for (const note of published(notesFromDisk())) {
+      expect(page(`zametki/${note.slug}/index.html`)).toContain('"BlogPosting"');
+    }
   });
 });
 
