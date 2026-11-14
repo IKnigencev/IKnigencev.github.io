@@ -11,6 +11,14 @@ export function initDialogs(): void {
   );
   if (!dialogs.length) return;
   let opener: HTMLElement | null = null;
+  let pressedOn: EventTarget | null = null;
+
+  const focusFallback = () => {
+    const book = document.getElementById("book");
+    if (!book) return;
+    if (!book.hasAttribute("tabindex")) book.setAttribute("tabindex", "-1");
+    book.focus({ preventScroll: true });
+  };
 
   const show = (dialog: HTMLDialogElement, topic?: string) => {
     if (dialog.open) return;
@@ -23,12 +31,18 @@ export function initDialogs(): void {
   for (const dialog of dialogs) {
     dialog.addEventListener("close", () => {
       if (location.hash === `#${dialog.id}`) history.replaceState(history.state, "", location.pathname);
-      opener?.focus();
+      const returnTo = opener;
       opener = null;
+      requestAnimationFrame(() => (returnTo ? returnTo.focus() : focusFallback()));
+    });
+    dialog.addEventListener("pointerdown", (event) => {
+      pressedOn = event.target;
     });
     dialog.addEventListener("click", (event) => {
       const target = event.target instanceof Element ? event.target : null;
-      if (event.target === dialog || target?.closest("[data-dialog-close]")) dialog.close();
+      const backdropClick = event.target === dialog && pressedOn === dialog;
+      pressedOn = null;
+      if (backdropClick || target?.closest("[data-dialog-close]")) dialog.close();
     });
   }
 

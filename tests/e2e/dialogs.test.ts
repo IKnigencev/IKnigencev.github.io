@@ -34,7 +34,7 @@ describe("формы в диалогах", () => {
 
       await page.keyboard.press("Escape");
       await page.waitForFunction(() => !document.querySelector("dialog[open]"));
-      expect(await page.evaluate(() => document.activeElement?.hasAttribute("data-test-opener"))).toBe(true);
+      await page.waitForFunction(() => document.activeElement?.hasAttribute("data-test-opener"), null, { timeout: 3000 });
       expect(new URL(page.url()).hash).toBe("");
     });
   });
@@ -75,6 +75,30 @@ describe("формы в диалогах", () => {
       await page.waitForSelector("dialog#zayavka[open]");
       await page.getByRole("button", { name: "Закрыть" }).click();
       await page.waitForFunction(() => !document.querySelector("dialog[open]"));
+    });
+  });
+
+  it("выделение текста с выходом на фон не закрывает диалог", async () => {
+    await withPage(desktop, "/razrabotka/#zayavka", async (page) => {
+      await ready(page);
+      await page.waitForSelector("dialog#zayavka[open]");
+      const box = (await page.locator("#zayavka textarea[name=message]").boundingBox())!;
+      await page.mouse.move(box.x + 20, box.y + 20);
+      await page.mouse.down();
+      await page.mouse.move(10, 10, { steps: 5 });
+      await page.mouse.up();
+      await page.waitForTimeout(200);
+      expect(await openIds(page)).toEqual(["zayavka"]);
+    });
+  });
+
+  it("после закрытия диалога, открытого по хешу, фокус не остаётся на body", async () => {
+    await withPage(desktop, "/razrabotka/#zayavka", async (page) => {
+      await ready(page);
+      await page.waitForSelector("dialog#zayavka[open]");
+      await page.keyboard.press("Escape");
+      await page.waitForFunction(() => !document.querySelector("dialog[open]"));
+      await page.waitForFunction(() => document.activeElement?.id === "book", null, { timeout: 3000 });
     });
   });
 
