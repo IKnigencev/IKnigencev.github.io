@@ -20,7 +20,7 @@ const pagesHtml =
     .map((pageHtml) => {
       const tag = pageHtml.slice(0, pageHtml.indexOf(">") + 1);
       if (!UNNUMBERED_CLASS.test(tag)) pageNumber++;
-      return pageHtml.replace(EMPTY_PAGE_NUMBER, `$1${pageNumber}$2`);
+      return pageHtml.replace(EMPTY_PAGE_NUMBER, (_, open, close) => open + pageNumber + close);
     })
     .join("");
 const pageChapters = [...pagesHtml.matchAll(PAGE_TAG)].map(
