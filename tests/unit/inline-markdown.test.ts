@@ -16,6 +16,16 @@ describe("renderInline", () => {
     expect(renderInline('<img src=x onerror="alert(1)">')).toBe("&lt;img src=x onerror=&quot;alert(1)&quot;&gt;");
   });
 
+  it("выводит код в обратных кавычках как <code> с экранированием и без разметки внутри", () => {
+    expect(renderInline("Заголовок `Idempotency-Key` и `<b>*не курсив*</b>`")).toBe(
+      "Заголовок <code>Idempotency-Key</code> и <code>&lt;b&gt;*не курсив*&lt;/b&gt;</code>",
+    );
+  });
+
+  it("выводит код внутри текста ссылки", () => {
+    expect(renderInline("[`x`](/a/)")).toBe('<a href="/a/"><code>x</code></a>');
+  });
+
   it("drops links with unsafe schemes and keeps their text", () => {
     expect(renderInline("[жми](javascript:alert(1))")).toBe("жми");
   });
