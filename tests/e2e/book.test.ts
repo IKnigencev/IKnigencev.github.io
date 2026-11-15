@@ -154,3 +154,44 @@ describe("книга", () => {
     );
   });
 });
+
+describe("задняя обложка", () => {
+  it("текст задней обложки стоит по центру страницы", async () => {
+    await withPage(desktop, "/", async (page) => {
+      await ready(page);
+      await page.evaluate(() => (window as any).__book.turnToPage((window as any).__book.getPageCount() - 1));
+      await page.waitForTimeout(1500);
+      const offsets = await page.evaluate(() => {
+        const cover = document.querySelector<HTMLElement>('#book .page[data-chapter="konec"]')!;
+        const box = cover.getBoundingClientRect();
+        const middle = box.left + box.width / 2;
+        return [...cover.querySelectorAll<HTMLElement>(".cover__pos a, .cover__mail a")].map((el) => {
+          const range = document.createRange();
+          range.selectNodeContents(el);
+          const text = range.getBoundingClientRect();
+          return text.left + text.width / 2 - middle;
+        });
+      });
+      expect(offsets.length).toBe(2);
+      for (const offset of offsets) expect(Math.abs(offset)).toBeLessThanOrEqual(2);
+    });
+  });
+
+  it("закрытая задняя обложка после листания стоит на месте, без сдвига к центру", async () => {
+    await withPage(desktop, "/obo-mne/", async (page) => {
+      await ready(page);
+      await page.waitForFunction(() => (window as any).__book.getState() === "read", null, { timeout: 5000 });
+      await page.waitForTimeout(1000);
+      await page.keyboard.press("ArrowRight");
+      await page.waitForFunction(
+        () => (window as any).__book.getCurrentPageIndex() === (window as any).__book.getPageCount() - 1 && (window as any).__book.getState() === "read",
+        null,
+        { timeout: 5000 },
+      );
+      const left = () => page.evaluate(() => document.getElementById("book")!.getBoundingClientRect().left);
+      const atFlipEnd = await left();
+      await page.waitForTimeout(1000);
+      expect(Math.abs((await left()) - atFlipEnd)).toBeLessThanOrEqual(1);
+    });
+  });
+});

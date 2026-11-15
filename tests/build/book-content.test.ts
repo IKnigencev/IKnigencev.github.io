@@ -115,3 +115,38 @@ describe("«Разработка» после перепаковки", () => {
     }
   });
 });
+
+describe("плотная раскладка книги", () => {
+  const razrabotka = pageBlocks("razrabotka");
+
+  it("держит velocity-проверки в роли Umbrellio, а не в результате кейса", () => {
+    const role = razrabotka.find((block) => block.includes("<h2>Umbrellio</h2>"))!;
+    const result = razrabotka.find((block) => block.includes("<h2>Результат</h2>"))!;
+    expect(plain(role)).toMatch(/velocity-проверки на Redis (<|&lt;) 5 мс/);
+    expect(plain(result)).not.toContain("velocity");
+  });
+
+  it("возвращает институт в ленту опыта на опенере", () => {
+    expect(plain(razrabotka[0])).toContain("Институт радиоэлектроники и информационных технологий");
+  });
+
+  it("собирает «Билайн (Callibri)» в один разворот", () => {
+    const indexes = [...html.matchAll(PAGE_TAG)]
+      .map((match, i, all) => ({ i, block: html.slice(match.index, all[i + 1]?.index) }))
+      .filter(({ block }) => block.includes("Билайн (Callibri)") && block.includes('data-chapter="razrabotka"') && !block.includes("page--opener"))
+      .map(({ i }) => Math.ceil(i / 2));
+    expect(new Set(indexes).size).toBe(1);
+  });
+
+  it("ставит оглавление глав на одну страницу", () => {
+    const toc = pageBlocks("oglavlenie").filter((block) => block.includes('class="toc"'));
+    expect(toc).toHaveLength(1);
+  });
+
+  it("описывает «Заначку» как хранилище и второй мозг, без рилсов", () => {
+    const proekty = plain(pageBlocks("proekty").join(" "));
+    expect(proekty).toContain("второй мозг");
+    expect(proekty).toContain("Telegram-бота");
+    expect(proekty).not.toContain("рилс");
+  });
+});

@@ -26,7 +26,7 @@ const { start, hasResume } = Astro.props;
     </li>
     <li>
       <span class="timeline__when">2022</span>
-      <span><b>УрФУ</b> · «Прикладная информатика», бакалавр</span>
+      <span><b>УрФУ</b> · Институт радиоэлектроники и информационных технологий, «Прикладная информатика», бакалавр</span>
     </li>
   </ol>
   <p class="actions">
@@ -43,6 +43,9 @@ const { start, hasResume } = Astro.props;
   <h2>Umbrellio</h2>
   <p class="when">Ruby и Go · FinTech, команда антифрода</p>
   <p>Сервисы антифрода на Go, интеграции и бизнес-логика платформы на Ruby.</p>
+  <ul class="facts">
+    <li><span>velocity-проверки на Redis</span><b>&lt; 5 мс</b></li>
+  </ul>
   <p>Интеграции с внешними платёжными провайдерами:</p>
   <ul class="list">
     <li>Transactional Outbox;</li>
@@ -71,12 +74,12 @@ const { start, hasResume } = Astro.props;
 </BookPage>
 
 <BookPage chapter="razrabotka" side="right">
+  <p class="kicker">Кейс · Umbrellio</p>
   <h2>Результат</h2>
   <ul class="facts">
     <li><span>операций в сутки</span><b>2M+</b></li>
     <li><span>пиковая нагрузка</span><b>300+ RPS</b></li>
     <li><span>задержка, p99</span><b>&lt; 50 мс</b></li>
-    <li><span>velocity-проверки на Redis</span><b>&lt; 5 мс</b></li>
     <li><span>новое правило в работе за</span><b>5 мин вместо 1–2 дней</b></li>
     <li><span>ложных срабатываний</span><b>−20<span class="pct">%</span></b></li>
   </ul>
@@ -85,12 +88,15 @@ const { start, hasResume } = Astro.props;
 <BookPage chapter="razrabotka" side="left">
   <p class="kicker">Опыт</p>
   <h2>Билайн (Callibri)</h2>
-  <p class="when">ноябрь 2022 – июль 2026 · Ruby и Go</p>
-  <ul class="facts">
-    <li><span>техлид группы с начала 2025</span><b>3–5 разработчиков</b></li>
-  </ul>
+  <p class="when">ноябрь 2022 – июль 2026 · Ruby и Go · техлид группы из 3–5 разработчиков с начала 2025</p>
   <p>SaaS сквозной аналитики и лид-менеджмента, 6000+ клиентов. Монолит на Ruby on Rails и микросервисы на Go.</p>
-  <p>CRM-интеграции «лид, чат, Bitrix24 или amoCRM»: передача быстрее 2 с, новых клиентов на 10% больше.</p>
+  <div data-split></div>
+  <ul class="list">
+    <li>CRM-интеграции «лид, чат, Bitrix24 или amoCRM»: передача быстрее 2 с, новых клиентов на 10% больше;</li>
+    <li>реферальный сервис: 100K+ транзакций, автоматические выплаты, органический прирост +15%;</li>
+    <li>партнёрская авторизация OAuth 2.0 и SSO (eLama, Билайн): клиентов из партнёрских каналов на 18% больше;</li>
+    <li>сервис Telegram-рассылок на 50K+ пользователей, доставка в 6 раз быстрее.</li>
+  </ul>
 </BookPage>
 
 <BookPage chapter="razrabotka" side="right">
@@ -105,38 +111,25 @@ const { start, hasResume } = Astro.props;
     <li>Elasticsearch</li>
     <li>PostgreSQL</li>
   </ul>
+  <div data-split></div>
   <ul class="facts">
     <li><span>отчёт по 10M+ событий</span><b>300 мс вместо 20 с</b></li>
     <li><span>поиск</span><b>в 10 раз быстрее</b></li>
     <li><span>запросов к поиску</span><b>1000+ RPS</b></li>
     <li><span>нагрузка на PostgreSQL</span><b>ниже в 8 раз</b></li>
   </ul>
+  <h3>Команда</h3>
+  <p>2000+ code review, онбординг 5 стажёров, трое выросли до middle.</p>
 </BookPage>
 
-<BookPage chapter="razrabotka" side="left">
-  <p class="kicker">Билайн (Callibri)</p>
-  <h2>Интеграции и команда</h2>
-  <ul class="list">
-    <li>реферальный сервис: 100K+ транзакций, автоматические выплаты, органический прирост +15%;</li>
-    <li>партнёрская авторизация OAuth 2.0 и SSO (eLama, Билайн): клиентов из партнёрских каналов на 18% больше;</li>
-    <li>сервис Telegram-рассылок на 50K+ пользователей, доставка в 6 раз быстрее;</li>
-    <li>2000+ code review, онбординг 5 стажёров, трое выросли до middle.</li>
-  </ul>
-</BookPage>
-
-<BookPage chapter="razrabotka" side="right" id="ai">
+<BookPage chapter="razrabotka" side="left" id="ai">
   <h2>AI-агенты для разработчика и команды</h2>
   <p>
     Настраиваю AI-агентов под отдельного разработчика: под его стек, трекер и правила команды. Агенты берут на себя
     путь от задачи до ревью, а решения остаются за человеком.
   </p>
-  <h3>Где живут код и данные</h3>
-  <p>Код и данные не покидают систем, которые разрешены у вас в компании. Настройка учитывает это с первого шага.</p>
-</BookPage>
-
-<BookPage chapter="razrabotka" side="left">
-  <p class="kicker">AI-агенты</p>
-  <h2>Как это работает</h2>
+  <div data-split></div>
+  <h3>Как это работает</h3>
   <ol class="list">
     <li>Агент разбирает задачу из трекера и изучает код, который она затрагивает.</li>
     <li>Предлагает решение по паттернам вашего проекта.</li>
@@ -148,6 +141,8 @@ const { start, hasResume } = Astro.props;
 
 <BookPage chapter="razrabotka" side="right">
   <p class="kicker">AI-агенты</p>
+  <h3>Где живут код и данные</h3>
+  <p>Код и данные не покидают систем, которые разрешены у вас в компании. Настройка учитывает это с первого шага.</p>
   <h3>Для команды</h3>
   <p>Тот же подход можно развернуть на команду: общие правила, общие агенты-ревьюеры, единые шаблоны задач.</p>
   <p class="actions">

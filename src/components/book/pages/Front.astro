@@ -56,7 +56,7 @@ const routes = [
   <p class="kicker">Оглавление</p>
   <ol class="toc">
     {
-      chapters.slice(0, -1).map((c) => (
+      chapters.slice(0, 2).map((c) => (
         <li>
           <a href={c.href} data-go={c.id} data-track={`toc-${c.id}`}>
             <span class="t">{c.title}</span>
@@ -72,27 +72,32 @@ const routes = [
       ))
     }
   </ol>
+  <div data-split></div>
+  <ol class="toc" start={chapters[2].n}>
+    {
+      chapters.slice(2).map((c) => (
+        <li>
+          <a href={c.href} data-go={c.id} data-track={`toc-${c.id}`}>
+            <span class="t">{c.title}</span>
+            <span class="num">{String(c.n).padStart(2, "0")}</span>
+            <small>{c.promise}</small>
+          </a>
+          {c.id === lastChapter.id && lastDate && (
+            <p class="toc__meta">
+              {plural(notes.length, ["глава", "главы", "глав"])}, последняя{" "}
+              <time datetime={lastDate.toISOString()} data-relative-date>
+                {dateLabel}
+              </time>
+            </p>
+          )}
+        </li>
+      ))
+    }
+  </ol>
 </BookPage>
 
 <BookPage chapter="oglavlenie" side="right">
-  <ol class="toc" start={lastChapter.n}>
-    <li>
-      <a href={lastChapter.href} data-go={lastChapter.id} data-track={`toc-${lastChapter.id}`}>
-        <span class="t">{lastChapter.title}</span>
-        <span class="num">{String(lastChapter.n).padStart(2, "0")}</span>
-        <small>{lastChapter.promise}</small>
-      </a>
-      {lastDate && (
-        <p class="toc__meta">
-          {plural(notes.length, ["глава", "главы", "глав"])}, последняя{" "}
-          <time datetime={lastDate.toISOString()} data-relative-date>
-            {dateLabel}
-          </time>
-        </p>
-      )}
-    </li>
-  </ol>
-  <h2 class="section-title">Вы здесь, чтобы…</h2>
+  <h2>Вы здесь, чтобы…</h2>
   <ul class="routes">
     {
       routes.map((r) => (
