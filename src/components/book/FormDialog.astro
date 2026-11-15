@@ -69,6 +69,16 @@ import MeetingForm from "../MeetingForm.astro";
     background: var(--paper-deep);
   }
 
+  .sheet .form > .form-actions {
+    position: sticky;
+    bottom: 0;
+    z-index: 1;
+    margin-inline: calc(-1 * clamp(20px, 5vw, 36px));
+    padding: 12px clamp(20px, 5vw, 36px);
+    background: var(--paper);
+    border-top: 1px solid var(--rule);
+  }
+
   .sheet h2 {
     margin-right: 5.5rem;
     font-size: var(--step-2);
