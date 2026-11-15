@@ -107,8 +107,9 @@ a:hover {
   --accent-ink: #fff;
   --focus: var(--violet-ink);
   width: min(100% - 2 * var(--gutter), 720px);
+  --leaf-pad: clamp(1.5rem, 6vw, 3.5rem);
   margin: var(--space-4) auto var(--space-5);
-  padding: clamp(1.5rem, 6vw, 3.5rem);
+  padding: var(--leaf-pad);
   background: var(--paper);
   color: var(--ink);
   border-radius: 4px;
