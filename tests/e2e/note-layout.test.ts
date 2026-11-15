@@ -28,6 +28,19 @@ describe("заметка на 1440", () => {
       expect(box!.y + box!.height).toBeLessThanOrEqual(desktop.height);
     });
   });
+
+  it("блоки кода помещаются в колонку без горизонтальной прокрутки", async () => {
+    await withPage(desktop, NOTE, async (page) => {
+      const blocks = await page.evaluate(() =>
+        [...document.querySelectorAll<HTMLElement>(".note__text pre")].map((pre) => ({
+          scroll: pre.scrollWidth,
+          client: pre.clientWidth,
+        })),
+      );
+      expect(blocks.length).toBeGreaterThan(0);
+      expect(blocks.filter((b) => b.scroll > b.client)).toEqual([]);
+    });
+  });
 });
 
 describe.each([

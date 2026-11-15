@@ -175,6 +175,14 @@ const jsonLd = { "@context": "https://schema.org", "@graph": [posting, breadcrum
     background: var(--paper-deep);
     border-radius: var(--radius);
     font-size: 0.85em;
+    tab-size: 2;
+  }
+
+  @media (min-width: 1024px) {
+    .note__text :global(pre) {
+      white-space: pre-wrap;
+      overflow-wrap: anywhere;
+    }
   }
 
   .note__text :global(code),
