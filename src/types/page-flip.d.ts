@@ -5,6 +5,9 @@ declare module "page-flip/dist/js/page-flip.module.js" {
   export class PageFlip {
     constructor(element: HTMLElement, settings: Record<string, unknown>);
     loadFromHTML(items: HTMLElement[]): void;
+    updateFromHtml(items: HTMLElement[]): void;
+    getSettings(): Record<string, unknown> & { disableFlipByClick: boolean };
+    getRender(): { finishAnimation(): void };
     update(): void;
     on(event: "flip", handler: (e: { data: number }) => void): PageFlip;
     on(event: "changeState", handler: (e: { data: FlipState }) => void): PageFlip;

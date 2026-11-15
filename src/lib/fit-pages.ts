@@ -29,11 +29,19 @@ function contentOverflows(page: HTMLElement): boolean {
   );
 }
 
+const observed = new WeakSet<HTMLElement>();
+let observer: ResizeObserver | undefined;
+
 export function fitOptionalBlocks(root: HTMLElement): void {
-  const pages = [...root.querySelectorAll<HTMLElement>(".page__in")].filter((page) => page.querySelector("[data-fit]"));
+  const pages = [...root.querySelectorAll<HTMLElement>(".page__in")].filter(
+    (page) => page.querySelector("[data-fit]") && !observed.has(page),
+  );
   if (pages.length === 0) return;
-  const observer = new ResizeObserver((entries) => entries.forEach(({ target }) => fitPage(target as HTMLElement)));
-  pages.forEach((page) => observer.observe(page));
+  observer ??= new ResizeObserver((entries) => entries.forEach(({ target }) => fitPage(target as HTMLElement)));
+  pages.forEach((page) => {
+    observed.add(page);
+    observer!.observe(page);
+  });
   const fitAll = () => pages.forEach(fitPage);
   document.fonts?.ready.then(fitAll);
   document.fonts?.addEventListener("loadingdone", fitAll);

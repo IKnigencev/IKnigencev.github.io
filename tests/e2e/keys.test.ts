@@ -52,4 +52,30 @@ describe("клавиши на интерактивных элементах", ()
       expect(await index(page)).toBe(before);
     });
   });
+
+  for (const [name, viewport, step] of [
+    ["альбом", desktop, 2],
+    ["портрет", { width: 390, height: 844 }, 1],
+  ] as const) {
+    it(`пять ArrowDown подряд с паузой 50 мс листают пять раз (${name})`, async () => {
+      await withPage(viewport, "/razrabotka/", async (page) => {
+        await ready(page);
+        await page.waitForFunction(() => (window as any).__book.getState() === "read", null, { timeout: 5000 });
+        const before: number = await index(page);
+        const last: number = await page.evaluate(() => (window as any).__book.getPageCount() - 1);
+        const expected = Math.min(before + 5 * step, last);
+        for (let i = 0; i < 5; i++) {
+          await page.keyboard.press("ArrowDown");
+          await page.waitForTimeout(50);
+        }
+        await page.waitForFunction(
+          (e) => (window as any).__book.getCurrentPageIndex() === e && (window as any).__book.getState() === "read",
+          expected,
+          { timeout: 10000 },
+        );
+        await page.waitForTimeout(1500);
+        expect(await index(page)).toBe(expected);
+      });
+    });
+  }
 });

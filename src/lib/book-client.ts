@@ -19,6 +19,7 @@ import {
 import { markChapterSeen, track, trackChapterView } from "./analytics";
 import { chapters } from "../data/chapters";
 import { openDialog } from "./dialogs";
+import { createLayouts, numberPages, type Layout } from "./split-pages";
 
 declare global {
   interface Window {
@@ -39,6 +40,7 @@ const LANDSCAPE_PAGE = { width: 440, height: 616 };
 const PORTRAIT_PAGE = { width: 360, height: 600 };
 
 const pageSize = (portrait: boolean) => (portrait ? PORTRAIT_PAGE : LANDSCAPE_PAGE);
+const orientationLock = (portrait: boolean) => ({ minWidth: portrait ? Number.MAX_SAFE_INTEGER : 1 });
 
 type FlipSource = "wheel" | "touch" | "key" | "nav" | "drag";
 
@@ -124,8 +126,7 @@ export function initBook(): void {
   clearTimeout(window.__bookFallback);
 
   const loadedPath = location.pathname;
-  const pages = [...book.querySelectorAll<HTMLElement>(".page")];
-  const lastIndex = pages.length - 1;
+  const layouts = createLayouts([...book.querySelectorAll<HTMLElement>(".page")]);
   const reduceMotion = matchMedia("(prefers-reduced-motion: reduce)").matches;
   const label = document.getElementById("label");
   const labelText = label?.querySelector<HTMLElement>("[data-label-text]");
@@ -135,6 +136,15 @@ export function initBook(): void {
   const chapterLinks = [...document.querySelectorAll<HTMLAnchorElement>(".chapters a[data-go]")];
 
   const portraitLayout = matchMedia(PORTRAIT_QUERY);
+  let portraitPages = portraitLayout.matches;
+  let layout: Layout = portraitPages ? layouts.portrait() : layouts.landscape();
+  let pages = layout.pages;
+  let lastIndex = pages.length - 1;
+  const indexOf = (source: number, half = 0) => {
+    const exact = layout.sourceOf.findIndex((s, i) => s === source && layout.halfOf[i] === half);
+    return exact >= 0 ? exact : Math.max(layout.sourceOf.indexOf(source), 0);
+  };
+  for (const page of book.querySelectorAll<HTMLElement>(".page")) if (!pages.includes(page)) page.remove();
   let flip: PageFlip;
   try {
     flip = new PageFlip(book, {
@@ -151,20 +161,17 @@ export function initBook(): void {
       disableFlipByClick: true,
       flippingTime: reduceMotion ? 1 : 1000,
       drawShadow: true,
-      startPage: Number(book.dataset.startIndex) || 0,
+      startPage: indexOf(Number(book.dataset.startIndex) || 0),
     });
     flip.loadFromHTML(pages);
+    Object.assign(flip.getSettings(), orientationLock(portraitPages));
+    numberPages(pages);
     allowProgrammaticBackFlips(flip);
     ignoreClicksWithoutDrag(flip);
   } catch {
     fallBackToColumns(root);
     return;
   }
-
-  portraitLayout.addEventListener("change", ({ matches }) => {
-    Object.assign(flip.getSettings(), pageSize(matches));
-    flip.update();
-  });
 
   let laidOut = false;
   new ResizeObserver(() => {
@@ -181,8 +188,19 @@ export function initBook(): void {
     return { right, left: right - 1 };
   };
   const spreadOf = (index: number) => (isPortrait() ? { right: index, left: -1 } : landscapeSpreadOf(index));
-  let lastPortraitIndex = isPortrait() ? flip.getCurrentPageIndex() : -1;
-  let portraitIndexBeforeLandscape = -1;
+  type Position = { source: number; half: number };
+  const positionOf = (index: number): Position => ({ source: layout.sourceOf[index] ?? 0, half: layout.halfOf[index] ?? 0 });
+  let shownSources: number[] = [];
+  let lastPortraitPosition: Position | null = null;
+  const rememberShown = (index: number) => {
+    if (portraitPages) {
+      lastPortraitPosition = positionOf(index);
+      shownSources = [lastPortraitPosition.source];
+    } else {
+      const { left, right } = landscapeSpreadOf(index);
+      shownSources = [left, right].filter((i) => i >= 0 && i <= lastIndex).map((i) => layout.sourceOf[i]);
+    }
+  };
 
   const pageOfElementId = (hash: string) => {
     const id = decodeHash(hash);
@@ -270,8 +288,25 @@ export function initBook(): void {
     return null;
   };
 
+  let pendingKeyTurn = 0;
+  const queueKeyTurn = (direction: number) => {
+    if (pendingKeyTurn === -direction) {
+      pendingKeyTurn = 0;
+      return;
+    }
+    if (pendingKeyTurn === direction) flip.getRender().finishAnimation();
+    pendingKeyTurn = direction;
+  };
+
+  const closeBackWhenHeadingTo = (index: number) => {
+    if (!isPortrait() && index === lastIndex) book.classList.add("is-closed-back");
+  };
+
   const turn = (direction: number, source: FlipSource, moveFocus = false) => {
-    if (flip.getState() !== "read") return;
+    if (flip.getState() !== "read") {
+      if (source === "key") queueKeyTurn(direction);
+      return;
+    }
     if (!canTurn(spreadOf(flip.getCurrentPageIndex()).right, direction, lastIndex)) return;
     flipSource = source;
     focusAfterFlip = moveFocus;
@@ -281,6 +316,7 @@ export function initBook(): void {
     if (target !== null) flip.flip(target);
     else if (direction > 0) flip.flipNext();
     else flip.flipPrev();
+    if (direction > 0) closeBackWhenHeadingTo(spreadOf(flip.getCurrentPageIndex()).right + 1);
     hint?.classList.add("is-gone");
   };
 
@@ -293,6 +329,7 @@ export function initBook(): void {
     focusAfterFlip = true;
     flipSource = source;
     flip.flip(index);
+    closeBackWhenHeadingTo(index);
     hint?.classList.add("is-gone");
   };
 
@@ -318,8 +355,10 @@ export function initBook(): void {
     }
   };
 
+  let rebuilding = false;
   flip.on("flip", ({ data: index }) => {
-    if (isPortrait()) lastPortraitIndex = index;
+    if (rebuilding) return;
+    rememberShown(index);
     setClosed(index);
     showPosition(index);
     trackFlip(index);
@@ -330,16 +369,33 @@ export function initBook(): void {
     const index = flip.getCurrentPageIndex();
     if (state === "flipping" && (index === 0 || index === lastIndex)) setClosed(null);
   });
-  flip.on("changeOrientation", ({ data: orientation }) => {
-    let index = flip.getCurrentPageIndex();
-    const { left, right } = landscapeSpreadOf(index);
-    if (orientation === "landscape") portraitIndexBeforeLandscape = lastPortraitIndex;
-    else if (portraitIndexBeforeLandscape !== index && [left, right].includes(portraitIndexBeforeLandscape)) {
-      index = portraitIndexBeforeLandscape;
-      flip.turnToPage(index);
-    }
+
+  const targetInNewLayout = (toPortrait: boolean): Position => {
+    if (!toPortrait) return { source: shownSources[0] ?? 0, half: 0 };
+    if (lastPortraitPosition && shownSources.includes(lastPortraitPosition.source)) return lastPortraitPosition;
+    return { source: shownSources[0] ?? 0, half: 0 };
+  };
+
+  portraitLayout.addEventListener("change", ({ matches }) => {
+    pendingKeyTurn = 0;
+    flip.getRender().finishAnimation();
+    const target = targetInNewLayout(matches);
+    Object.assign(flip.getSettings(), pageSize(matches), orientationLock(matches));
+    portraitPages = matches;
+    layout = matches ? layouts.portrait() : layouts.landscape();
+    pages = layout.pages;
+    lastIndex = pages.length - 1;
+    const index = indexOf(target.source, target.half);
+    rebuilding = true;
+    flip.updateFromHtml(pages);
+    numberPages(pages);
+    flip.update();
+    flip.turnToPage(index);
+    rebuilding = false;
+    rememberShown(index);
     setClosed(index);
     showPosition(index);
+    document.dispatchEvent(new Event("book-pages"));
   });
 
   const isFirstOfGesture = createGestureGate();
@@ -454,6 +510,13 @@ export function initBook(): void {
   });
 
   flip.on("changeState", ({ data: state }) => {
+    if (state !== "read" || !pendingKeyTurn) return;
+    const direction = pendingKeyTurn;
+    pendingKeyTurn = 0;
+    queueMicrotask(() => turn(direction, "key", true));
+  });
+
+  flip.on("changeState", ({ data: state }) => {
     if (state === "user_fold") pushTargetRight = null;
     if (state !== "read" || !popstatePending) return;
     popstatePending = false;
@@ -487,6 +550,7 @@ export function initBook(): void {
   const startEntry = entryFromPath(location.pathname);
   pinnedChapter = hashEntry ?? (startEntry === "home" ? null : startEntry);
   const current = flip.getCurrentPageIndex();
+  rememberShown(current);
   setClosed(current);
   showPosition(current);
 
