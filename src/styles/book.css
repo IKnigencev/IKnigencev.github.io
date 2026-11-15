@@ -470,12 +470,6 @@
   text-decoration: none;
 }
 
-@container (max-height: 605px) {
-  .page .from-margins {
-    display: none;
-  }
-}
-
 .page .contacts li {
   align-items: center;
   padding: 0;
@@ -571,12 +565,6 @@
   }
 }
 
-@container (max-height: 760px) {
-  .page .toc--notes li:nth-child(n + 5) {
-    display: none;
-  }
-}
-
 @container (max-height: 480px) {
   .page .toc--notes {
     margin-top: 0;
@@ -593,10 +581,6 @@
 
   .page .toc.toc--notes .t {
     line-height: 1.18;
-  }
-
-  .page .toc--notes li:nth-child(n + 4) {
-    display: none;
   }
 
   .page .toc--notes + .folio {

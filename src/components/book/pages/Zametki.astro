@@ -15,6 +15,8 @@ const { start } = Astro.props;
 const notes = published(await loadNotes(), SHOW_DRAFTS);
 const layout = bookNotesLayout(notes);
 const featured = layout.view === "one" ? layout.note : layout.view === "list" ? layout.fresh : undefined;
+const ASIDE_FIT = 1;
+const MARGIN_NOTE_FIT = 2;
 const chaptersCount = plural(notes.length, ["глава", "главы", "глав"]);
 ---
 
@@ -28,7 +30,7 @@ const chaptersCount = plural(notes.length, ["глава", "главы", "гла�
       <>
         <ol class="toc toc--notes">
           {layout.toc.map((n, i) => (
-            <li>
+            <li data-fit={i > 0 ? ASIDE_FIT + layout.toc.length - i : undefined}>
               <a href={`/zametki/${n.slug}/`}>
                 <span class="toc__n" aria-hidden="true">
                   {String(i + 1).padStart(2, "0")}
@@ -73,7 +75,7 @@ const chaptersCount = plural(notes.length, ["глава", "главы", "гла�
         </p>
         <p class="inlay__desc">{featured.description}</p>
         {featured.margin?.[0] && (
-          <aside class="margin-note">
+          <aside class="margin-note" data-fit={MARGIN_NOTE_FIT}>
             <p class="margin-note__label">На полях</p>
             <p set:html={renderInline(featured.margin[0])} />
           </aside>
@@ -105,7 +107,7 @@ const chaptersCount = plural(notes.length, ["глава", "главы", "гла�
   }
   {
     layout.view === "list" && layout.aside && (
-      <aside class="from-margins">
+      <aside class="from-margins" data-fit={ASIDE_FIT}>
         <p class="kicker">С полей</p>
         <p class="from-margins__quote" set:html={renderInline(layout.aside.margin)} />
         <a href={`/zametki/${layout.aside.note.slug}/`}>
