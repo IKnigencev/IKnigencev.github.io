@@ -1,5 +1,6 @@
 import type { Page } from "playwright-core";
 import { describe, expect, it } from "vitest";
+import { chapters } from "../../src/data/chapters";
 import { withPage } from "./setup";
 
 const phones = [
@@ -7,10 +8,12 @@ const phones = [
   ["360x640", { width: 360, height: 640 }],
 ] as const;
 
+const paths = ["/", ...chapters.map((c) => c.href)];
+
 const writeLink = (page: Page) => page.getByRole("link", { name: "Написать" }).first();
 
 describe.each(phones)("полоса глав на телефоне %s", (_name, viewport) => {
-  it.each(["/", "/psihologiya/"])("на %s все пункты и «Написать» видны в пределах экрана", async (path) => {
+  it.each(paths)("на %s все пункты и «Написать» видны в пределах экрана", async (path) => {
     await withPage(viewport, path, async (page) => {
       await page.waitForSelector("html.book-ready", { timeout: 10000 });
       const problems = await page.evaluate(() => {
