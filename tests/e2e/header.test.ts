@@ -32,3 +32,25 @@ describe.each(phones)("полоса глав на телефоне %s", (_name, 
     });
   });
 });
+
+describe.each([
+  ["1440x900", { width: 1440, height: 900 }],
+  ["390x844", { width: 390, height: 844 }],
+])("«Написать» в шапке на %s", (_name, viewport) => {
+  it("выделена акцентным цветом и контуром", async () => {
+    await withPage(viewport, "/", async (page) => {
+      const style = await writeLink(page).evaluate((el) => {
+        const probe = document.createElement("span");
+        probe.style.color = "var(--accent)";
+        el.parentElement!.append(probe);
+        const accent = getComputedStyle(probe).color;
+        probe.remove();
+        const s = getComputedStyle(el);
+        return { accent, color: s.color, border: s.borderTopColor, width: parseFloat(s.borderTopWidth) };
+      });
+      expect(style.color).toBe(style.accent);
+      expect(style.border).toBe(style.accent);
+      expect(style.width).toBeGreaterThanOrEqual(1);
+    });
+  });
+});

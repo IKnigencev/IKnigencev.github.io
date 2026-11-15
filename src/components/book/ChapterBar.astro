@@ -110,6 +110,16 @@ const hasResume = existsSync(join(process.cwd(), "public", "resume.pdf"));
     color: var(--muted-dark);
   }
 
+  .bar__write {
+    color: var(--accent);
+    border: 1px solid var(--accent);
+  }
+
+  .bar__write:hover {
+    color: var(--accent);
+    background: color-mix(in srgb, var(--accent) 14%, transparent);
+  }
+
   @media (max-width: 860px) {
     .bar {
       display: grid;
