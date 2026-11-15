@@ -29,3 +29,22 @@ describe("заметка на 1440", () => {
     });
   });
 });
+
+describe.each([
+  ["1440x900", desktop],
+  ["390x844", phone],
+])("текст заметки на %s", (_name, viewport) => {
+  it("заголовки без автоматических переносов и не шире колонки", async () => {
+    await withPage(viewport, NOTE, async (page) => {
+      const headings = await page.evaluate(() =>
+        [...document.querySelectorAll<HTMLElement>(".note h1, .note h2, .note h3")].map((h) => ({
+          text: h.textContent?.trim(),
+          hyphens: getComputedStyle(h).hyphens,
+          fits: h.scrollWidth <= h.clientWidth,
+        })),
+      );
+      expect(headings.length).toBeGreaterThan(1);
+      expect(headings.filter((h) => h.hyphens !== "manual" || !h.fits)).toEqual([]);
+    });
+  });
+});
