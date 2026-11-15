@@ -125,6 +125,24 @@ a:hover {
   font-weight: 600;
 }
 
+@media (max-width: 720px) {
+  .tap-target,
+  .page .folio a {
+    position: relative;
+  }
+
+  .tap-target::after,
+  .page .folio a::after {
+    content: "";
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: max(100%, 44px);
+    height: max(100%, 44px);
+    transform: translate(-50%, -50%);
+  }
+}
+
 .wrap {
   width: min(100% - 2 * var(--gutter), var(--wrap));
   margin-inline: auto;

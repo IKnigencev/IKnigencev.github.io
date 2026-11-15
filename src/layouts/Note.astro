@@ -46,7 +46,7 @@ const jsonLd = { "@context": "https://schema.org", "@graph": [posting, breadcrum
 <Base title={note.entry.data.seoTitle ?? `${note.title} — ${AUTHOR}`} description={note.description} jsonLd={jsonLd}>
   <article class="note leaf">
     <header class="note__head">
-      <p class="ui muted note__running">Книженцев · <a href="/zametki/">Заметки</a> · Глава {chapterNumber(note, notes)}</p>
+      <p class="ui muted note__running">Книженцев · <a class="tap-target" href="/zametki/">Заметки</a> · Глава {chapterNumber(note, notes)}</p>
       <h1>{note.title}</h1>
       <p class="ui note__byline">
         <a href="/obo-mne/">{AUTHOR}, backend на Ruby и Go</a>
@@ -98,7 +98,7 @@ const jsonLd = { "@context": "https://schema.org", "@graph": [posting, breadcrum
         </p>
         <a class="button" href={cta.href} data-track={`cta-${note.rubric}`}>{cta.label} <Arrow /></a>
       </aside>
-      <p class="ui muted"><a href="/rss.xml">Подписаться через RSS</a></p>
+      <p class="ui muted"><a class="tap-target" href="/rss.xml">Подписаться через RSS</a></p>
     </footer>
   </article>
 </Base>
