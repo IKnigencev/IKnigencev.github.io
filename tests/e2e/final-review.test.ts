@@ -17,7 +17,7 @@ const lastIndexOf = (page: Page, chapter: string) =>
 const pathIs = (page: Page, path: string) => page.waitForFunction((p) => location.pathname === p, path, { timeout: 5000 });
 
 describe("последний разворот психологии", () => {
-  it("«Познакомиться» на последней странице психологии тихо и берёт источник из страницы", async () => {
+  it("«Познакомиться» на последней странице психологии тихо и берёт источник из страницы, даже если адрес другой", async () => {
     await withPage(
       desktop,
       "/",
@@ -26,6 +26,8 @@ describe("последний разворот психологии", () => {
         const index = await lastIndexOf(page, "psihologiya");
         await page.evaluate((i) => (window as any).__book.turnToPage(i), index);
         await pathIs(page, "/psihologiya/");
+        await page.waitForTimeout(1200);
+        await page.evaluate(() => history.replaceState(history.state, "", "/razrabotka/"));
         const config = await page.locator("#vstrecha form").evaluate((el) => JSON.parse((el as HTMLElement).dataset.config!));
         const bodies: string[] = [];
         await page.route(config.action, (route) => {
