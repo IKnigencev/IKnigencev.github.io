@@ -1,0 +1,34 @@
+import type { Page } from "playwright-core";
+import { describe, expect, it } from "vitest";
+import { withPage } from "./setup";
+
+const phones = [
+  ["390x844", { width: 390, height: 844 }],
+  ["360x640", { width: 360, height: 640 }],
+] as const;
+
+const writeLink = (page: Page) => page.getByRole("link", { name: "Написать" }).first();
+
+describe.each(phones)("полоса глав на телефоне %s", (_name, viewport) => {
+  it.each(["/", "/psihologiya/"])("на %s все пункты и «Написать» видны в пределах экрана", async (path) => {
+    await withPage(viewport, path, async (page) => {
+      await page.waitForSelector("html.book-ready", { timeout: 10000 });
+      const problems = await page.evaluate(() => {
+        const nav = document.querySelector<HTMLElement>(".chapters")!;
+        const write = [...document.querySelectorAll<HTMLElement>("header a")].find((a) => a.textContent?.trim() === "Написать")!;
+        const items = [...nav.querySelectorAll<HTMLElement>("a"), write];
+        const found: string[] = [];
+        if (nav.scrollWidth > nav.clientWidth) found.push(`прокрутка полосы ${nav.scrollWidth} > ${nav.clientWidth}`);
+        for (const el of items) {
+          const r = el.getBoundingClientRect();
+          const name = el.textContent?.trim();
+          if (r.left < 0 || r.right > innerWidth) found.push(`${name}: ${Math.round(r.left)}..${Math.round(r.right)}`);
+          const hit = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2);
+          if (!hit || !el.contains(hit)) found.push(`${name}: не видна`);
+        }
+        return found;
+      });
+      expect(problems).toEqual([]);
+    });
+  });
+});

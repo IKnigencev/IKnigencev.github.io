@@ -15,14 +15,16 @@ const hasResume = existsSync(join(process.cwd(), "public", "resume.pdf"));
     {
       chapters.map((c) => (
         <a href={ENTRY_PATH[c.id as BookEntry]} data-go={c.id} data-track={`nav-${c.id}`} aria-current={current === c.id ? "true" : undefined}>
-          <i>{String(c.n).padStart(2, "0")}</i> {c.title}
+          <i>{String(c.n).padStart(2, "0")}</i> <span class="chapters__title">{c.title}</span>
         </a>
       ))
     }
-    <span class="chapters__rule" aria-hidden="true"></span>
-    {hasResume && <a class="chapters__quiet" href="/resume.pdf" data-track="resume-pdf-header">Резюме</a>}
-    <a class="chapters__quiet" href="/obo-mne/#zayavka" data-dialog="request">Написать</a>
   </nav>
+  <div class="bar__actions">
+    <span class="bar__rule" aria-hidden="true"></span>
+    {hasResume && <a class="bar__action" href="/resume.pdf" data-track="resume-pdf-header">Резюме</a>}
+    <a class="bar__action bar__write" href="/obo-mne/#zayavka" data-dialog="request">Написать</a>
+  </div>
 </header>
 
 <style>
@@ -51,9 +53,17 @@ const hasResume = existsSync(join(process.cwd(), "public", "resume.pdf"));
     align-items: center;
     gap: 4px;
     min-width: 0;
+    margin-left: auto;
   }
 
-  .chapters a {
+  .bar__actions {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+  }
+
+  .chapters a,
+  .bar__action {
     display: inline-flex;
     align-items: center;
     gap: 6px;
@@ -74,7 +84,8 @@ const hasResume = existsSync(join(process.cwd(), "public", "resume.pdf"));
     color: var(--muted-dark);
   }
 
-  .chapters a:hover {
+  .chapters a:hover,
+  .bar__action:hover {
     color: #e9efeb;
   }
 
@@ -87,7 +98,7 @@ const hasResume = existsSync(join(process.cwd(), "public", "resume.pdf"));
     color: var(--violet-dark);
   }
 
-  .chapters__rule {
+  .bar__rule {
     flex: none;
     width: 1px;
     height: 20px;
@@ -95,19 +106,35 @@ const hasResume = existsSync(join(process.cwd(), "public", "resume.pdf"));
     background: #2a3a33;
   }
 
-  .chapters .chapters__quiet {
+  .bar__action {
     color: var(--muted-dark);
   }
 
   @media (max-width: 860px) {
     .bar {
-      flex-direction: column;
-      align-items: stretch;
+      display: grid;
+      grid-template-columns: 1fr auto;
+      grid-template-areas: "brand actions" "nav nav";
+      align-items: center;
       gap: 4px;
       padding-bottom: 4px;
     }
 
+    .bar__brand {
+      grid-area: brand;
+      justify-self: start;
+    }
+
+    .bar__actions {
+      grid-area: actions;
+    }
+
+    .bar__rule {
+      display: none;
+    }
+
     .chapters {
+      grid-area: nav;
       overflow-x: auto;
       scrollbar-width: none;
       margin-inline: -16px;
@@ -119,9 +146,33 @@ const hasResume = existsSync(join(process.cwd(), "public", "resume.pdf"));
       display: none;
     }
 
-    .chapters a {
+    .chapters a,
+    .bar__action {
       padding: 0 12px;
       font-size: 13px;
+    }
+  }
+
+  @media (max-width: 720px) {
+    .chapters {
+      gap: 0;
+      margin-inline: -12px;
+      padding-inline: 0;
+    }
+
+    .chapters a {
+      justify-content: center;
+      min-width: 44px;
+      padding: 0 10px;
+    }
+
+    .chapters a:not([aria-current="true"]) .chapters__title {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+      white-space: nowrap;
     }
   }
 </style>

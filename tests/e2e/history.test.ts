@@ -67,7 +67,7 @@ describe("история браузера и кнопка назад", () => {
       await page.locator(".chapters a", { hasText: "Проекты" }).click();
       await waitForPath(page, "/proekty/");
       await page.waitForTimeout(1500);
-      await page.locator('#book [data-dialog="request"], .chapters [data-dialog="request"]').first().evaluate((el) => (el as HTMLElement).click());
+      await page.locator('.bar__actions [data-dialog="request"]').evaluate((el) => (el as HTMLElement).click());
       await page.waitForSelector("dialog#zayavka[open]");
       expect(new URL(page.url()).hash).toBe("#zayavka");
 
