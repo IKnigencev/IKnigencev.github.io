@@ -215,6 +215,9 @@ const jsonLd = { "@context": "https://schema.org", "@graph": [posting, breadcrum
   @media (min-width: 1360px) {
     .note {
       --margin-col: 14rem;
+    }
+
+    .note:has(.note__margin) {
       left: calc(-1 * (var(--space-3) + var(--margin-col)) / 2);
     }
 

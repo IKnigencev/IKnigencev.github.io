@@ -17,6 +17,17 @@ describe("заметка на 1440", () => {
     });
   });
 
+  it("заметка без пометок стоит по центру без сдвига", async () => {
+    await withPage(desktop, NOTE, async (page) => {
+      const gaps = await page.evaluate(() => {
+        document.querySelector(".note__margin")!.remove();
+        const card = document.querySelector(".note")!.getBoundingClientRect();
+        return { left: card.left, right: innerWidth - card.right };
+      });
+      expect(Math.abs(gaps.left - gaps.right)).toBeLessThanOrEqual(1);
+    });
+  });
+
   it("пометки остаются рядом с текстом при прокрутке", async () => {
     await withPage(desktop, NOTE, async (page) => {
       await page.evaluate(() => {
