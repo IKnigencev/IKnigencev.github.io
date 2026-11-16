@@ -84,6 +84,15 @@ const plain = (fragment: string) => fragment.replace(/<[^>]*>/g, " ").replace(/\
 describe("«Разработка» после перепаковки", () => {
   const razrabotka = pageBlocks("razrabotka");
 
+  it("собирает стек одной строкой на опенере из технологий, уже названных в главе", () => {
+    const stack = /Стек:\s*([^<]+)</.exec(razrabotka[0])?.[1];
+    expect(stack).toBeDefined();
+    const rest = plain(razrabotka.slice(1).join(" "));
+    const technologies = stack!.split(",").map((t) => t.trim());
+    expect(technologies.length).toBeGreaterThanOrEqual(6);
+    for (const technology of technologies) expect(rest, technology).toContain(technology);
+  });
+
   it("открывается лентой опыта вместо фразы с титула", () => {
     const opener = plain(razrabotka[0]);
     for (const place of ["Umbrellio", "с августа 2026", "Билайн (Callibri)", "2022–2026", "техлид группы с 2025", "УрФУ", "2022"])
