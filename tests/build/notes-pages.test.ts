@@ -106,3 +106,12 @@ describe.skipIf(showDrafts)("номер главы заметки", () => {
     }
   });
 });
+
+describe.skipIf(showDrafts)("шапка на странице заметки", () => {
+  it("подсвечивает главу «Заметки»", () => {
+    const note = published(notesFromDisk())[0];
+    const links = [...page(`zametki/${note.slug}/index.html`).matchAll(/<a[^>]*data-go="([^"]+)"[^>]*>/g)];
+    const current = links.filter((m) => m[0].includes('aria-current="true"')).map((m) => m[1]);
+    expect(current).toEqual(["zametki"]);
+  });
+});

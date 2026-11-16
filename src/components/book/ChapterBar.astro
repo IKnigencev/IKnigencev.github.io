@@ -4,7 +4,8 @@ import { join } from "node:path";
 import { chapters } from "../../data/chapters";
 import { ENTRY_PATH, entryFromPath, type BookEntry } from "../../lib/book";
 
-const current = entryFromPath(Astro.url.pathname);
+const isNote = Astro.url.pathname.startsWith(ENTRY_PATH.zametki) && Astro.url.pathname !== ENTRY_PATH.zametki;
+const current = isNote ? "zametki" : entryFromPath(Astro.url.pathname);
 const hasResume = existsSync(join(process.cwd(), "public", "resume.pdf"));
 ---
 
