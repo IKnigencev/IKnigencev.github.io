@@ -143,6 +143,10 @@ describe("плотная раскладка книги", () => {
     expect(toc).toHaveLength(1);
   });
 
+  it("оформляет «Вы здесь, чтобы…» заголовком раздела", () => {
+    expect(html).toMatch(/<h2 class="section-title"[^>]*>Вы здесь, чтобы…<\/h2>/);
+  });
+
   it("описывает «Заначку» как хранилище и второй мозг, без рилсов", () => {
     const proekty = plain(pageBlocks("proekty").join(" "));
     expect(proekty).toContain("второй мозг");
