@@ -56,7 +56,7 @@ svg {
 }
 
 a {
-  color: var(--accent);
+  color: var(--link, var(--emerald));
   text-decoration-line: underline;
   text-decoration-thickness: 1px;
   text-underline-offset: 0.2em;
@@ -103,6 +103,7 @@ a:hover {
 }
 
 .leaf {
+  --link: var(--cover);
   --accent: var(--violet-ink);
   --accent-ink: #fff;
   --focus: var(--violet-ink);

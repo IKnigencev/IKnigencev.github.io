@@ -32,7 +32,7 @@
 }
 
 .page a {
-  color: var(--violet-ink);
+  color: var(--cover);
 }
 
 .page h1,
@@ -136,12 +136,12 @@
   font: 600 17cqw/0.9 var(--font-head);
   letter-spacing: 0.02em;
   color: transparent;
-  -webkit-text-stroke: 1.5px var(--violet-ink);
+  -webkit-text-stroke: 1.5px var(--cover);
 }
 
 @supports not (-webkit-text-stroke: 1px black) {
   .page .opener-num {
-    color: var(--violet-ink);
+    color: var(--cover);
   }
 }
 
@@ -154,7 +154,7 @@
 
 .page .num {
   font-family: var(--font-head);
-  color: var(--violet-ink);
+  color: var(--cover);
 }
 
 .page .facts {
@@ -358,7 +358,7 @@
   min-height: 44px;
   margin-top: -10px;
   padding: 0 0 0 12px;
-  color: var(--violet-ink);
+  color: var(--cover);
   font-size: clamp(13px, 2.9cqw, 15.5px);
 }
 
@@ -422,7 +422,7 @@
 .page .blank-sheet {
   margin: 4px 0 16px;
   padding-left: 14px;
-  border-left: 1px solid var(--violet-ink);
+  border-left: 1px solid var(--cover);
   background: repeating-linear-gradient(transparent 0 calc(2.4em - 1px), var(--rule) calc(2.4em - 1px) 2.4em);
   font-size: clamp(14px, 3.05cqw, 16.5px);
   height: calc(2.4em * 4);
@@ -440,7 +440,7 @@
   height: 1.1em;
   margin-left: 2px;
   vertical-align: -0.15em;
-  background: var(--violet-ink);
+  background: var(--cover);
 }
 
 @media (prefers-reduced-motion: no-preference) {
@@ -511,7 +511,7 @@
 }
 
 .page .folio a {
-  color: var(--violet-ink);
+  color: var(--cover);
 }
 
 .page .toc {
@@ -564,7 +564,7 @@
   grid-row: span 2;
   font: 600 clamp(22px, 7cqw, 40px)/0.9 var(--font-head);
   color: transparent;
-  -webkit-text-stroke: 1px var(--violet-ink);
+  -webkit-text-stroke: 1px var(--cover);
 }
 
 .page .toc--notes .t {
