@@ -76,6 +76,29 @@ describe.each(phones)("шапка на телефоне %s", (_name, viewport) =
   });
 });
 
+describe("список глав на низком горизонтальном телефоне", () => {
+  it("667x375: последняя глава прокручивается, нажимается и открывается", async () => {
+    await withPage({ width: 667, height: 375 }, "/", async (page) => {
+      await bookSettled(page);
+      await page.locator("header .bar__chapter").click();
+      const menu = await page.locator("header .chapters").evaluate((el) => ({
+        bottom: el.getBoundingClientRect().bottom,
+        vh: innerHeight,
+        scrolls: el.scrollHeight > el.clientHeight,
+        overflowY: getComputedStyle(el).overflowY,
+      }));
+      expect(menu.bottom).toBeLessThanOrEqual(menu.vh);
+      expect(menu.overflowY).toBe("auto");
+      const last = page.locator("header .chapters a[data-go='zametki']");
+      await last.scrollIntoViewIfNeeded();
+      await last.click();
+      await waitForChapter(page, "zametki");
+      expect(await page.locator("header .bar__chapter").getAttribute("aria-expanded")).toBe("false");
+      expect((await page.locator("header .bar__chapter").textContent())?.trim()).toBe("04 Заметки");
+    });
+  });
+});
+
 describe.each([
   ["1440x900", { width: 1440, height: 900 }],
   ["390x844", { width: 390, height: 844 }],
