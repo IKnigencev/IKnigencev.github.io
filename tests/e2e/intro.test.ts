@@ -31,6 +31,25 @@ const isInWindow = (page: Page, selector: string) =>
     return box.top < innerHeight && box.bottom > header.bottom && box.width > 0;
   }, selector);
 
+const renderedSeam = (page: Page) =>
+  page.evaluate(
+    () =>
+      new Promise<{ y: number; released: boolean; leftShift: number; widthShift: number; gap: number }>((resolve) =>
+        requestAnimationFrame(() => {
+          const intro = document.querySelector<HTMLElement>(".intro")!;
+          const titul = document.querySelector('.intro .page[data-chapter="titul"]')!.getBoundingClientRect();
+          const first = document.querySelector("#book .page")!.getBoundingClientRect();
+          resolve({
+            y: scrollY,
+            released: intro.getBoundingClientRect().bottom <= innerHeight + 1,
+            leftShift: Math.abs(titul.left - first.left),
+            widthShift: Math.abs(titul.width - first.width),
+            gap: Math.abs(first.top - titul.bottom),
+          });
+        }),
+      ),
+  );
+
 describe("раскрытие обложки", () => {
   for (const screen of [desktop, phone]) {
     const label = `${screen.width}x${screen.height}`;
@@ -147,4 +166,48 @@ describe("раскрытие обложки", () => {
       expect(await openValue(page)).toBe(1);
     });
   });
+  for (const [screen, step] of [
+    [desktop, 60],
+    [desktop, 600],
+    [phone, 120],
+    [phone, 600],
+  ] as const) {
+    it(`на ${screen.width}x${screen.height} при прокрутке колесом по ${step} px вступление отпускает уже раскрытую книгу без зазора`, async () => {
+      await withPage(screen, "/", async (page) => {
+        await bookSettled(page);
+        const run = await page.evaluate(() => {
+          const intro = document.querySelector<HTMLElement>(".intro")!;
+          return intro.offsetHeight - intro.querySelector<HTMLElement>(".intro__stick")!.offsetHeight;
+        });
+        await page.mouse.move(screen.width / 2, screen.height / 2);
+        const released = [];
+        for (let i = 0; i < 400; i++) {
+          await page.mouse.wheel(0, step);
+          const frame = await renderedSeam(page);
+          if (frame.released) released.push(frame);
+          if (frame.y > run + 400) break;
+        }
+        expect(released.length).toBeGreaterThan(0);
+        for (const frame of released) {
+          expect(frame.leftShift, `left на scrollY ${frame.y}`).toBeLessThanOrEqual(2);
+          expect(frame.widthShift, `width на scrollY ${frame.y}`).toBeLessThanOrEqual(2);
+          expect(frame.gap, `зазор на scrollY ${frame.y}`).toBeLessThanOrEqual(2);
+        }
+      });
+    });
+  }
+
+  for (const screen of [phone, { width: 360, height: 640 }]) {
+    it(`на ${screen.width}x${screen.height} закрытая книга сохраняет книжные пропорции`, async () => {
+      await withPage(screen, "/", async (page) => {
+        await bookSettled(page);
+        const ratio = await page.evaluate(() => {
+          const page = document.querySelector<HTMLElement>(".intro .page.cover")!;
+          return page.offsetHeight / page.offsetWidth;
+        });
+        expect(ratio).toBeGreaterThanOrEqual(1.3);
+        expect(ratio).toBeLessThanOrEqual(1.5);
+      });
+    });
+  }
 });

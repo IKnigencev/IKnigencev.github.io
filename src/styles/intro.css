@@ -12,7 +12,7 @@
   --intro-pad-x: 48px;
   --intro-pad-y: 56px;
   position: relative;
-  height: calc(100svh - var(--bar-h, 72px) + 85svh);
+  height: calc(100svh - var(--bar-h, 72px) + 100svh);
   margin-bottom: var(--tail, 0px);
 }
 
@@ -47,6 +47,7 @@
   width: var(--page-w, 100%);
   height: var(--page-h, calc(var(--page-w, 100%) * var(--page-ratio)));
   margin: 0 auto;
+  transform-origin: 50% calc(var(--cover-h, 50%) / 2);
   transform-style: preserve-3d;
   transform:
     translate(calc(var(--spread) * var(--page-w, 0px) * var(--fit) / 2), calc((1 - var(--settle)) * var(--rise)))
@@ -58,7 +59,9 @@
 .intro__book::before {
   content: "";
   position: absolute;
-  inset: 6% 0 -4%;
+  top: calc(var(--cover-h, 100%) * 0.06);
+  height: calc(var(--cover-h, 100%) * 0.98);
+  inset-inline: 0;
   border-radius: 40%;
   background: rgb(0 0 0 / 0.6);
   filter: blur(34px);
@@ -72,7 +75,8 @@
   inset: calc(-1 * var(--rim-y)) calc(-1 * var(--rim-x));
   border-radius: 0 12px 12px 0;
   background: var(--cover);
-  transform: translateZ(calc(-1 * var(--thick)));
+  transform-origin: 50% 0;
+  transform: translateZ(calc(-1 * var(--thick))) scaleY(calc(var(--board-y, 1) + (1 - var(--board-y, 1)) * var(--settle)));
 }
 
 .intro__board::before {
@@ -97,7 +101,7 @@
 .intro__edge--fore {
   --edge-dir: 90deg;
   top: calc(-1 * var(--rim-y));
-  bottom: calc(-1 * var(--rim-y));
+  height: calc(var(--cover-h, 100%) + 2 * var(--rim-y));
   left: calc(100% + var(--rim-x) - 1px);
   width: var(--thick);
   transform-origin: left center;
@@ -108,7 +112,7 @@
   --edge-dir: 180deg;
   left: 0;
   right: calc(-1 * var(--rim-x));
-  top: calc(100% + var(--rim-y) - 1px);
+  top: calc(var(--cover-h, 100%) + var(--rim-y) - 1px);
   height: var(--thick);
   transform-origin: center top;
   transform: rotateX(-90deg);
@@ -117,6 +121,7 @@
 .intro__under {
   position: absolute;
   inset: 0;
+  clip-path: inset(0 -24px calc((1 - var(--settle)) * (var(--page-h, 0px) - var(--cover-h, 0px))) -24px);
   transform: translateZ(-3px);
 }
 
@@ -141,7 +146,8 @@
 
 .intro__leaf {
   position: absolute;
-  inset: calc(-1 * var(--rim-y)) calc(-1 * var(--rim-x)) calc(-1 * var(--rim-y)) 0;
+  inset: calc(-1 * var(--rim-y)) calc(-1 * var(--rim-x)) auto 0;
+  height: calc(var(--cover-h, 100%) + 2 * var(--rim-y));
   transform-origin: left center;
   transform-style: preserve-3d;
   transform: translateZ(calc(var(--lift) * 70px)) rotateY(calc(var(--turn) * -180deg));
@@ -216,6 +222,7 @@
 .intro[data-open] .intro__under {
   transform: none;
   transform-style: flat;
+  clip-path: none;
 }
 
 .intro[data-open] .intro__book::before,
@@ -227,7 +234,6 @@
 @media (max-width: 720px) {
   .intro {
     --thick: 24px;
-    --page-ratio: 1.6667;
     --intro-gap: 12px;
     --intro-pad-x: 24px;
     --intro-pad-y: 48px;

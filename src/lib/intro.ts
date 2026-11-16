@@ -62,7 +62,6 @@ export function initIntro(): void {
   const phone = matchMedia(PHONE_QUERY);
   const barHeight = () => bar?.getBoundingClientRect().height ?? 0;
   const run = () => intro.offsetHeight - stick.offsetHeight;
-  const travel = () => run() / OPEN_END;
 
   let target = 0;
   let current = 0;
@@ -95,9 +94,9 @@ export function initIntro(): void {
   };
   const measure = () => {
     const box = intro.getBoundingClientRect();
-    const distance = travel();
+    const distance = run();
     target = distance > 0 ? clamp((barHeight() - box.top) / distance) : 1;
-    if (box.bottom + bottomOverhang <= barHeight() + 2) snap();
+    if (target >= OPEN_END || box.bottom + bottomOverhang <= barHeight() + 2) snap();
     else if (!frame) frame = requestAnimationFrame(tick);
   };
   const layout = () => {
@@ -108,18 +107,21 @@ export function initIntro(): void {
     const rimY = px("--rim-y");
     const top = px("--intro-gap") + rimY;
     const stickHeight = stick.clientHeight;
-    const pageHeight = Math.max(pageWidth * px("--page-ratio"), stickHeight - top);
+    const coverHeight = pageWidth * px("--page-ratio");
+    const pageHeight = Math.max(coverHeight, stickHeight - top);
     const spreadWidth = (phone.matches ? 1 : 2) * pageWidth + 2 * rimX;
     const fit = Math.min(
       1,
-      (stickHeight - 2 * px("--intro-pad-y")) / (pageHeight + 2 * rimY),
+      (stickHeight - 2 * px("--intro-pad-y")) / (coverHeight + 2 * rimY),
       (document.documentElement.clientWidth - 2 * px("--intro-pad-x")) / spreadWidth,
     );
     bottomOverhang = top + pageHeight - stickHeight;
     intro.style.setProperty("--page-w", `${pageWidth}px`);
     intro.style.setProperty("--page-h", `${pageHeight}px`);
+    intro.style.setProperty("--cover-h", `${coverHeight}px`);
+    intro.style.setProperty("--board-y", ((coverHeight + 2 * rimY) / (pageHeight + 2 * rimY)).toFixed(4));
     intro.style.setProperty("--fit", fit.toFixed(4));
-    intro.style.setProperty("--rise", `${(stickHeight / 2 - top - pageHeight / 2).toFixed(1)}px`);
+    intro.style.setProperty("--rise", `${(stickHeight / 2 - top - coverHeight / 2).toFixed(1)}px`);
     intro.style.setProperty("--tail", `${bottomOverhang.toFixed(1)}px`);
     measure();
   };
@@ -128,7 +130,7 @@ export function initIntro(): void {
     const top = scrollY + intro.getBoundingClientRect().top - barHeight() + progress * run();
     scrollTo({ top, behavior });
     if (behavior === "smooth") return;
-    target = progress * OPEN_END;
+    target = progress;
     snap();
   };
 
@@ -147,7 +149,6 @@ export function initIntro(): void {
   });
 
   addEventListener("scroll", measure, { passive: true });
-  addEventListener("resize", layout);
   new ResizeObserver(layout).observe(book);
   layout();
   snap();
