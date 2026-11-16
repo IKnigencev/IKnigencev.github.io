@@ -95,7 +95,7 @@
   background:
     linear-gradient(var(--edge-dir), var(--cover) 0 3px, transparent 3px calc(100% - 4px), var(--cover-deep) calc(100% - 4px)),
     linear-gradient(var(--edge-dir), rgb(0 0 0 / 0.25), transparent 30%, transparent 70%, rgb(0 0 0 / 0.3)),
-    repeating-linear-gradient(var(--edge-dir), #f3f4ee 0 1.5px, #c3c8bb 1.5px 2.5px);
+    repeating-linear-gradient(var(--edge-dir), #e3e6dd 0 1.5px, #c9cec1 1.5px 2.5px);
 }
 
 .intro__edge--fore {

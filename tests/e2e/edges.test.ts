@@ -57,3 +57,29 @@ describe("книга на телефоне занимает ширину экр�
     });
   }
 });
+
+describe("обрез страниц тонкий и приглушённый", () => {
+  it("полосы не шире 8 px в начале и в конце книги и цвета бледные", async () => {
+    await withPage({ width: 1440, height: 900 }, "/razrabotka/", async (page) => {
+      await settle(page);
+      const measure = () =>
+        page.evaluate(() => {
+          const book = document.getElementById("book")!;
+          const side = (pseudo: "::before" | "::after") => {
+            const s = getComputedStyle(book, pseudo);
+            return { width: parseFloat(s.width), image: s.backgroundImage };
+          };
+          return [side("::before"), side("::after")];
+        });
+      const atStart = await measure();
+      await page.evaluate(() => scrollTo({ top: document.documentElement.scrollHeight, behavior: "instant" }));
+      await page.waitForTimeout(200);
+      const atEnd = await measure();
+      for (const edge of [...atStart, ...atEnd]) {
+        expect(edge.width).toBeLessThanOrEqual(8);
+        expect(edge.image).toContain("rgb(227, 230, 221)");
+        expect(edge.image).toContain("rgb(201, 206, 193)");
+      }
+    });
+  });
+});

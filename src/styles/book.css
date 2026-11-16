@@ -777,9 +777,11 @@
 :root {
   --rim-x: 22px;
   --rim-y: 14px;
-  --edge-left: calc(2px + 6px * var(--read, 0));
-  --edge-right: calc(10px - 6px * var(--read, 0));
-  --edge-lines: repeating-linear-gradient(90deg, #f3f4ee 0 1.5px, #c3c8bb 1.5px 2.5px);
+  --edge-max: 8px;
+  --edge-min: 2px;
+  --edge-left: calc(var(--edge-min) + (var(--edge-max) - var(--edge-min)) * var(--read, 0));
+  --edge-right: calc(var(--edge-max) - (var(--edge-max) - var(--edge-min)) * var(--read, 0));
+  --edge-lines: repeating-linear-gradient(90deg, #e3e6dd 0 1.5px, #c9cec1 1.5px 2.5px);
   scroll-padding-top: 0;
 }
 
