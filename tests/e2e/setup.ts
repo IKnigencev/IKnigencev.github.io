@@ -48,3 +48,29 @@ export async function withPage(
     await context.close();
   }
 }
+
+export async function bookSettled(page: Page): Promise<void> {
+  await page.evaluate(() =>
+    document.fonts.ready.then(() => new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)))),
+  );
+}
+
+export function chapterAtLine(page: Page): Promise<string | undefined> {
+  return page.evaluate(() => {
+    const line = innerHeight / 3;
+    const pages = [...document.querySelectorAll<HTMLElement>("#book .page")];
+    return pages.filter((p) => p.getBoundingClientRect().top <= line).at(-1)?.dataset.chapter;
+  });
+}
+
+export async function waitForChapter(page: Page, chapter: string): Promise<void> {
+  await page.waitForFunction(
+    (c) => {
+      const line = innerHeight / 3;
+      const pages = [...document.querySelectorAll<HTMLElement>("#book .page")];
+      return pages.filter((p) => p.getBoundingClientRect().top <= line).at(-1)?.dataset.chapter === c;
+    },
+    chapter,
+    { timeout: 5000 },
+  );
+}

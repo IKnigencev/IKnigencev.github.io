@@ -1,0 +1,214 @@
+import { activeChapters, chapterLabel, chapterPath, chapterTitle, ENTRY_PATH, entryFromHash, entryFromPath } from "./book";
+import { markChapterSeen, track, trackChapterView } from "./analytics";
+import { chapters } from "../data/chapters";
+import { openDialog } from "./dialogs";
+
+const ENTRY_PATHS = Object.values(ENTRY_PATH);
+const CHAPTER_IDS: string[] = chapters.map((c) => c.id);
+const CURRENT_LINE = 1 / 3;
+const USER_SCROLL_EVENTS = ["wheel", "touchstart", "keydown"];
+
+function decodeHash(hash: string): string {
+  try {
+    return decodeURIComponent(hash.slice(1));
+  } catch {
+    return "";
+  }
+}
+
+function pageOfHash(hash: string): HTMLElement | null {
+  const id = decodeHash(hash);
+  return id ? (document.getElementById(id)?.closest<HTMLElement>("#book .page") ?? null) : null;
+}
+
+function firstPageOf(chapter: string): HTMLElement | null {
+  return document.querySelector<HTMLElement>(`#book .page[data-chapter="${chapter}"]`);
+}
+
+function entryPage(): HTMLElement | null {
+  const hashEntry = entryFromHash(location.hash);
+  if (hashEntry) return firstPageOf(hashEntry);
+  const hashPage = pageOfHash(location.hash);
+  if (hashPage) return hashPage;
+  const entry = entryFromPath(location.pathname);
+  return entry === "home" ? null : firstPageOf(entry);
+}
+
+function scrollToEntryWhileLayoutSettles(target: HTMLElement | null): void {
+  const scrollToEntry = () => target?.scrollIntoView({ behavior: "instant" });
+  scrollToEntry();
+  let touched = false;
+  const markTouched = () => (touched = true);
+  for (const type of USER_SCROLL_EVENTS) addEventListener(type, markTouched, { once: true, passive: true });
+  const rescroll = () => {
+    if (!touched) scrollToEntry();
+  };
+  document.fonts?.ready.then(rescroll);
+  addEventListener("load", rescroll, { once: true });
+}
+
+function pageOfAnchor(anchor: HTMLAnchorElement): HTMLElement | null {
+  const url = new URL(anchor.href, location.href);
+  if (url.origin !== location.origin || !url.hash || !ENTRY_PATHS.includes(url.pathname)) return null;
+  return firstPageOf(entryFromHash(url.hash) ?? "") ?? pageOfHash(url.hash);
+}
+
+function focusHeading(page: HTMLElement): void {
+  let target = page.querySelector<HTMLElement>("h1, h2");
+  if (!target) {
+    target = page;
+    page.setAttribute("role", "group");
+    page.setAttribute("aria-label", chapterLabel(page.dataset.chapter ?? ""));
+  }
+  if (!target.hasAttribute("tabindex")) target.setAttribute("tabindex", "-1");
+  target.focus({ preventScroll: true });
+}
+
+function followPointerOnCover(cover: HTMLElement): void {
+  const coverInner = cover.querySelector<HTMLElement>(".page__in");
+  if (!coverInner || !matchMedia("(hover: hover)").matches) return;
+  let frame = 0;
+  let pointer = { x: 0, y: 0 };
+  addEventListener(
+    "pointermove",
+    (event) => {
+      pointer = { x: event.clientX, y: event.clientY };
+      if (frame) return;
+      frame = requestAnimationFrame(() => {
+        frame = 0;
+        const rect = cover.getBoundingClientRect();
+        if (rect.bottom <= 0) return;
+        coverInner.style.setProperty("--mx", `${((pointer.x - rect.left) / rect.width) * 100}%`);
+        coverInner.style.setProperty("--my", `${((pointer.y - rect.top) / rect.height) * 100}%`);
+      });
+    },
+    { passive: true },
+  );
+}
+
+export function initBookNav(): void {
+  const pages = [...document.querySelectorAll<HTMLElement>("#book .page")];
+  if (!pages.length) return;
+  const loadedPath = location.pathname;
+  const reduceMotion = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const chapterNav = document.querySelector<HTMLElement>(".chapters");
+  const chapterLinks = [...document.querySelectorAll<HTMLAnchorElement>(".chapters a[data-go]")];
+  const chapterOf = (page: HTMLElement | null | undefined) => page?.dataset.chapter ?? "";
+  const lastPages = new Map(pages.map((page) => [chapterOf(page), page]));
+  const endedChapters = new Set<string>();
+  let current = "";
+  let pinned: string | null = null;
+  let tracking = false;
+  let ended = false;
+
+  history.scrollRestoration = "manual";
+
+  const pageAtLine = () => {
+    const line = innerHeight * CURRENT_LINE;
+    let found = pages[0];
+    for (const page of pages) {
+      if (page.getBoundingClientRect().top > line) break;
+      found = page;
+    }
+    return found;
+  };
+
+  const markChapters = (chapter: string) => {
+    const active = activeChapters(chapter);
+    for (const link of chapterLinks) {
+      const isActive = active.includes(link.dataset.go ?? "");
+      if (isActive) link.setAttribute("aria-current", "true");
+      else link.removeAttribute("aria-current");
+      if (isActive && chapterNav && chapterNav.scrollWidth > chapterNav.clientWidth) {
+        chapterNav.scrollTo({
+          left: link.offsetLeft - (chapterNav.clientWidth - link.offsetWidth) / 2,
+          behavior: reduceMotion ? "auto" : "smooth",
+        });
+      }
+    }
+  };
+
+  const showChapter = (chapter: string) => {
+    if (chapter === current) return;
+    current = chapter;
+    markChapters(chapter);
+    const path = chapterPath(chapter);
+    if (!openDialog() && location.pathname + location.hash !== path) history.replaceState(history.state, "", path);
+    document.title = chapterTitle(chapter);
+    if (tracking) trackChapterView(path.split("#")[0]);
+    document.dispatchEvent(new CustomEvent("book-chapter", { detail: { chapter } }));
+  };
+
+  const isShown = (page: HTMLElement) => {
+    const { top, bottom } = page.getBoundingClientRect();
+    return top < innerHeight && bottom <= innerHeight + 1;
+  };
+
+  const trackEnds = () => {
+    for (const [chapter, page] of lastPages) {
+      if (!CHAPTER_IDS.includes(chapter) || endedChapters.has(chapter) || !isShown(page)) continue;
+      endedChapters.add(chapter);
+      track(`chapter-end-${chapter}`);
+    }
+    if (!ended && isShown(pages[pages.length - 1])) {
+      ended = true;
+      track("book-end");
+    }
+  };
+
+  const update = () => {
+    const chapter = chapterOf(pageAtLine());
+    if (pinned === chapter) pinned = null;
+    showChapter(pinned ?? chapter);
+    if (tracking && !pinned) trackEnds();
+  };
+
+  let frame = 0;
+  addEventListener(
+    "scroll",
+    () => {
+      if (!frame)
+        frame = requestAnimationFrame(() => {
+          frame = 0;
+          update();
+        });
+    },
+    { passive: true },
+  );
+  for (const type of USER_SCROLL_EVENTS) addEventListener(type, () => (pinned = null), { passive: true });
+
+  const goTo = (page: HTMLElement, behavior: ScrollBehavior) => {
+    pinned = chapterOf(page);
+    showChapter(pinned);
+    page.scrollIntoView({ behavior });
+    focusHeading(page);
+  };
+
+  document.addEventListener("click", (event) => {
+    if (event.defaultPrevented || event.button !== 0 || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+    const target = event.target instanceof Element ? event.target : null;
+    const link = target?.closest<HTMLElement>("a[data-go]");
+    const anchor = target?.closest<HTMLAnchorElement>("a[href]");
+    const page = link ? firstPageOf(link.dataset.go ?? "") : anchor ? pageOfAnchor(anchor) : null;
+    if (!page) return;
+    event.preventDefault();
+    const path = chapterPath(chapterOf(page));
+    if (location.pathname + location.hash !== path) history.pushState(history.state, "", path);
+    goTo(page, reduceMotion ? "auto" : "smooth");
+  });
+
+  addEventListener("popstate", () => {
+    openDialog()?.close();
+    goTo(entryPage() ?? pages[0], "instant");
+  });
+
+  if (pages[0].classList.contains("cover")) followPointerOnCover(pages[0]);
+
+  const startPage = entryPage();
+  scrollToEntryWhileLayoutSettles(startPage);
+  pinned = startPage ? chapterOf(startPage) : null;
+  update();
+  markChapterSeen(loadedPath);
+  trackChapterView(location.pathname);
+  tracking = true;
+}
