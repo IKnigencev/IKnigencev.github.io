@@ -130,23 +130,44 @@ describe("аналитика при прокрутке", () => {
 });
 
 describe("задняя обложка", () => {
-  it("текст задней обложки стоит по центру страницы", async () => {
+  it("кнопки задней обложки стоят по центру страницы", async () => {
     await withPage(desktop, "/", async (page) => {
       await bookSettled(page);
-      const offsets = await page.evaluate(() => {
+      const offset = await page.evaluate(() => {
         const cover = document.querySelector<HTMLElement>('#book .page[data-chapter="konec"]')!;
         cover.scrollIntoView({ behavior: "instant" });
         const box = cover.getBoundingClientRect();
-        const middle = box.left + box.width / 2;
-        return [...cover.querySelectorAll<HTMLElement>(".cover__pos a, .cover__mail a")].map((el) => {
-          const range = document.createRange();
-          range.selectNodeContents(el);
-          const text = range.getBoundingClientRect();
-          return text.left + text.width / 2 - middle;
-        });
+        const buttons = [...cover.querySelectorAll<HTMLElement>(".btn")].map((el) => el.getBoundingClientRect());
+        const left = Math.min(...buttons.map((b) => b.left));
+        const right = Math.max(...buttons.map((b) => b.right));
+        return (left + right) / 2 - (box.left + box.width / 2);
       });
-      expect(offsets.length).toBe(2);
-      for (const offset of offsets) expect(Math.abs(offset)).toBeLessThanOrEqual(2);
+      expect(Math.abs(offset)).toBeLessThanOrEqual(2);
     });
   });
+});
+
+describe("задний форзац", () => {
+  for (const screen of [
+    { width: 1440, height: 900 },
+    { width: 390, height: 844 },
+    { width: 360, height: 640 },
+    { width: 844, height: 390 },
+  ]) {
+    it(`без контактов и не выше половины окна на ${screen.width}x${screen.height}`, async () => {
+      await withPage(screen, "/", async (page) => {
+        await bookSettled(page);
+        const result = await page.evaluate(() => {
+          const back = document.querySelector<HTMLElement>('#book .page[data-chapter="konec"]')!;
+          return {
+            contactLinks: back.querySelectorAll('a[href^="https://t.me"], a[href^="mailto:"]').length,
+            height: back.getBoundingClientRect().height,
+            limit: innerHeight / 2,
+          };
+        });
+        expect(result.contactLinks).toBe(0);
+        expect(result.height).toBeLessThanOrEqual(result.limit);
+      });
+    });
+  }
 });

@@ -667,7 +667,7 @@
 }
 
 .cover[data-chapter="konec"] .page__in {
-  padding-inline: 10%;
+  padding: 40px 10%;
   justify-content: center;
   align-items: center;
   text-align: center;
@@ -834,6 +834,10 @@ header.bar {
   aspect-ratio: 440 / 616;
 }
 
+.page.cover[data-chapter="konec"] {
+  aspect-ratio: auto;
+}
+
 @media (orientation: landscape) and (max-height: 500px) {
   :root header.bar {
     padding-top: 4px;
@@ -853,6 +857,16 @@ header.bar {
 
   :root .cover .page__in {
     padding: 4% 6% 4% 8%;
+  }
+
+  .page.cover[data-chapter="konec"] {
+    align-self: auto;
+    width: auto;
+    height: auto;
+  }
+
+  :root .cover[data-chapter="konec"] .page__in {
+    padding: 24px 10%;
   }
 
   .page .cover__q {
