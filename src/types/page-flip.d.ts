@@ -8,6 +8,7 @@ declare module "page-flip/dist/js/page-flip.module.js" {
     updateFromHtml(items: HTMLElement[]): void;
     getSettings(): Record<string, unknown> & { disableFlipByClick: boolean };
     getRender(): { finishAnimation(): void };
+    getUI(): { destroy(): void };
     update(): void;
     on(event: "flip", handler: (e: { data: number }) => void): PageFlip;
     on(event: "changeState", handler: (e: { data: FlipState }) => void): PageFlip;

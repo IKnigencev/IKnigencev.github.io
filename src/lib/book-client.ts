@@ -36,6 +36,7 @@ const WHEEL_MIN_DELTA = 8;
 const SWIPE_MIN_DISTANCE = 40;
 const CHAPTER_IDS: string[] = chapters.map((c) => c.id);
 const PORTRAIT_QUERY = "(max-width: 720px)";
+const LOW_LANDSCAPE_QUERY = "(orientation: landscape) and (max-height: 500px)";
 const PAGE_FLIP_CLASSES = ["stf__item", "--left", "--right", "--soft", "--hard", "--simple"];
 const LANDSCAPE_PAGE = { width: 440, height: 616 };
 const PORTRAIT_PAGE = { width: 360, height: 600 };
@@ -187,8 +188,10 @@ export function initBook(): void {
     return;
   }
 
+  const bookIsOn = () => root.classList.contains("book-on");
   let laidOut = false;
   new ResizeObserver(() => {
+    if (!bookIsOn()) return;
     flip.update();
     if (laidOut) return;
     laidOut = true;
@@ -391,6 +394,7 @@ export function initBook(): void {
   };
 
   portraitLayout.addEventListener("change", ({ matches }) => {
+    if (!bookIsOn()) return;
     pendingKeyTurn = 0;
     flip.getRender().finishAnimation();
     const target = targetInNewLayout(matches);
@@ -412,9 +416,26 @@ export function initBook(): void {
     document.dispatchEvent(new Event("book-pages"));
   });
 
+  let columnsAfterRotation = false;
+  matchMedia(LOW_LANDSCAPE_QUERY).addEventListener("change", ({ matches }) => {
+    if (!matches) {
+      if (columnsAfterRotation) location.reload();
+      return;
+    }
+    if (!bookIsOn()) return;
+    popstatePending = false;
+    pendingKeyTurn = 0;
+    flip.getRender().finishAnimation();
+    const shown = shownSources[0] ?? 0;
+    flip.getUI().destroy();
+    const sources = restoreSourcePages();
+    columnsAfterRotation = true;
+    fallBackToColumns(root);
+    requestAnimationFrame(() => sources[shown]?.scrollIntoView({ behavior: "instant" }));
+  });
+
   const isFirstOfGesture = createGestureGate();
   let wheelArmed = false;
-  const bookIsOn = () => root.classList.contains("book-on");
   const scrollsChapterBar = (event: WheelEvent) =>
     Math.abs(event.deltaX) > Math.abs(event.deltaY) && event.target instanceof Element && Boolean(event.target.closest(".chapters"));
   document.addEventListener(
@@ -477,6 +498,7 @@ export function initBook(): void {
   );
 
   document.addEventListener("keydown", (event) => {
+    if (!bookIsOn()) return;
     const target = event.target instanceof Element ? event.target : null;
     if (openDialog() || event.defaultPrevented || event.altKey || event.ctrlKey || event.metaKey || isTypingTarget(target) || keepsKeyForActivation(target, event.key)) return;
     if (NEXT_KEYS.includes(event.key)) turn(1, "key", true);
@@ -489,6 +511,7 @@ export function initBook(): void {
   });
 
   document.addEventListener("click", (event) => {
+    if (!bookIsOn()) return;
     const target = event.target instanceof Element ? event.target : null;
     const turnButton = target?.closest<HTMLElement>("[data-turn]");
     if (turnButton) {
@@ -519,6 +542,7 @@ export function initBook(): void {
   };
 
   addEventListener("popstate", () => {
+    if (!bookIsOn()) return;
     if (flip.getState() === "read") showLocation();
     else popstatePending = true;
   });

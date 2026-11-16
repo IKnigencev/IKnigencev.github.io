@@ -55,3 +55,55 @@ describe("смена ориентации", () => {
     });
   });
 });
+
+const lowLandscape = { width: 844, height: 390 };
+
+const currentShown = (page: Page) =>
+  page.evaluate(() => {
+    const el = document.querySelectorAll<HTMLElement>("#book .page")[(window as any).__book.getCurrentPageIndex()];
+    return { chapter: el.dataset.chapter ?? "", id: el.id, text: el.querySelector(".page__in")?.textContent?.replace(/\s+/g, " ").trim().slice(0, 80) ?? "" };
+  });
+
+describe("поворот телефона", () => {
+  it("390x844 → 844x390 → 390x844: колонка с той же главой, потом снова книга", async () => {
+    await withPage(phone, "/razrabotka/", async (page) => {
+      await ready(page);
+      for (let i = 0; i < 3; i++) {
+        await page.keyboard.press("ArrowDown");
+        await page.waitForTimeout(1200);
+      }
+      await settled(page);
+      expect((await currentShown(page)).chapter).toBe("razrabotka");
+
+      await page.setViewportSize(lowLandscape);
+      await page.waitForFunction(() => !document.documentElement.classList.contains("book-on"), null, { timeout: 5000 });
+      await page.waitForTimeout(500);
+      const column = await page.evaluate(() => {
+        const header = document.querySelector<HTMLElement>("header.bar")!.getBoundingClientRect().bottom;
+        const seen = [...document.querySelectorAll<HTMLElement>("#book .page")]
+          .filter((el) => {
+            const r = el.getBoundingClientRect();
+            return r.bottom > Math.max(header, 0) && r.top < innerHeight;
+          })
+          .map((el) => el.dataset.chapter);
+        return {
+          seen,
+          pages: document.querySelectorAll("#book .page").length,
+          stray: document.querySelectorAll("#book .stf__parent, #book .stf__wrapper, #book .stf__item").length,
+          scrollWidth: document.documentElement.scrollWidth,
+        };
+      });
+      expect(column.seen).toContain("razrabotka");
+      expect(column.stray).toBe(0);
+      expect(column.scrollWidth).toBeLessThanOrEqual(lowLandscape.width);
+      let source = 0;
+      await withPage(phone, "/", async (p) => (source = await p.locator("#book .page").count()), { javaScriptEnabled: false });
+      expect(column.pages).toBe(source);
+
+      await page.setViewportSize(phone);
+      await page.waitForFunction(() => document.documentElement.classList.contains("book-ready"), null, { timeout: 10000 });
+      await settled(page);
+      expect((await currentShown(page)).chapter).toBe("razrabotka");
+    });
+  });
+});
