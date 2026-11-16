@@ -6,12 +6,17 @@ import { ENTRY_PATH, entryFromPath, type BookEntry } from "../../lib/book";
 
 const isNote = Astro.url.pathname.startsWith(ENTRY_PATH.zametki) && Astro.url.pathname !== ENTRY_PATH.zametki;
 const current = isNote ? "zametki" : entryFromPath(Astro.url.pathname);
+const currentChapter = chapters.find((c) => c.id === current);
+const currentLabel = currentChapter ? `${String(currentChapter.n).padStart(2, "0")} ${currentChapter.title}` : "Оглавление";
 const hasResume = existsSync(join(process.cwd(), "public", "resume.pdf"));
 ---
 
 <header class="bar">
   <a class="bar__brand" href="/">IKnigencev</a>
-  <nav class="chapters" aria-label="Главы">
+  <button type="button" class="bar__chapter" aria-expanded="false" aria-controls="chapters-menu" data-track="nav-menu">
+    <span class="bar__chapter-label">{currentLabel}</span>
+  </button>
+  <nav class="chapters" id="chapters-menu" aria-label="Главы">
     <a href="/#oglavlenie" data-go="oglavlenie" data-track="nav-oglavlenie">Оглавление</a>
     {
       chapters.map((c) => (
@@ -96,7 +101,11 @@ const hasResume = existsSync(join(process.cwd(), "public", "resume.pdf"));
   }
 
   .chapters a[aria-current="true"] i {
-    color: var(--violet-dark);
+    color: var(--emerald);
+  }
+
+  .bar__chapter {
+    display: none;
   }
 
   .bar__rule {
@@ -165,25 +174,113 @@ const hasResume = existsSync(join(process.cwd(), "public", "resume.pdf"));
   }
 
   @media (max-width: 720px) {
+    .bar {
+      display: flex;
+      justify-content: flex-start;
+      gap: 4px;
+      height: 56px;
+      padding-block: 6px;
+    }
+
+    .bar__brand {
+      margin-right: auto;
+    }
+
+    .bar__chapter {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      min-height: 44px;
+      padding: 0 12px;
+      font: 500 13px/1 var(--font-text);
+      color: #e9efeb;
+      background: #17221d;
+      border: 0;
+      border-radius: 999px;
+      white-space: nowrap;
+      cursor: pointer;
+    }
+
+    .bar__chapter::after {
+      content: "";
+      width: 6px;
+      height: 6px;
+      margin-top: -3px;
+      border-right: 1.5px solid currentColor;
+      border-bottom: 1.5px solid currentColor;
+      transform: rotate(45deg);
+      transition: transform 0.2s;
+    }
+
+    .bar__chapter[aria-expanded="true"]::after {
+      margin-top: 3px;
+      transform: rotate(225deg);
+    }
+
+    .bar__actions .bar__action:not(.bar__write) {
+      display: none;
+    }
+
     .chapters {
+      display: none;
+      position: absolute;
+      top: 100%;
+      left: 0;
+      right: 0;
+      flex-direction: column;
+      align-items: stretch;
       gap: 0;
-      margin-inline: -12px;
-      padding-inline: 0;
+      margin: 0;
+      padding: 8px clamp(16px, 4vw, 40px) 12px;
+      overflow: visible;
+      background: var(--night);
+      border-bottom: 1px solid #2a3a33;
+      box-shadow: 0 16px 24px -12px rgb(0 0 0 / 0.6);
+    }
+
+    .chapters[data-open] {
+      display: flex;
     }
 
     .chapters a {
-      justify-content: center;
-      min-width: 44px;
-      padding: 0 10px;
-    }
-
-    .chapters a:not([aria-current="true"]) .chapters__title {
-      position: absolute;
-      width: 1px;
-      height: 1px;
-      overflow: hidden;
-      clip-path: inset(50%);
-      white-space: nowrap;
+      justify-content: flex-start;
+      padding: 0 12px;
+      font-size: 15px;
     }
   }
 </style>
+
+<script>
+  const MOBILE_BAR = "(max-width: 720px)";
+  const button = document.querySelector<HTMLButtonElement>(".bar__chapter");
+  const menu = document.getElementById("chapters-menu");
+
+  if (button && menu) {
+    const label = button.querySelector<HTMLElement>(".bar__chapter-label")!;
+    const setOpen = (open: boolean) => {
+      button.setAttribute("aria-expanded", String(open));
+      menu.toggleAttribute("data-open", open);
+    };
+    const isOpen = () => menu.hasAttribute("data-open");
+
+    button.addEventListener("click", () => setOpen(!isOpen()));
+    menu.addEventListener("click", (event) => {
+      if (event.target instanceof Element && event.target.closest("a")) setOpen(false);
+    });
+    document.addEventListener("click", (event) => {
+      if (isOpen() && event.target instanceof Node && !button.contains(event.target) && !menu.contains(event.target)) setOpen(false);
+    });
+    document.addEventListener("keydown", (event) => {
+      if (event.key !== "Escape" || !isOpen()) return;
+      setOpen(false);
+      button.focus();
+    });
+    matchMedia(MOBILE_BAR).addEventListener("change", (event) => {
+      if (!event.matches) setOpen(false);
+    });
+    document.addEventListener("book-chapter", () => {
+      const active = menu.querySelector<HTMLElement>('a[aria-current="true"]');
+      label.textContent = active?.textContent?.replace(/\s+/g, " ").trim() || "Оглавление";
+    });
+  }
+</script>

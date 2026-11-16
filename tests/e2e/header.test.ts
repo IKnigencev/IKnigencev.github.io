@@ -12,29 +12,66 @@ const paths = ["/", ...chapters.map((c) => c.href)];
 
 const writeLink = (page: Page) => page.getByRole("link", { name: "Написать" }).first();
 
-describe.each(phones)("полоса глав на телефоне %s", (_name, viewport) => {
-  it.each(paths)("на %s все пункты и «Написать» видны в пределах экрана", async (path) => {
+describe.each(phones)("шапка на телефоне %s", (_name, viewport) => {
+  const menuButton = (page: Page) => page.locator("header .bar__chapter");
+
+  it.each(paths)("на %s шапка в одну строку не выше 56 px, кнопка главы и «Написать» в экране", async (path) => {
     await withPage(viewport, path, async (page) => {
       await bookSettled(page);
       const problems = await page.evaluate(() => {
-        const readingPosition = scrollY;
-        scrollTo({ top: 0, behavior: "instant" });
-        const nav = document.querySelector<HTMLElement>(".chapters")!;
-        const write = [...document.querySelectorAll<HTMLElement>("header a")].find((a) => a.textContent?.trim() === "Написать")!;
-        const items = [...nav.querySelectorAll<HTMLElement>("a"), write];
         const found: string[] = [];
-        if (nav.scrollWidth > nav.clientWidth) found.push(`прокрутка полосы ${nav.scrollWidth} > ${nav.clientWidth}`);
+        const bar = document.querySelector<HTMLElement>("header.bar")!;
+        if (bar.getBoundingClientRect().height > 56) found.push(`высота шапки ${bar.getBoundingClientRect().height}`);
+        const items = [
+          bar.querySelector<HTMLElement>(".bar__brand")!,
+          bar.querySelector<HTMLElement>(".bar__chapter")!,
+          bar.querySelector<HTMLElement>(".bar__write")!,
+        ];
         for (const el of items) {
           const r = el.getBoundingClientRect();
           const name = el.textContent?.trim();
           if (r.left < 0 || r.right > innerWidth) found.push(`${name}: ${Math.round(r.left)}..${Math.round(r.right)}`);
+          if (r.height < 44) found.push(`${name}: высота ${r.height}`);
           const hit = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2);
           if (!hit || !el.contains(hit)) found.push(`${name}: не видна`);
         }
-        scrollTo({ top: readingPosition, behavior: "instant" });
         return found;
       });
       expect(problems).toEqual([]);
+    });
+  });
+
+  it("кнопка раскрывает список глав с названиями и «Оглавлением», Escape закрывает", async () => {
+    await withPage(viewport, "/", async (page) => {
+      await bookSettled(page);
+      const button = menuButton(page);
+      expect(await button.getAttribute("aria-expanded")).toBe("false");
+      expect(await page.locator("header .chapters").isVisible()).toBe(false);
+      await button.click();
+      expect(await button.getAttribute("aria-expanded")).toBe("true");
+      const titles = await page.locator("header .chapters a").evaluateAll((links) =>
+        links.map((a) => ({ text: a.textContent?.replace(/\s+/g, " ").trim(), visible: (a as HTMLElement).offsetHeight >= 44 })),
+      );
+      expect(titles.map((t) => t.text)).toEqual(["Оглавление", ...chapters.map((c) => `${String(c.n).padStart(2, "0")} ${c.title}`)]);
+      expect(titles.every((t) => t.visible)).toBe(true);
+      await page.keyboard.press("Escape");
+      expect(await button.getAttribute("aria-expanded")).toBe("false");
+      expect(await page.locator("header .chapters").isVisible()).toBe(false);
+    });
+  });
+
+  it("клик вне шапки закрывает список, выбор главы закрывает и переходит к ней", async () => {
+    await withPage(viewport, "/", async (page) => {
+      await bookSettled(page);
+      const button = menuButton(page);
+      await button.click();
+      await page.mouse.click(viewport.width / 2, viewport.height - 20);
+      expect(await button.getAttribute("aria-expanded")).toBe("false");
+      await button.click();
+      await page.locator("header .chapters a[data-go='psihologiya']").click();
+      expect(await button.getAttribute("aria-expanded")).toBe("false");
+      await waitForChapter(page, "psihologiya");
+      expect((await button.textContent())?.trim()).toBe("03 Психология");
     });
   });
 });
