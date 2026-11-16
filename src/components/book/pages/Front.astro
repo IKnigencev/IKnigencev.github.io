@@ -32,6 +32,17 @@ const lastChapter = chapters[chapters.length - 1];
     техлидство.
   </p>
   <p class="org">Umbrellio · Билайн (Callibri) · УрФУ</p>
+  <p class="actions titul__actions">
+    <button type="button" class="btn btn--violet" data-dialog="request" data-topic="razrabotka" data-track="request-click-home">
+      Позвать в проект
+    </button>
+    <button type="button" class="btn btn--light" data-dialog="meeting" data-track="meeting-click-home">Познакомиться</button>
+    {hasResume && <a class="btn btn--quiet" href="/resume.pdf" data-track="resume-pdf-titul" data-fit="6">Резюме в PDF</a>}
+  </p>
+  <p class="contact-links">
+    <a href={contacts.telegramUrl} data-track="tg-click-home">{contacts.telegram}</a>
+    <a href={`mailto:${contacts.email}`} data-track="email-click-home">{contacts.email}</a>
+  </p>
   <p class="kicker titul__toc-title">Оглавление</p>
   <ol class="toc toc--titul">
     {
@@ -59,17 +70,6 @@ const lastChapter = chapters[chapters.length - 1];
       ))
     }
   </ol>
-  <p class="actions">
-    <button type="button" class="btn btn--violet" data-dialog="request" data-topic="razrabotka" data-track="request-click-home">
-      Позвать в проект
-    </button>
-    <button type="button" class="btn btn--light" data-dialog="meeting" data-track="meeting-click-home">Познакомиться</button>
-    {hasResume && <a class="btn btn--quiet" href="/resume.pdf" data-track="resume-pdf-titul" data-fit="6">Резюме в PDF</a>}
-  </p>
-  <p class="contact-links">
-    <a href={contacts.telegramUrl} data-track="tg-click-home">{contacts.telegram}</a>
-    <a href={`mailto:${contacts.email}`} data-track="email-click-home">{contacts.email}</a>
-  </p>
   <p class="folio"><span>Челябинск</span></p>
 </BookPage>
 

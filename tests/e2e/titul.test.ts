@@ -103,3 +103,27 @@ describe("кнопки титула", () => {
     });
   }
 });
+
+describe("кнопки титула в момент раскрытия книги", () => {
+  for (const screen of [...screens, { width: 1024, height: 768 }]) {
+    it(`обе кнопки целиком в окне на ${screen.width}x${screen.height}`, async () => {
+      await withPage(screen, "/", async (page) => {
+        await bookSettled(page);
+        await openBook(page);
+        const boxes = await page.evaluate(() =>
+          [...document.querySelectorAll<HTMLElement>('.page[data-chapter="titul"] .actions button.btn')].map((b) => {
+            const r = b.getBoundingClientRect();
+            return { top: r.top, bottom: r.bottom, left: r.left, right: r.right, vw: innerWidth, vh: innerHeight };
+          }),
+        );
+        expect(boxes).toHaveLength(2);
+        for (const b of boxes) {
+          expect(b.top).toBeGreaterThanOrEqual(0);
+          expect(b.bottom).toBeLessThanOrEqual(b.vh);
+          expect(b.left).toBeGreaterThanOrEqual(0);
+          expect(b.right).toBeLessThanOrEqual(b.vw);
+        }
+      });
+    });
+  }
+});

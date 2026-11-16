@@ -406,18 +406,22 @@
     padding: 5px 0;
   }
 
-  .page .toc--titul + .actions {
+  .page .titul__actions {
     gap: 6px;
   }
 
-  .page .toc--titul + .actions .btn {
+  .page .titul__actions .btn {
     padding: 0 8px;
     font-size: 12.5px;
   }
 }
 
-.page .toc--titul + .actions {
-  margin-top: 12px;
+.page .titul__actions {
+  margin-top: 14px;
+}
+
+.page .titul__actions + .contact-links {
+  margin-bottom: 4px;
 }
 
 .page .rubrics {
