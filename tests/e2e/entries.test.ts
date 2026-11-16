@@ -13,8 +13,10 @@ const currentLinks = (page: Page) =>
     .allTextContents()
     .then((texts) => texts.map((t) => t.replace(/\s+/g, " ").trim()));
 const AI_AT_TOP = () => {
+  const ai = document.getElementById("ai")!;
   const scrollPadding = parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop) || 0;
-  return Math.abs(document.getElementById("ai")!.getBoundingClientRect().top - scrollPadding) < 2;
+  const scrollMargin = parseFloat(getComputedStyle(ai).scrollMarginTop) || 0;
+  return Math.abs(ai.getBoundingClientRect().top - scrollPadding - scrollMargin) < 2;
 };
 const address = (page: Page) => page.evaluate(() => location.pathname + location.hash);
 const addressIs = (page: Page, value: string) =>
@@ -154,8 +156,9 @@ describe("шесть входов", () => {
       await page.waitForFunction(
         () => {
           const scrollPadding = parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop) || 0;
-          const opener = document.querySelector('#book .page[data-chapter="proekty"]')!;
-          return Math.abs(opener.getBoundingClientRect().top - scrollPadding) < 2;
+          const opener = document.querySelector<HTMLElement>('#book .page[data-chapter="proekty"]')!;
+          const scrollMargin = parseFloat(getComputedStyle(opener).scrollMarginTop) || 0;
+          return Math.abs(opener.getBoundingClientRect().top - scrollPadding - scrollMargin) < 2;
         },
         null,
         { timeout: 5000 },

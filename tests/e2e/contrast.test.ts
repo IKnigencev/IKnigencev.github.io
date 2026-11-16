@@ -25,8 +25,11 @@ async function measure(page: Page): Promise<Sample[]> {
     const visible = (el: Element) => {
       const r = el.getBoundingClientRect();
       const pageOpacity = Number(getComputedStyle(el.closest(".page") ?? document.body).opacity);
+      const headerBottom = el.closest("header") ? 0 : document.querySelector("header.bar")!.getBoundingClientRect().bottom;
       return (
         pageOpacity === 1 &&
+        !el.closest(".intro:not([data-open])") &&
+        r.top >= headerBottom &&
         r.width > 0 &&
         r.height > 0 &&
         r.left >= 0 &&

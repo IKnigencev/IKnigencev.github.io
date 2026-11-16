@@ -95,7 +95,7 @@ describe("книга", () => {
       await withPage(viewport, "/", async (page) => {
         await bookSettled(page);
         const numbers = await page.evaluate(() =>
-          [...document.querySelectorAll<HTMLElement>("#book .page")]
+          [...document.querySelectorAll<HTMLElement>(".intro .page, #book .page")]
             .filter((el) => !el.matches(".cover, .endpaper"))
             .map((el, i) => ({ expected: String(i + 1), actual: el.querySelector(".page__num")?.textContent ?? String(i + 1) })),
         );

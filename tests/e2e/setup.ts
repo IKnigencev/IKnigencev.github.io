@@ -58,8 +58,11 @@ export async function bookSettled(page: Page): Promise<void> {
 export function pageAtLine(page: Page): Promise<{ chapter?: string; opener: boolean }> {
   return page.evaluate(() => {
     const line = innerHeight / 3;
-    const pages = [...document.querySelectorAll<HTMLElement>("#book .page")];
-    const found = pages.filter((p) => p.getBoundingClientRect().top <= line).at(-1);
+    const intro = document.querySelector<HTMLElement>(".intro")?.getBoundingClientRect();
+    const top = (p: HTMLElement) =>
+      !intro || !p.closest(".intro") ? p.getBoundingClientRect().top : p.dataset.chapter === "titul" ? intro.bottom - innerHeight : intro.top;
+    const pages = [...document.querySelectorAll<HTMLElement>(".intro .page, #book .page")];
+    const found = pages.filter((p) => top(p) <= line).at(-1);
     return { chapter: found?.dataset.chapter, opener: Boolean(found?.classList.contains("page--opener")) };
   });
 }
@@ -68,12 +71,28 @@ export async function waitForChapter(page: Page, chapter: string): Promise<void>
   await page.waitForFunction(
     (c) => {
       const line = innerHeight / 3;
-      const pages = [...document.querySelectorAll<HTMLElement>("#book .page")];
-      return pages.filter((p) => p.getBoundingClientRect().top <= line).at(-1)?.dataset.chapter === c;
+      const intro = document.querySelector<HTMLElement>(".intro")?.getBoundingClientRect();
+      const top = (p: HTMLElement) =>
+        !intro || !p.closest(".intro") ? p.getBoundingClientRect().top : p.dataset.chapter === "titul" ? intro.bottom - innerHeight : intro.top;
+      const pages = [...document.querySelectorAll<HTMLElement>(".intro .page, #book .page")];
+      return pages.filter((p) => top(p) <= line).at(-1)?.dataset.chapter === c;
     },
     chapter,
     { timeout: 5000 },
   );
+}
+
+export async function openBook(page: Page): Promise<void> {
+  const hasIntro = await page.evaluate(() => {
+    const titul = document.querySelector<HTMLElement>('.page[data-chapter="titul"]')!;
+    const intro = titul.closest<HTMLElement>(".intro");
+    if (!intro) titul.scrollIntoView({ behavior: "instant" });
+    else scrollTo({ top: intro.offsetHeight - intro.querySelector<HTMLElement>(".intro__stick")!.offsetHeight, behavior: "instant" });
+    return Boolean(intro);
+  });
+  if (hasIntro)
+    await page.waitForFunction(() => document.querySelector(".intro")!.hasAttribute("data-open"), null, { timeout: 5000 });
+  await page.evaluate(() => new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve))));
 }
 
 export async function scrollToPage(page: Page, index: number): Promise<void> {

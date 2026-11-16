@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { chapters } from "../../src/data/chapters";
-import { bookSettled, scrollToPage, withPage } from "./setup";
+import { bookSettled, openBook, withPage } from "./setup";
 
 const screens = [
   { width: 1440, height: 900 },
@@ -14,9 +14,9 @@ describe("титул с оглавлением", () => {
     it(`содержимое титула внутри .page__in, имя и главы видны на ${screen.width}x${screen.height}`, async () => {
       await withPage(screen, "/", async (page) => {
         await bookSettled(page);
-        await scrollToPage(page, 2);
+        await openBook(page);
         const result = await page.evaluate(() => {
-          const titul = document.querySelector<HTMLElement>('#book .page[data-chapter="titul"]')!;
+          const titul = document.querySelector<HTMLElement>('.page[data-chapter="titul"]')!;
           const inner = titul.querySelector<HTMLElement>(".page__in")!;
           const limit = inner.getBoundingClientRect().bottom + 1;
           const visible = (el: Element) => {

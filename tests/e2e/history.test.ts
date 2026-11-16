@@ -44,7 +44,7 @@ describe("история браузера и кнопка назад", () => {
     await withPage(desktop, "/#oglavlenie", async (page) => {
       await bookSettled(page);
       const before = await historyLength(page);
-      await page.locator('#book a[data-go="psihologiya"]').first().click();
+      await page.locator('.page a[data-go="psihologiya"]').first().click();
       await waitForPath(page, "/psihologiya/");
       await waitForChapter(page, "psihologiya");
       expect(await historyLength(page)).toBe(before + 1);

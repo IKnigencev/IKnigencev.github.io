@@ -2,11 +2,15 @@ import { activeChapters, chapterLabel, chapterPath, chapterTitle, ENTRY_PATH, en
 import { markChapterSeen, track, trackChapterView } from "./analytics";
 import { chapters } from "../data/chapters";
 import { openDialog } from "./dialogs";
+import { introPageTop, scrollToIntroPage } from "./intro";
 
 const ENTRY_PATHS = Object.values(ENTRY_PATH);
 const CHAPTER_IDS: string[] = chapters.map((c) => c.id);
 const CURRENT_LINE = 1 / 3;
 const USER_SCROLL_EVENTS = ["wheel", "touchstart", "keydown"];
+const BOOK_PAGE = ".intro .page, #book .page";
+
+const clamp = (value: number) => Math.min(1, Math.max(0, value));
 
 function decodeHash(hash: string): string {
   try {
@@ -18,11 +22,12 @@ function decodeHash(hash: string): string {
 
 function pageOfHash(hash: string): HTMLElement | null {
   const id = decodeHash(hash);
-  return id ? (document.getElementById(id)?.closest<HTMLElement>("#book .page") ?? null) : null;
+  return id ? (document.getElementById(id)?.closest<HTMLElement>(BOOK_PAGE) ?? null) : null;
 }
 
 function firstPageOf(chapter: string): HTMLElement | null {
-  return document.querySelector<HTMLElement>(`#book .page[data-chapter="${chapter === "oglavlenie" ? "titul" : chapter}"]`);
+  const id = chapter === "oglavlenie" ? "titul" : chapter;
+  return document.querySelector<HTMLElement>(`.intro .page[data-chapter="${id}"], #book .page[data-chapter="${id}"]`);
 }
 
 function entryPage(): HTMLElement | null {
@@ -34,8 +39,12 @@ function entryPage(): HTMLElement | null {
   return entry === "home" ? null : firstPageOf(entry);
 }
 
+function scrollToPage(page: HTMLElement, behavior: ScrollBehavior): void {
+  if (!scrollToIntroPage(page, behavior)) page.scrollIntoView({ behavior });
+}
+
 function scrollToEntryWhileLayoutSettles(target: HTMLElement | null): void {
-  const scrollToEntry = () => target?.scrollIntoView({ behavior: "instant" });
+  const scrollToEntry = () => target && scrollToPage(target, "instant");
   scrollToEntry();
   let touched = false;
   const markTouched = () => (touched = true);
@@ -93,8 +102,23 @@ function followPointerOnCover(cover: HTMLElement): void {
   );
 }
 
+export function trackBarHeight(): void {
+  const bar = document.querySelector<HTMLElement>("header.bar");
+  if (!bar) return;
+  const write = () => document.documentElement.style.setProperty("--bar-h", `${bar.getBoundingClientRect().height}px`);
+  write();
+  new ResizeObserver(write).observe(bar);
+}
+
+function trackReading(book: HTMLElement): void {
+  const box = book.getBoundingClientRect();
+  const distance = box.height - innerHeight;
+  document.documentElement.style.setProperty("--read", (distance > 0 ? clamp(-box.top / distance) : 0).toFixed(3));
+}
+
 export function initBookNav(): void {
-  const pages = [...document.querySelectorAll<HTMLElement>("#book .page")];
+  const pages = [...document.querySelectorAll<HTMLElement>(BOOK_PAGE)];
+  const book = document.getElementById("book");
   if (!pages.length) return;
   const loadedPath = location.pathname;
   const reduceMotion = matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -114,7 +138,7 @@ export function initBookNav(): void {
     const line = innerHeight * CURRENT_LINE;
     let found = pages[0];
     for (const page of pages) {
-      if (page.getBoundingClientRect().top > line) break;
+      if ((introPageTop(page) ?? page.getBoundingClientRect().top) > line) break;
       found = page;
     }
     return found;
@@ -168,6 +192,7 @@ export function initBookNav(): void {
     if (pinned === chapter) pinned = null;
     showChapter(pinned ?? chapter);
     if (tracking && !pinned) trackEnds();
+    if (book) trackReading(book);
   };
 
   let frame = 0;
@@ -187,7 +212,7 @@ export function initBookNav(): void {
   const goTo = (page: HTMLElement, behavior: ScrollBehavior) => {
     pinned = chapterOf(page);
     showChapter(pinned);
-    page.scrollIntoView({ behavior });
+    scrollToPage(page, behavior);
     focusHeading(page);
   };
 

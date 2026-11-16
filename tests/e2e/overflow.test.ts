@@ -11,6 +11,15 @@ const screens = [
   { width: 1440, height: 900 },
   { width: 1920, height: 1080 },
 ];
+const openingScreens = [
+  { width: 1440, height: 900 },
+  { width: 1280, height: 720 },
+  { width: 1024, height: 768 },
+  { width: 768, height: 1024 },
+  { width: 390, height: 844 },
+  { width: 360, height: 640 },
+  { width: 844, height: 390 },
+];
 const lowLandscape = [
   { width: 844, height: 390 },
   { width: 740, height: 360 },
@@ -92,6 +101,32 @@ describe("низкий альбомный экран показывает кни
           expect(box.title.top).toBeGreaterThanOrEqual(Math.max(0, box.header.bottom));
           expect(box.title.bottom).toBeLessThanOrEqual(screen.height);
           expect(box.scrollWidth).toBeLessThanOrEqual(screen.width);
+        });
+      });
+    }
+  }
+});
+
+describe("раскрытие обложки не даёт горизонтальной прокрутки", () => {
+  for (const screen of openingScreens) {
+    const label = `${screen.width}x${screen.height}`;
+
+    for (const progress of [0, 0.5, 1]) {
+      it(`на ${label} при прогрессе раскрытия ${progress}`, async () => {
+        await withPage(screen, "/", async (page) => {
+          await bookSettled(page);
+          await page.evaluate((p) => {
+            const intro = document.querySelector<HTMLElement>(".intro");
+            if (!intro) return;
+            const stick = intro.querySelector<HTMLElement>(".intro__stick")!;
+            scrollTo({ top: p * (intro.offsetHeight - stick.offsetHeight), behavior: "instant" });
+          }, progress);
+          await page.waitForTimeout(1500);
+          const widths = await page.evaluate(() => ({
+            scroll: document.documentElement.scrollWidth,
+            client: document.documentElement.clientWidth,
+          }));
+          expect(widths.scroll).toBeLessThanOrEqual(widths.client);
         });
       });
     }

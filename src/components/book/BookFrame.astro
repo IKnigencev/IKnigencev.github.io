@@ -1,5 +1,6 @@
 ---
 import "../../styles/book.css";
+import "../../styles/intro.css";
 import { PAGE_TAG } from "../../lib/book";
 
 const UNNUMBERED_CLASS = /class="[^"]*\b(cover|endpaper)\b/;
@@ -28,12 +29,17 @@ const pagesHtml =
 </div>
 
 <script>
-  import { initBookNav } from "../../lib/book-nav";
+  import { initBookNav, trackBarHeight } from "../../lib/book-nav";
   import { initDialogs } from "../../lib/dialogs";
   import { fitOptionalBlocks } from "../../lib/fit-pages";
+  import { initIntro } from "../../lib/intro";
 
   initDialogs();
+  trackBarHeight();
+  initIntro();
   initBookNav();
   const book = document.getElementById("book");
   if (book) fitOptionalBlocks(book);
+  const intro = document.querySelector<HTMLElement>(".intro");
+  if (intro) fitOptionalBlocks(intro);
 </script>

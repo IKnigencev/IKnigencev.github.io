@@ -1,0 +1,247 @@
+.intro {
+  --open: 0;
+  --turn: 0;
+  --settle: 0;
+  --lift: 0;
+  --spread: 0;
+  --fit: 1;
+  --rise: 0px;
+  --thick: 40px;
+  --page-ratio: 1.4;
+  --intro-gap: 16px;
+  --intro-pad-x: 48px;
+  --intro-pad-y: 56px;
+  position: relative;
+  height: calc(100svh - var(--bar-h, 72px) + 85svh);
+  margin-bottom: var(--tail, 0px);
+}
+
+.intro + .stage {
+  position: relative;
+  z-index: 1;
+  padding-top: 0;
+}
+
+.intro + .stage .book-wrap {
+  padding-top: 0;
+  border-top-left-radius: 0;
+  border-top-right-radius: 0;
+}
+
+.intro + .stage #book::before,
+.intro + .stage #book::after {
+  top: 0;
+}
+
+.intro__stick {
+  position: sticky;
+  top: var(--bar-h, 72px);
+  height: calc(100svh - var(--bar-h, 72px));
+  padding-top: calc(var(--intro-gap) + var(--rim-y));
+  overflow-x: clip;
+  perspective: 2200px;
+}
+
+.intro__book {
+  position: relative;
+  width: var(--page-w, 100%);
+  height: var(--page-h, calc(var(--page-w, 100%) * var(--page-ratio)));
+  margin: 0 auto;
+  transform-style: preserve-3d;
+  transform:
+    translate(calc(var(--spread) * var(--page-w, 0px) * var(--fit) / 2), calc((1 - var(--settle)) * var(--rise)))
+    scale(calc(var(--fit) + (1 - var(--fit)) * var(--settle)))
+    rotateY(calc((1 - var(--open)) * -28deg))
+    rotateX(calc((1 - var(--open)) * 9deg));
+}
+
+.intro__book::before {
+  content: "";
+  position: absolute;
+  inset: 6% 0 -4%;
+  border-radius: 40%;
+  background: rgb(0 0 0 / 0.6);
+  filter: blur(34px);
+  transform-origin: right center;
+  transform: translateZ(calc(-1 * var(--thick) - 2px)) scaleX(calc(1 + var(--spread)));
+  opacity: calc(1 - var(--settle));
+}
+
+.intro__board {
+  position: absolute;
+  inset: calc(-1 * var(--rim-y)) calc(-1 * var(--rim-x));
+  border-radius: 0 12px 12px 0;
+  background: var(--cover);
+  transform: translateZ(calc(-1 * var(--thick)));
+}
+
+.intro__board::before {
+  content: "";
+  position: absolute;
+  top: calc(var(--rim-y) + 3px);
+  bottom: var(--rim-y);
+  left: calc(var(--rim-x) - var(--edge-left));
+  width: var(--edge-left);
+  background: var(--edge-lines);
+  opacity: var(--settle);
+}
+
+.intro__edge {
+  position: absolute;
+  background:
+    linear-gradient(var(--edge-dir), var(--cover) 0 3px, transparent 3px calc(100% - 4px), var(--cover-deep) calc(100% - 4px)),
+    linear-gradient(var(--edge-dir), rgb(0 0 0 / 0.25), transparent 30%, transparent 70%, rgb(0 0 0 / 0.3)),
+    repeating-linear-gradient(var(--edge-dir), #f3f4ee 0 1.5px, #c3c8bb 1.5px 2.5px);
+}
+
+.intro__edge--fore {
+  --edge-dir: 90deg;
+  top: calc(-1 * var(--rim-y));
+  bottom: calc(-1 * var(--rim-y));
+  left: calc(100% + var(--rim-x) - 1px);
+  width: var(--thick);
+  transform-origin: left center;
+  transform: rotateY(90deg);
+}
+
+.intro__edge--foot {
+  --edge-dir: 180deg;
+  left: 0;
+  right: calc(-1 * var(--rim-x));
+  top: calc(100% + var(--rim-y) - 1px);
+  height: var(--thick);
+  transform-origin: center top;
+  transform: rotateX(-90deg);
+}
+
+.intro__under {
+  position: absolute;
+  inset: 0;
+  transform: translateZ(-3px);
+}
+
+.intro__under::before {
+  content: "";
+  position: absolute;
+  top: 3px;
+  bottom: 0;
+  right: calc(-1 * var(--edge-right));
+  width: var(--edge-right);
+  background: var(--edge-lines);
+}
+
+.intro__under::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(90deg, rgb(0 0 0 / 0.6), rgb(0 0 0 / 0.25) 70%);
+  opacity: calc(1 - var(--open));
+}
+
+.intro__leaf {
+  position: absolute;
+  inset: calc(-1 * var(--rim-y)) calc(-1 * var(--rim-x)) calc(-1 * var(--rim-y)) 0;
+  transform-origin: left center;
+  transform-style: preserve-3d;
+  transform: translateZ(calc(var(--lift) * 70px)) rotateY(calc(var(--turn) * -180deg));
+}
+
+.intro__face {
+  position: absolute;
+  inset: 0;
+  backface-visibility: hidden;
+  border-radius: 0 12px 12px 0;
+  overflow: hidden;
+}
+
+.intro__face--front {
+  background: var(--cover);
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.06), inset 10px 0 18px -10px rgb(0 0 0 / 0.6);
+  cursor: pointer;
+}
+
+.intro__face--front:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 4px;
+}
+
+.intro__face--back {
+  transform: rotateY(180deg);
+  padding: var(--rim-y) 0 var(--rim-y) var(--rim-x);
+  background: var(--cover-deep);
+  opacity: calc(1 - var(--settle));
+}
+
+.intro__face--back::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(90deg, rgb(0 0 0 / 0.5), transparent 60%);
+  opacity: calc(var(--lift) * 0.9);
+}
+
+.intro .page {
+  height: 100%;
+  aspect-ratio: auto;
+  box-shadow: none;
+  border-radius: 0;
+}
+
+.intro [data-fit][hidden] {
+  display: none !important;
+}
+
+.intro__hint {
+  position: absolute;
+  bottom: 14px;
+  left: 50%;
+  translate: -50% 0;
+  white-space: nowrap;
+  margin: 0;
+  font: 500 13px/1.2 var(--font-text);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--muted-dark);
+  opacity: calc(0.8 - var(--open) * 3);
+}
+
+.intro[data-open] .intro__stick {
+  perspective: none;
+}
+
+.intro[data-open] .intro__book,
+.intro[data-open] .intro__board,
+.intro[data-open] .intro__under {
+  transform: none;
+  transform-style: flat;
+}
+
+.intro[data-open] .intro__book::before,
+.intro[data-open] .intro__edge,
+.intro[data-open] .intro__leaf {
+  visibility: hidden;
+}
+
+@media (max-width: 720px) {
+  .intro {
+    --thick: 24px;
+    --page-ratio: 1.6667;
+    --intro-gap: 12px;
+    --intro-pad-x: 24px;
+    --intro-pad-y: 48px;
+  }
+
+  .intro__book {
+    transform:
+      translateY(calc((1 - var(--settle)) * var(--rise)))
+      scale(calc(var(--fit) + (1 - var(--fit)) * var(--settle)))
+      rotateY(calc((1 - var(--open)) * -22deg))
+      rotateX(calc((1 - var(--open)) * 7deg));
+  }
+
+  .intro__face--back {
+    opacity: calc(1 - var(--turn));
+  }
+}

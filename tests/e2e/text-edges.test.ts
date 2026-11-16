@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { bookSettled, scrollToPage, withPage } from "./setup";
+import { bookSettled, openBook, scrollToPage, withPage } from "./setup";
 
 const screens = [
   { width: 1024, height: 768 },
@@ -48,9 +48,9 @@ describe("подпись города на титульном листе", () =>
   it("отделена от кнопок отступом на 360x640", async () => {
     await withPage({ width: 360, height: 640 }, "/", async (page) => {
       await bookSettled(page);
-      await scrollToPage(page, 2);
+      await openBook(page);
       const gap = await page.evaluate(() => {
-        const titul = document.querySelector<HTMLElement>('#book .page[data-chapter="titul"]')!;
+        const titul = document.querySelector<HTMLElement>('.page[data-chapter="titul"]')!;
         const actions = titul.querySelector<HTMLElement>(".actions")!.getBoundingClientRect();
         const folio = titul.querySelector<HTMLElement>(".folio > *")!.getBoundingClientRect();
         return folio.top - actions.bottom;

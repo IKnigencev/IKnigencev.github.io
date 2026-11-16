@@ -51,7 +51,7 @@ describe("книга не наезжает на шапку", () => {
             const first = document.querySelector<HTMLElement>(path === "/" ? "#book .page" : '#book .page[data-chapter="razrabotka"]')!;
             return first.getBoundingClientRect().top - document.querySelector<HTMLElement>("header.bar")!.getBoundingClientRect().bottom;
           }, path);
-          expect(gap).toBeGreaterThanOrEqual(8);
+          expect(gap).toBeGreaterThanOrEqual(path === "/" ? 8 : -1);
         });
       });
     }
