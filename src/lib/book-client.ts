@@ -395,16 +395,19 @@ export function initBook(): void {
 
   portraitLayout.addEventListener("change", ({ matches }) => {
     if (!bookIsOn()) return;
+    rebuilding = true;
     pendingKeyTurn = 0;
     flip.getRender().finishAnimation();
+    rememberShown(flip.getCurrentPageIndex());
     const target = targetInNewLayout(matches);
     Object.assign(flip.getSettings(), pageSize(matches), orientationLock(matches));
     portraitPages = matches;
     layout = matches ? layouts.portrait() : layouts.landscape();
     pages = layout.pages;
     lastIndex = pages.length - 1;
-    const index = indexOf(target.source, target.half);
-    rebuilding = true;
+    const fromHistory = popstatePending ? locationTarget() : -1;
+    popstatePending = false;
+    const index = fromHistory >= 0 ? fromHistory : indexOf(target.source, target.half);
     flip.updateFromHtml(pages);
     numberPages(pages);
     flip.update();
@@ -529,16 +532,21 @@ export function initBook(): void {
     goTo(index);
   });
 
-  const showLocation = () => {
+  const locationTarget = () => {
     const hashEntry = entryFromHash(location.hash);
     const entry = entryFromPath(location.pathname);
     const hashPage = pageOfElementId(location.hash);
     const index = hashEntry ? firstPageOf(hashEntry) : hashPage >= 0 ? hashPage : entry === "home" ? 0 : firstPageOf(entry);
-    if (index < 0) return;
+    if (index < 0) return -1;
     openDialog()?.close();
     pinnedChapter = hashEntry ?? (entry === "home" ? null : entry);
     pushTargetRight = null;
-    goTo(index);
+    return index;
+  };
+
+  const showLocation = () => {
+    const index = locationTarget();
+    if (index >= 0) goTo(index);
   };
 
   addEventListener("popstate", () => {
@@ -556,7 +564,7 @@ export function initBook(): void {
 
   flip.on("changeState", ({ data: state }) => {
     if (state === "user_fold") pushTargetRight = null;
-    if (state !== "read" || !popstatePending) return;
+    if (state !== "read" || !popstatePending || rebuilding) return;
     popstatePending = false;
     showLocation();
   });

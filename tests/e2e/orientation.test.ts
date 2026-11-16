@@ -164,3 +164,24 @@ describe("портрет", () => {
     });
   });
 });
+
+describe("«назад» во время листания и поворота", () => {
+  it("переход по истории выполняется после пересборки раскладки", async () => {
+    await withPage(desktop, "/razrabotka/", async (page) => {
+      await ready(page);
+      await settled(page);
+      await page.evaluate(() => document.querySelector<HTMLElement>('.chapters a[data-go="psihologiya"]')!.click());
+      await page.waitForFunction(() => location.pathname === "/psihologiya/", null, { timeout: 5000 });
+      await page.waitForTimeout(1300);
+      await settled(page);
+      await page.keyboard.press("ArrowRight");
+      await page.goBack();
+      await page.setViewportSize(phone);
+      await orientationIs(page, "portrait");
+      await page.waitForTimeout(2500);
+      await settled(page);
+      expect(new URL(page.url()).pathname).toBe("/razrabotka/");
+      expect((await currentShown(page)).chapter).toBe("razrabotka");
+    });
+  });
+});
