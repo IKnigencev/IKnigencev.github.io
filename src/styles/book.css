@@ -323,31 +323,6 @@
   margin-top: 0;
 }
 
-.page .routes {
-  list-style: none;
-  padding: 0;
-  margin: 0 0 10px;
-}
-
-.page .routes li {
-  border-bottom: 1px solid var(--rule);
-}
-
-.page .routes a {
-  display: flex;
-  align-items: center;
-  min-height: 44px;
-  font-size: clamp(14px, 3.3cqw, 17.5px);
-  color: inherit;
-  text-decoration: none;
-}
-
-.page .routes a::after {
-  content: "→";
-  margin-left: auto;
-  color: var(--violet-ink);
-}
-
 .page .toc .toc__sub {
   display: flex;
   align-items: center;
@@ -362,6 +337,30 @@
   margin: -8px 0 10px;
   font-size: clamp(12px, 2.4cqw, 13px);
   color: var(--muted);
+}
+
+.page .titul__toc-title {
+  margin: 18px 0 0;
+}
+
+.page .toc--titul .t {
+  font-size: clamp(16px, 3.6cqw, 20px);
+}
+
+.page .toc--titul a {
+  gap: 2px 16px;
+  padding: 7px 0;
+}
+
+.page .toc--titul small {
+  font-size: clamp(12px, 2.5cqw, 13.5px);
+  line-height: 1.4;
+}
+
+.page .toc--titul .toc__sub,
+.page .toc--titul .toc__meta {
+  margin-top: 0;
+  margin-bottom: 6px;
 }
 
 .page .rubrics {
@@ -664,18 +663,6 @@
   background: var(--emerald);
 }
 
-.page .cover__link {
-  display: inline-flex;
-  align-items: center;
-  width: fit-content;
-  min-height: 44px;
-  margin-top: 4px;
-  font: 600 max(12px, 2.6cqw)/1.2 var(--font-head);
-  letter-spacing: 0.08em;
-  color: var(--cover-ink);
-  text-decoration-color: var(--emerald);
-}
-
 .page .cover__name {
   margin-top: auto;
   font-size: 6.6cqw;
@@ -824,10 +811,6 @@
 
   .page .kicker {
     margin-bottom: 2.8cqw;
-  }
-
-  .page .routes a {
-    min-height: max(44px, 10.5cqw);
   }
 
   .page .toc a {

@@ -50,7 +50,7 @@ describe("история браузера и кнопка назад", () => {
       expect(await historyLength(page)).toBe(before + 1);
       await page.goBack();
       await page.waitForFunction(() => location.pathname + location.hash === "/#oglavlenie", null, { timeout: 5000 });
-      await waitForChapter(page, "oglavlenie");
+      await waitForChapter(page, "titul");
     });
   });
 

@@ -21,10 +21,6 @@ describe("формулировки по отзывам, круг 3", () => {
     expect(razrabotka).not.toContain("новое правило в работе вместо 1–2 дней");
   });
 
-  it("цифры на титульном листе привязаны к Umbrellio", () => {
-    expect(text(chapterHtml("titul"))).toContain("через антифрод Umbrellio 2M+");
-  });
-
   it("общая форма заявки называется нейтрально и подсказывает пример", () => {
     const form = dialog("zayavka");
     expect(form).toContain('aria-label="Проект, работа или вопрос"');
@@ -46,7 +42,7 @@ describe("формулировки по отзывам, круг 3", () => {
 
   it("страница и пункт оглавления про агентов называются одинаково, с командой", () => {
     expect(text(chapterHtml("razrabotka"))).toContain("AI-агенты для разработчика и команды");
-    expect(text(chapterHtml("oglavlenie"))).toContain("AI-агенты для разработчика и команды");
+    expect(text(chapterHtml("titul"))).toContain("AI-агенты для разработчика и команды");
   });
 
   it("анкета встречи разрешает писать о состоянии и подсказывает ожидания", () => {

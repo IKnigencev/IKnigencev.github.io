@@ -13,7 +13,6 @@ const SELECTORS = [
   ".page .toc small",
   ".page .toc__meta",
   ".page .facts span",
-  ".page .cover__link",
   ".chapters a",
   ".chapters a i",
   ".page .toc__sub",

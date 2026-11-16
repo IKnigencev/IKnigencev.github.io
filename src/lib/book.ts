@@ -59,6 +59,6 @@ export function chapterTitle(chapter: string | undefined): string {
 }
 
 export function chapterPath(chapter: string | undefined): string {
-  if (chapter === "oglavlenie") return "/#oglavlenie";
+  if (chapter === "oglavlenie" || chapter === "titul") return "/#oglavlenie";
   return HASH_ENTRIES.find((entry) => entry === chapter) ? ENTRY_PATH[chapter as BookEntry] : "/";
 }

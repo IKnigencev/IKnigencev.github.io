@@ -31,7 +31,7 @@ describe("колонтитулы и номера страниц", () => {
     const paper = pages.filter((p) => !p.unnumbered);
     expect(paper.length).toBeGreaterThan(10);
     expect(pages.find((p) => p.chapter === "titul")?.bookNumber).toBe(1);
-    expect(text(pageNumber(pages.find((p) => p.chapter === "razrabotka")!.body) ?? "")).toBe("4");
+    expect(text(pageNumber(pages.find((p) => p.chapter === "razrabotka")!.body) ?? "")).toBe("2");
     for (const p of paper) expect(text(pageNumber(p.body) ?? ""), `страница ${p.index}`).toBe(String(p.bookNumber));
   });
 

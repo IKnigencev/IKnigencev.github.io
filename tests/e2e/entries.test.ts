@@ -63,7 +63,7 @@ describe("шесть входов", () => {
   it("/#oglavlenie остаётся адресом оглавления", async () => {
     await withPage(desktop, "/#oglavlenie", async (page) => {
       await bookSettled(page);
-      await waitForChapter(page, "oglavlenie");
+      await waitForChapter(page, "titul");
       expect(await currentLinks(page)).toEqual(["Оглавление"]);
       expect(new URL(page.url()).pathname + new URL(page.url()).hash).toBe("/#oglavlenie");
     });

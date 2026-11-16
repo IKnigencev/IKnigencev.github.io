@@ -6,9 +6,8 @@ import { page } from "./helpers";
 const html = page("index.html");
 
 describe("главная", () => {
-  it("показывает вопрос по умолчанию и строку позиционирования", () => {
+  it("показывает вопрос по умолчанию", () => {
     expect(html).toContain(DEFAULT_QUESTION.text);
-    expect(html).toContain("Senior Backend · Ruby &amp; Go");
   });
 
   it("передаёт скрипту все вопросы обложки с весами", () => {

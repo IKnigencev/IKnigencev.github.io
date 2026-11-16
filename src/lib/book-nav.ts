@@ -22,7 +22,7 @@ function pageOfHash(hash: string): HTMLElement | null {
 }
 
 function firstPageOf(chapter: string): HTMLElement | null {
-  return document.querySelector<HTMLElement>(`#book .page[data-chapter="${chapter}"]`);
+  return document.querySelector<HTMLElement>(`#book .page[data-chapter="${chapter === "oglavlenie" ? "titul" : chapter}"]`);
 }
 
 function entryPage(): HTMLElement | null {

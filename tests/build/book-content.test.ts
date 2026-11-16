@@ -10,21 +10,19 @@ describe("содержимое книги", () => {
       "Билайн (Callibri)",
       "Umbrellio · Билайн (Callibri) · УрФУ",
       "2M+",
-      "p99",
       "ClickHouse",
       "Elasticsearch",
       "НЦРДО",
       "Заначка",
-      "Вы здесь, чтобы",
     ]) {
       expect(html).toContain(text);
     }
   });
 
   it("сохраняет смысл обещаний глав в оглавлении", () => {
-    const toc = html.slice(html.indexOf('id="oglavlenie"'), html.indexOf("Вы здесь, чтобы"));
+    const toc = pageBlocks("titul").join("");
     const promise = (id: string) =>
-      new RegExp(`data-go="${id}"[^>]*>[\\s\\S]*?<small>([\\s\\S]*?)</small>`).exec(toc)?.[1] ?? "";
+      new RegExp(`data-go="${id}"[^>]*>[\\s\\S]*?<small[^>]*>([\\s\\S]*?)</small>`).exec(toc)?.[1] ?? "";
     expect(promise("razrabotka")).toContain("AI-агент");
     expect(promise("proekty")).toContain("Заначка");
     expect(promise("proekty")).toContain("маркетплейс цифровых товаров");
@@ -32,9 +30,10 @@ describe("содержимое книги", () => {
     expect(promise("zametki")).toContain("агент");
   });
 
-  it("подписывает оглавление на странице оглавления", () => {
-    const tocPage = html.slice(html.indexOf('id="oglavlenie"'), html.indexOf('class="toc"'));
-    expect(tocPage).toContain("Оглавление");
+  it("подписывает оглавление на титуле", () => {
+    const [titul] = pageBlocks("titul");
+    expect(titul).toContain('id="oglavlenie"');
+    expect(titul.slice(0, titul.indexOf("toc--titul"))).toContain("Оглавление");
   });
 
   it("называет главу «Проекты» заголовком главы", () => {
@@ -138,13 +137,23 @@ describe("плотная раскладка книги", () => {
     expect(new Set(indexes).size).toBe(1);
   });
 
-  it("ставит оглавление глав на одну страницу", () => {
-    const toc = pageBlocks("oglavlenie").filter((block) => block.includes('class="toc"'));
-    expect(toc).toHaveLength(1);
+  it("ставит оглавление четырёх глав на титул без разворота «Вы здесь, чтобы…»", () => {
+    const [titul] = pageBlocks("titul");
+    const items = titul.match(/<ol class="toc toc--titul">[\s\S]*?<\/ol>/)?.[0].match(/<li>/g) ?? [];
+    expect(items).toHaveLength(4);
+    for (const href of ["/razrabotka/", "/proekty/", "/psihologiya/", "/zametki/"])
+      expect(titul).toContain(`href="${href}"`);
+    expect(titul).not.toContain("facts");
+    expect(html).not.toContain("Вы здесь, чтобы");
+    expect(pageBlocks("oglavlenie")).toHaveLength(0);
   });
 
-  it("оформляет «Вы здесь, чтобы…» заголовком раздела", () => {
-    expect(html).toMatch(/<h2 class="section-title"[^>]*>Вы здесь, чтобы…<\/h2>/);
+  it("не показывает на обложке ссылку на главу и должность", () => {
+    const [cover] = pageBlocks("oblozhka").filter((block) => block.includes("page--hard"));
+    expect(cover).toContain('id="q"');
+    expect(cover).toContain("cover__name");
+    expect(cover).not.toContain("cover__pos");
+    expect(cover).not.toContain("q-link");
   });
 
   it("описывает «Заначку» как хранилище и второй мозг, без рилсов", () => {
