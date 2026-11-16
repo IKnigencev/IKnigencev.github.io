@@ -1,14 +1,11 @@
 import { describe, expect, it } from "vitest";
 import { ENTRY_META } from "../../src/data/site";
 import { ENTRY_PATH, type BookEntry } from "../../src/lib/book";
-import { PAGE_TAG, page, withoutChapter } from "./helpers";
+import { page, withoutChapter } from "./helpers";
 
 const entries = Object.keys(ENTRY_PATH) as BookEntry[];
 const file = (entry: BookEntry) => (entry === "home" ? "index.html" : `${entry}/index.html`);
 const attr = (html: string, re: RegExp) => re.exec(html)?.[1];
-
-const pageChapters = (html: string) =>
-  [...html.matchAll(PAGE_TAG)].map(([tag]) => /data-chapter="([^"]*)"/.exec(tag)?.[1]);
 
 describe.each(entries)("вход %s", (entry) => {
   const html = page(file(entry));
@@ -31,13 +28,6 @@ describe.each(entries)("вход %s", (entry) => {
 
   it("содержит ровно один h1", () => {
     expect(html.match(/<h1[\s>]/g)).toHaveLength(1);
-  });
-
-  it("начинает книгу с первой страницы своей главы", () => {
-    const chapters = pageChapters(html);
-    const expected = entry === "home" ? 0 : chapters.indexOf(entry);
-    expect(expected).toBeGreaterThanOrEqual(0);
-    expect(attr(html, /data-start-index="(\d+)"/)).toBe(String(expected));
   });
 
   it("не упоминает GGSEL вне главы «Проекты»", () => {

@@ -30,23 +30,6 @@ const jsonLdText = jsonLd ? JSON.stringify(jsonLd).replace(/</g, "\\u003c") : nu
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    {
-      book && (
-        <script is:inline>
-          (function () {
-            var root = document.documentElement;
-            if (matchMedia("(orientation: landscape) and (max-height: 500px)").matches) return;
-            root.classList.add("book-on");
-            window.__bookFallback = setTimeout(function () {
-              if (root.classList.contains("book-ready")) return;
-              root.classList.remove("book-on");
-              (window.__pendingEvents = window.__pendingEvents || []).push("book-fallback");
-              document.dispatchEvent(new Event("book-fallback"));
-            }, 3000);
-          })();
-        </script>
-      )
-    }
     <title>{title}</title>
     <meta name="description" content={description} />
     <link rel="canonical" href={canonical} />
@@ -102,7 +85,6 @@ const jsonLdText = jsonLd ? JSON.stringify(jsonLd).replace(/</g, "\\u003c") : nu
 
       bindTrackedClicks(document);
       drainPending();
-      document.addEventListener("book-fallback", drainPending);
       document.getElementById("goatcounter")?.addEventListener("load", flushQueue);
       flushQueue();
     </script>

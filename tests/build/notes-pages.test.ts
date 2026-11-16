@@ -1,12 +1,12 @@
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { published } from "../../src/lib/notes";
-import { PAGE_TAG, notesFromDisk, page, showDrafts } from "./helpers";
+import { BOOK_END, PAGE_TAG, notesFromDisk, page, showDrafts } from "./helpers";
 
 function chapterPages(html: string, chapter: string): string[] {
   const starts = [...html.matchAll(PAGE_TAG)].map((m) => ({ index: m.index, tag: m[0] }));
   return starts
-    .map((start, i) => ({ ...start, html: html.slice(start.index, starts[i + 1]?.index ?? html.indexOf('<nav class="controls"')) }))
+    .map((start, i) => ({ ...start, html: html.slice(start.index, starts[i + 1]?.index ?? html.indexOf(BOOK_END, start.index)) }))
     .filter((p) => p.tag.includes(`data-chapter="${chapter}"`))
     .map((p) => p.html);
 }
@@ -70,17 +70,15 @@ describe.skipIf(!showDrafts)("страница заметки", () => {
     expect(html()).toContain('"BreadcrumbList"');
   });
 
-  it("выводит полосу глав и не включает режим книги", () => {
+  it("выводит полосу глав", () => {
     expect(html()).toMatch(/<a[^>]*href="\/zametki\/"[^>]*data-go="zametki"/);
-    expect(html()).not.toContain("book-on");
   });
 });
 
 describe("служебные страницы", () => {
-  it("privacy и 404 выводят полосу глав и не включают режим книги", () => {
+  it("privacy и 404 выводят полосу глав", () => {
     for (const file of ["privacy/index.html", "404.html"]) {
       expect(page(file)).toMatch(/<a[^>]*href="\/zametki\/"[^>]*data-go="zametki"/);
-      expect(page(file)).not.toContain("book-on");
     }
   });
 

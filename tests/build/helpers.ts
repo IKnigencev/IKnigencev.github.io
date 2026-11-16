@@ -27,6 +27,7 @@ export function notesFromDisk(): NoteMeta[] {
 export const showDrafts = process.env.SHOW_DRAFTS === "1";
 
 export { PAGE_TAG };
+export const BOOK_END = '<script type="module"';
 
 export function withoutChapter(source: string, chapter: string): string {
   const starts = [...source.matchAll(PAGE_TAG)];
@@ -35,7 +36,7 @@ export function withoutChapter(source: string, chapter: string): string {
     const [tag] = starts[i];
     if (!tag.includes(`data-chapter="${chapter}"`)) continue;
     const from = starts[i].index;
-    const to = starts[i + 1]?.index ?? source.indexOf('<nav class="controls"', from);
+    const to = starts[i + 1]?.index ?? source.indexOf(BOOK_END, from);
     rest = rest.slice(0, from) + rest.slice(to);
   }
   return rest;

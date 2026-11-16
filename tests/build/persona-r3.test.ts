@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { PAGE_TAG, page } from "./helpers";
+import { BOOK_END, PAGE_TAG, page } from "./helpers";
 
 const html = page("index.html");
 
@@ -9,7 +9,7 @@ const dialog = (id: string) => {
 };
 
 const pageBlocks = [...html.matchAll(PAGE_TAG)].map((match, i, all) =>
-  html.slice(match.index, all[i + 1]?.index ?? html.indexOf('<nav class="controls"', match.index)),
+  html.slice(match.index, all[i + 1]?.index ?? html.indexOf(BOOK_END, match.index)),
 );
 const chapterHtml = (chapter: string) => pageBlocks.filter((block) => block.includes(`data-chapter="${chapter}"`)).join("\n");
 const text = (fragment: string) => fragment.replace(/<[^>]+>/g, " ").replace(/\s+/g, " ");
@@ -47,11 +47,6 @@ describe("формулировки по отзывам, круг 3", () => {
   it("страница и пункт оглавления про агентов называются одинаково, с командой", () => {
     expect(text(chapterHtml("razrabotka"))).toContain("AI-агенты для разработчика и команды");
     expect(text(chapterHtml("oglavlenie"))).toContain("AI-агенты для разработчика и команды");
-  });
-
-  it("подсказка листания для касания своя", () => {
-    expect(html).toContain("Листайте свайпом вверх");
-    expect(html).toContain("Прокрутите, чтобы листать");
   });
 
   it("анкета встречи разрешает писать о состоянии и подсказывает ожидания", () => {

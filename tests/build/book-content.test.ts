@@ -1,6 +1,6 @@
 import { existsSync } from "node:fs";
 import { describe, expect, it } from "vitest";
-import { PAGE_TAG, page, withoutChapter } from "./helpers";
+import { BOOK_END, PAGE_TAG, page, withoutChapter } from "./helpers";
 
 const html = page("index.html");
 describe("содержимое книги", () => {
@@ -78,7 +78,7 @@ describe("содержимое книги", () => {
 
 const pageBlocks = (chapter: string) =>
   [...html.matchAll(PAGE_TAG)]
-    .map((match, i, all) => html.slice(match.index, all[i + 1]?.index ?? html.indexOf('<nav class="controls"', match.index)))
+    .map((match, i, all) => html.slice(match.index, all[i + 1]?.index ?? html.indexOf(BOOK_END, match.index)))
     .filter((block) => block.includes(`data-chapter="${chapter}"`));
 const plain = (fragment: string) => fragment.replace(/<[^>]*>/g, " ").replace(/\s+/g, " ").trim();
 

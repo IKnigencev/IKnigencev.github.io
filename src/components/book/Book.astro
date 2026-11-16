@@ -20,7 +20,7 @@ const { start } = Astro.props;
 const hasResume = existsSync(join(process.cwd(), "public", "resume.pdf"));
 ---
 
-<BookFrame start={start}>
+<BookFrame>
   <CoverPage start={start} />
   <Front start={start} hasResume={hasResume} />
   <Razrabotka start={start} hasResume={hasResume} />

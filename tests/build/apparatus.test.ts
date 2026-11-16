@@ -1,11 +1,11 @@
 import { describe, expect, it } from "vitest";
 import { chapters } from "../../src/data/chapters";
 import { chapterLabel } from "../../src/lib/book";
-import { PAGE_TAG, page } from "./helpers";
+import { BOOK_END, PAGE_TAG, page } from "./helpers";
 
 const html = page("index.html");
-const bookEnd = html.indexOf('<nav class="controls"');
 const tags = [...html.matchAll(PAGE_TAG)];
+const bookEnd = html.indexOf(BOOK_END, tags.at(-1)!.index);
 let paperCount = 0;
 const pages = tags.map((match, i) => {
   const [tag] = match;
