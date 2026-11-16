@@ -10,6 +10,11 @@ const CURRENT_LINE = 1 / 3;
 const USER_SCROLL_EVENTS = ["wheel", "touchstart", "keydown"];
 const BOOK_PAGE = ".intro .page, #book .page";
 
+const WRITE_LINK_FOR_CHAPTER: Record<string, { dialog: string; href: string }> = {
+  psihologiya: { dialog: "meeting", href: "/psihologiya/#vstrecha" },
+};
+const WRITE_LINK_DEFAULT = { dialog: "request", href: "/obo-mne/#zayavka" };
+
 const clamp = (value: number) => Math.min(1, Math.max(0, value));
 
 function decodeHash(hash: string): string {
@@ -159,10 +164,19 @@ export function initBookNav(): void {
     }
   };
 
+  const writeLink = document.querySelector<HTMLAnchorElement>(".bar__write");
+  const markWriteLink = (chapter: string) => {
+    if (!writeLink) return;
+    const target = WRITE_LINK_FOR_CHAPTER[chapter] ?? WRITE_LINK_DEFAULT;
+    writeLink.dataset.dialog = target.dialog;
+    writeLink.setAttribute("href", target.href);
+  };
+
   const showChapter = (chapter: string) => {
     if (chapter === current) return;
     current = chapter;
     markChapters(chapter);
+    markWriteLink(chapter);
     const address = addressInChapter(chapter, location.pathname, location.hash);
     if (!openDialog() && location.pathname + location.hash !== address) history.replaceState(history.state, "", address);
     document.title = chapterTitle(chapter);

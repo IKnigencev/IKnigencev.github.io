@@ -1,7 +1,7 @@
 import type { Page } from "playwright-core";
 import { describe, expect, it } from "vitest";
 import { chapters } from "../../src/data/chapters";
-import { bookSettled, withPage } from "./setup";
+import { bookSettled, openBook, waitForChapter, withPage } from "./setup";
 
 const phones = [
   ["390x844", { width: 390, height: 844 }],
@@ -57,6 +57,48 @@ describe.each([
       expect(style.color).toBe(style.accent);
       expect(style.border).toBe(style.accent);
       expect(style.width).toBeGreaterThanOrEqual(1);
+    });
+  });
+});
+
+describe("«Написать» в шапке открывает форму по текущей главе", () => {
+  const openedDialog = (page: Page) => page.evaluate(() => document.querySelector("dialog[open]")?.id ?? null);
+
+  it("на главе «Психология» открывает форму встречи", async () => {
+    await withPage({ width: 1440, height: 900 }, "/", async (page) => {
+      await bookSettled(page);
+      await openBook(page);
+      await page.evaluate(() =>
+        document.querySelector('#book .page[data-chapter="psihologiya"]')!.scrollIntoView({ behavior: "instant" }),
+      );
+      await waitForChapter(page, "psihologiya");
+      await writeLink(page).click();
+      await page.waitForSelector("dialog[open]");
+      expect(await openedDialog(page)).toBe("vstrecha");
+    });
+  });
+
+  it("на остальных главах открывает общую заявку, после ухода с «Психологии» тоже", async () => {
+    await withPage({ width: 1440, height: 900 }, "/", async (page) => {
+      await bookSettled(page);
+      await openBook(page);
+      await page.evaluate(() =>
+        document.querySelector('#book .page[data-chapter="psihologiya"]')!.scrollIntoView({ behavior: "instant" }),
+      );
+      await waitForChapter(page, "psihologiya");
+      await page.evaluate(() =>
+        document.querySelector('#book .page[data-chapter="razrabotka"]')!.scrollIntoView({ behavior: "instant" }),
+      );
+      await waitForChapter(page, "razrabotka");
+      await writeLink(page).click();
+      await page.waitForSelector("dialog[open]");
+      expect(await openedDialog(page)).toBe("zayavka");
+    });
+  });
+
+  it("на странице заметки ведёт на общую заявку", async () => {
+    await withPage({ width: 1440, height: 900 }, "/zametki/outbox-dvoynye-spisaniya/", async (page) => {
+      expect(await writeLink(page).getAttribute("href")).toBe("/obo-mne/#zayavka");
     });
   });
 });
