@@ -64,7 +64,7 @@ describe("шесть входов", () => {
     });
   });
 
-  it("ссылка /razrabotka/#ai в оглавлении открывает разворот с id ai", async () => {
+  it("ссылка /razrabotka/#ai в оглавлении открывает разворот с id ai на левой странице", async () => {
     await withPage(desktop, "/#oglavlenie", async (page) => {
       await ready(page);
       await page.locator('a.toc__sub[href="/razrabotka/#ai"]').click();
@@ -72,13 +72,13 @@ describe("шесть входов", () => {
         const target = [...document.querySelectorAll("#book .page")].findIndex((el) => el.id === "ai");
         const index = (window as any).__book.getCurrentPageIndex();
         const right = new Function("i", rightOf)(index);
-        return target > 0 && (right === target || right - 1 === target);
+        return target > 0 && right - 1 === target;
       }, SPREAD_RIGHT, { timeout: 5000 });
       await pathIs(page, "/razrabotka/");
     });
   });
 
-  it("/razrabotka/#ai при загрузке открывает разворот с id ai", async () => {
+  it("/razrabotka/#ai при загрузке открывает разворот с id ai на левой странице", async () => {
     await withPage(desktop, "/razrabotka/#ai", async (page) => {
       await ready(page);
       const { index, target } = await page.evaluate(() => ({
@@ -86,7 +86,7 @@ describe("шесть входов", () => {
         target: [...document.querySelectorAll("#book .page")].findIndex((el) => el.id === "ai"),
       }));
       expect(target).toBeGreaterThan(0);
-      expect([index + (index % 2) - 1, index + (index % 2)]).toContain(target);
+      expect(index + (index % 2) - 1).toBe(target);
     });
   });
 

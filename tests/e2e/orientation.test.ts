@@ -107,3 +107,60 @@ describe("поворот телефона", () => {
     });
   });
 });
+
+describe("портрет", () => {
+  it("портрет → альбом → портрет возвращает ту же половину страницы", async () => {
+    await withPage(phone, "/razrabotka/", async (page) => {
+      await ready(page);
+      const target = await page.evaluate(() => {
+        const list = [...document.querySelectorAll<HTMLElement>("#book .page")];
+        return list.findIndex((el, i) => i > 0 && !el.id && el.dataset.chapter === list[i - 1].dataset.chapter && el.className === list[i - 1].className && el.dataset.chapter === "razrabotka" && list[i - 1].id === "ai");
+      });
+      expect(target).toBeGreaterThan(0);
+      await page.evaluate((i) => (window as any).__book.turnToPage(i), target);
+      await page.waitForTimeout(300);
+      const before = await currentShown(page);
+
+      await page.setViewportSize(desktop);
+      await orientationIs(page, "landscape");
+      await page.waitForTimeout(500);
+      await page.setViewportSize(phone);
+      await orientationIs(page, "portrait");
+      await page.waitForTimeout(500);
+      expect(await currentShown(page)).toEqual(before);
+    });
+  });
+
+  it("«назад» в браузере возвращает предыдущую главу", async () => {
+    await withPage(phone, "/razrabotka/", async (page) => {
+      await ready(page);
+      await settled(page);
+      await page.evaluate(() => document.querySelector<HTMLElement>('.chapters a[data-go="proekty"]')!.click());
+      await page.waitForFunction(() => location.pathname === "/proekty/", null, { timeout: 5000 });
+      await page.waitForTimeout(1300);
+      await page.goBack();
+      await page.waitForFunction(() => location.pathname === "/razrabotka/", null, { timeout: 5000 });
+      await page.waitForTimeout(1500);
+      await settled(page);
+      expect((await currentShown(page)).chapter).toBe("razrabotka");
+    });
+  });
+
+  it("прямой вход на /razrabotka/#ai открывает страницу ai", async () => {
+    await withPage(phone, "/razrabotka/#ai", async (page) => {
+      await ready(page);
+      await settled(page);
+      expect((await currentShown(page)).id).toBe("ai");
+    });
+  });
+
+  it("прямой вход на /#oglavlenie открывает оглавление", async () => {
+    await withPage(phone, "/#oglavlenie", async (page) => {
+      await ready(page);
+      await settled(page);
+      const shown = await currentShown(page);
+      expect(shown.chapter).toBe("oglavlenie");
+      expect(shown.text).toContain("Оглавление");
+    });
+  });
+});
