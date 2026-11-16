@@ -759,7 +759,7 @@
 }
 
 @media (orientation: landscape) and (max-height: 500px) {
-  header.bar {
+  :root header.bar {
     padding-top: 4px;
     padding-bottom: 0;
   }
@@ -775,7 +775,7 @@
     aspect-ratio: auto;
   }
 
-  .cover .page__in {
+  :root .cover .page__in {
     padding: 4% 6% 4% 8%;
   }
 
