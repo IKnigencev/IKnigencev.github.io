@@ -23,7 +23,9 @@ type Sample = { selector: string; text: string; ratio: number };
 async function measure(page: Page): Promise<Sample[]> {
   const targets = await page.evaluate((selectors) => {
     const visible = (el: Element) => {
-      const r = el.getBoundingClientRect();
+      const textBox = document.createRange();
+      textBox.selectNodeContents(el);
+      const r = textBox.getBoundingClientRect();
       const pageOpacity = Number(getComputedStyle(el.closest(".page") ?? document.body).opacity);
       const headerBottom = el.closest("header") ? 0 : document.querySelector("header.bar")!.getBoundingClientRect().bottom;
       return (

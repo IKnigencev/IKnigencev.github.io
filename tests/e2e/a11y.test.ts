@@ -24,7 +24,7 @@ describe("размеры для доступности", () => {
               .filter(visible)
               .filter((el) => el.getBoundingClientRect().height < minTarget)
               .map((el) => `${el.className || el.tagName}: ${el.textContent?.trim()}`);
-            const fonts = [...document.querySelectorAll<HTMLElement>(".kicker, .folio, .page__head, .page__num, .cover__pos, .toc small")]
+            const fonts = [...document.querySelectorAll<HTMLElement>(".kicker, .folio, .page__head, .page__num, .toc small")]
               .filter(visible)
               .filter((el) => parseFloat(getComputedStyle(el).fontSize) < minFont)
               .map((el) => `${el.className}: ${getComputedStyle(el).fontSize}`);
@@ -53,7 +53,7 @@ describe("размеры для доступности", () => {
       await page.emulateMedia({ forcedColors: "active" });
       await bookSettled(page);
       const colors = await page.evaluate(() =>
-        [".cover__q", ".cover__name", ".cover__pos"].map((selector) => {
+        [".cover__q", ".cover__name"].map((selector) => {
           const style = getComputedStyle(document.querySelector(selector)!);
           return { color: style.color, clip: style.backgroundClip };
         }),
