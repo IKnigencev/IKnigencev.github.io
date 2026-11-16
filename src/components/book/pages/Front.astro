@@ -65,6 +65,10 @@ const lastChapter = chapters[chapters.length - 1];
     <a class="btn btn--quiet" href={telegramLink("Здравствуйте, Иван. ")} data-track="tg-click-home">Telegram</a>
     <a class="btn btn--quiet" href={`mailto:${contacts.email}`}>Email</a>
   </p>
+  <p class="contact-links">
+    <a href={contacts.telegramUrl}>{contacts.telegram}</a>
+    <a href={`mailto:${contacts.email}`}>{contacts.email}</a>
+  </p>
   <p class="folio"><span>Челябинск</span></p>
 </BookPage>
 

@@ -223,6 +223,22 @@
   margin-top: 0;
 }
 
+.page .contact-links {
+  display: flex;
+  flex-wrap: wrap;
+  column-gap: 16px;
+  margin: 0;
+  font: 500 clamp(12px, 2.4cqw, 14px)/1.4 var(--font-head);
+  letter-spacing: 0.02em;
+}
+
+.page .contact-links a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  color: var(--ink);
+}
+
 .page .when {
   font: 500 clamp(12px, 2.4cqw, 13px)/1.45 var(--font-head);
   letter-spacing: 0.04em;
