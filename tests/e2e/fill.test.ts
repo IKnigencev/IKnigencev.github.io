@@ -8,17 +8,18 @@ const screens = [
 const MIN_FILL = 0.75;
 const MAX_FILL = 0.95;
 const MIN_CHAPTER_END_FILL = 0.5;
+const MIN_SPARSE_FILL = 0.4;
 const KNOWN_SPARSE = new Set([
-  "razrabotka: Скоринг платежей в реальном времени",
-  "razrabotka: Результат",
-  "proekty: Заначка",
-  "proekty: GGSEL",
-  "psihologiya: Где я сейчас",
-  "psihologiya: Как проходит встреча",
-  "obo-mne: Обо мне",
+  "razrabotka 3",
+  "razrabotka 4",
+  "proekty 2",
+  "proekty 3",
+  "psihologiya 2",
+  "psihologiya 3",
+  "obo-mne 1",
 ]);
 
-type Measured = { i: number; fill: number; key: string; opener: boolean; numbered: boolean; chapter: string };
+type Measured = { i: number; fill: number; heading: string; opener: boolean; numbered: boolean; chapter: string };
 
 describe("заполнение страниц", () => {
   for (const screen of screens) {
@@ -54,7 +55,7 @@ describe("заполнение страниц", () => {
                 {
                   i,
                   fill: used / (bottom - top),
-                  key: `${chapter}: ${heading}`,
+                  heading,
                   opener: el.classList.contains("page--opener"),
                   numbered: Boolean(num),
                   chapter,
@@ -66,12 +67,13 @@ describe("заполнение страниц", () => {
         }
 
         const all = [...measured.values()].sort((a, b) => a.i - b.i);
-        const lastPaper = Math.max(...all.filter((m) => m.numbered).map((m) => m.i));
-        const checked = all.filter((m) => m.numbered && !m.opener && m.i !== lastPaper);
+        const keyOf = (m: Measured) => `${m.chapter} ${all.filter((o) => o.chapter === m.chapter && o.i <= m.i).length}`;
+        const checked = all.filter((m) => m.numbered && !m.opener);
         const closesChapter = (m: Measured) => all.filter((o) => o.chapter === m.chapter).every((o) => o.i <= m.i);
         const problems = checked.flatMap((m) => {
-          const min = KNOWN_SPARSE.has(m.key) ? 0 : closesChapter(m) ? MIN_CHAPTER_END_FILL : MIN_FILL;
-          return m.fill < min || m.fill > MAX_FILL ? [`${m.i} (${m.key}: ${m.fill.toFixed(2)})`] : [];
+          const key = keyOf(m);
+          const min = closesChapter(m) ? MIN_CHAPTER_END_FILL : KNOWN_SPARSE.has(key) ? MIN_SPARSE_FILL : MIN_FILL;
+          return m.fill < min || m.fill > MAX_FILL ? [`${m.i} (${key}, ${m.heading}: ${m.fill.toFixed(2)})`] : [];
         });
 
         expect(checked.length).toBeGreaterThanOrEqual(10);
