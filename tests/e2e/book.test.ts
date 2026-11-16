@@ -1,26 +1,16 @@
-import type { Page } from "playwright-core";
 import { describe, expect, it } from "vitest";
-import { withPage } from "./setup";
+import { bookSettled, scrollToPage, withPage } from "./setup";
 
 const desktop = { width: 1440, height: 900 };
 const phone = { width: 375, height: 667 };
 
-const ready = (page: Page) => page.waitForSelector("html.book-ready", { timeout: 10000 });
-const label = (page: Page) => page.locator("#label").evaluate((el) => el.textContent ?? "");
-const labelContains = (page: Page, text: string) =>
-  page.waitForFunction((t) => document.getElementById("label")?.textContent?.includes(t), text, { timeout: 5000 });
-
 describe("книга", () => {
-  it("на 1440x900 закрыта, обложка по центру, вопрос виден сразу", async () => {
+  it("на 1440x900 вопрос на обложке виден сразу", async () => {
     await withPage(
       desktop,
       "/",
       async (page) => {
-        await ready(page);
-        const box = await page.locator("#book .page").first().boundingBox();
-        expect(box).not.toBeNull();
-        const center = box!.x + box!.width / 2;
-        expect(Math.abs(center - desktop.width / 2)).toBeLessThanOrEqual(desktop.width * 0.02);
+        await bookSettled(page);
         const opacity = await page.locator("#q").evaluate((el) => getComputedStyle(el).opacity);
         expect(opacity).toBe("1");
         await expect(page.locator("#q").isVisible()).resolves.toBe(true);
@@ -29,91 +19,9 @@ describe("книга", () => {
     );
   });
 
-  it("один жест колесом листает ровно одну страницу", async () => {
-    await withPage(desktop, "/", async (page) => {
-      await ready(page);
-      await page.mouse.move(desktop.width / 2, desktop.height / 2);
-      for (let i = 0; i < 15; i++) await page.mouse.wheel(0, 60);
-      await labelContains(page, "Титульный лист");
-      await page.waitForTimeout(1500);
-      expect(await label(page)).toContain("Титульный лист");
-    });
-  });
-
-  it("колесо при курсоре над шапкой листает одну страницу", async () => {
-    await withPage(desktop, "/", async (page) => {
-      await ready(page);
-      await page.mouse.move(20, 20);
-      for (let i = 0; i < 15; i++) await page.mouse.wheel(0, 60);
-      await labelContains(page, "Титульный лист");
-      await page.waitForTimeout(1500);
-      expect(await page.evaluate(() => (window as any).__book.getCurrentPageIndex())).toBe(1);
-    });
-  });
-
-  it("горизонтальная прокрутка полосы глав не перехватывается", async () => {
-    await withPage(phone, "/", async (page) => {
-      await ready(page);
-      const prevented = await page.evaluate(() => {
-        const nav = document.querySelector(".chapters")!;
-        const sideways = new WheelEvent("wheel", { deltaX: 40, deltaY: 2, cancelable: true, bubbles: true });
-        const down = new WheelEvent("wheel", { deltaX: 0, deltaY: 40, cancelable: true, bubbles: true });
-        nav.dispatchEvent(sideways);
-        nav.dispatchEvent(down);
-        return { sideways: sideways.defaultPrevented, down: down.defaultPrevented };
-      });
-      expect(prevented).toEqual({ sideways: false, down: true });
-    });
-  });
-
-  it("клик по странице не листает", async () => {
-    await withPage(desktop, "/", async (page) => {
-      await ready(page);
-      const before = await page.evaluate(() => (window as any).__book.getCurrentPageIndex());
-      await page.mouse.click(desktop.width / 2, desktop.height / 2);
-      await page.waitForTimeout(1500);
-      const after = await page.evaluate(() => (window as any).__book.getCurrentPageIndex());
-      expect(after).toBe(before);
-    });
-  });
-
-  it("клавиша ArrowDown листает", async () => {
-    await withPage(desktop, "/", async (page) => {
-      await ready(page);
-      await page.keyboard.press("ArrowDown");
-      await labelContains(page, "Титульный лист");
-      expect(await page.evaluate(() => (window as any).__book.getCurrentPageIndex())).toBeGreaterThan(0);
-    });
-  });
-
-  it("колесо в строках (deltaMode 1) листает", async () => {
-    await withPage(desktop, "/", async (page) => {
-      await ready(page);
-      await page.evaluate(() =>
-        document.querySelector(".stage")!.dispatchEvent(
-          new WheelEvent("wheel", { deltaY: 3, deltaMode: 1, bubbles: true, cancelable: true }),
-        ),
-      );
-      await labelContains(page, "Титульный лист");
-    });
-  });
-
-  it("запасной вид не включается после создания книги, даже если кадры не рисуются", async () => {
-    await withPage(
-      desktop,
-      "/",
-      async (page) => {
-        await page.waitForFunction(() => Boolean((window as any).__book), null, { timeout: 10000 });
-        await page.waitForTimeout(3500);
-        expect(await page.evaluate(() => document.documentElement.classList.contains("book-on"))).toBe(true);
-      },
-      { initScript: "window.requestAnimationFrame = () => 0;" },
-    );
-  });
-
   it("клик с модификатором по ссылке главы не перехватывается", async () => {
     await withPage(desktop, "/", async (page) => {
-      await ready(page);
+      await bookSettled(page);
       const preventedByBook = await page.evaluate(() => {
         let prevented: boolean | null = null;
         addEventListener(
@@ -131,6 +39,31 @@ describe("книга", () => {
       });
       expect(preventedByBook).toBe(false);
     });
+  });
+
+  it("касание, колесо и клавиши не перехватываются", async () => {
+    await withPage(
+      phone,
+      "/",
+      async (page) => {
+        await bookSettled(page);
+        const prevented = await page.evaluate(() => {
+          const target = document.querySelector(".stage .page p")!;
+          const touch = new Touch({ identifier: 1, target, clientX: 100, clientY: 300 });
+          const events = {
+            touchstart: new TouchEvent("touchstart", { touches: [touch], changedTouches: [touch], cancelable: true, bubbles: true }),
+            touchmove: new TouchEvent("touchmove", { touches: [touch], changedTouches: [touch], cancelable: true, bubbles: true }),
+            wheel: new WheelEvent("wheel", { deltaY: 40, cancelable: true, bubbles: true }),
+            ctrlWheel: new WheelEvent("wheel", { deltaY: 10, ctrlKey: true, cancelable: true, bubbles: true }),
+            keydown: new KeyboardEvent("keydown", { key: "PageDown", cancelable: true, bubbles: true }),
+          };
+          for (const event of Object.values(events)) target.dispatchEvent(event);
+          return Object.fromEntries(Object.entries(events).map(([name, event]) => [name, event.defaultPrevented]));
+        });
+        expect(prevented).toEqual({ touchstart: false, touchmove: false, wheel: false, ctrlWheel: false, keydown: false });
+      },
+      { hasTouch: true, isMobile: true },
+    );
   });
 
   it("без JS на 375x667 все страницы идут колонкой без горизонтальной прокрутки", async () => {
@@ -153,16 +86,56 @@ describe("книга", () => {
       { javaScriptEnabled: false },
     );
   });
+
+  for (const viewport of [
+    { width: 390, height: 844 },
+    { width: 1440, height: 900 },
+  ]) {
+    it(`номера страниц идут подряд с титула на ${viewport.width}x${viewport.height}`, async () => {
+      await withPage(viewport, "/", async (page) => {
+        await bookSettled(page);
+        const numbers = await page.evaluate(() =>
+          [...document.querySelectorAll<HTMLElement>("#book .page")]
+            .filter((el) => !el.matches(".cover, .endpaper"))
+            .map((el, i) => ({ expected: String(i + 1), actual: el.querySelector(".page__num")?.textContent ?? String(i + 1) })),
+        );
+        expect(numbers.map((n) => n.actual)).toEqual(numbers.map((n) => n.expected));
+      });
+    });
+  }
+});
+
+describe("аналитика при прокрутке", () => {
+  it("считает показ глав по одному разу, концы глав и конец книги", async () => {
+    await withPage(
+      desktop,
+      "/",
+      async (page) => {
+        await bookSettled(page);
+        const count = await page.locator("#book .page").count();
+        for (let index = 0; index < count; index++) await scrollToPage(page, index);
+        await page.evaluate(() => scrollTo({ top: document.documentElement.scrollHeight, behavior: "instant" }));
+        await page.waitForFunction(() => (window as any).__calls.some((c: { path: string }) => c.path === "book-end"), null, {
+          timeout: 5000,
+        });
+        const paths: string[] = await page.evaluate(() => (window as any).__calls.map((c: { path: string }) => c.path));
+        expect(paths.filter((p) => p === "/razrabotka/")).toHaveLength(1);
+        expect(paths).not.toContain("/psihologiya/");
+        for (const chapter of ["razrabotka", "proekty", "zametki"]) expect(paths).toContain(`chapter-end-${chapter}`);
+        expect(paths.filter((p) => p.startsWith("book-open"))).toEqual([]);
+      },
+      { initScript: "window.__calls = []; window.goatcounter = { count: (e) => window.__calls.push(e) };" },
+    );
+  });
 });
 
 describe("задняя обложка", () => {
   it("текст задней обложки стоит по центру страницы", async () => {
     await withPage(desktop, "/", async (page) => {
-      await ready(page);
-      await page.evaluate(() => (window as any).__book.turnToPage((window as any).__book.getPageCount() - 1));
-      await page.waitForTimeout(1500);
+      await bookSettled(page);
       const offsets = await page.evaluate(() => {
         const cover = document.querySelector<HTMLElement>('#book .page[data-chapter="konec"]')!;
+        cover.scrollIntoView({ behavior: "instant" });
         const box = cover.getBoundingClientRect();
         const middle = box.left + box.width / 2;
         return [...cover.querySelectorAll<HTMLElement>(".cover__pos a, .cover__mail a")].map((el) => {
@@ -174,24 +147,6 @@ describe("задняя обложка", () => {
       });
       expect(offsets.length).toBe(2);
       for (const offset of offsets) expect(Math.abs(offset)).toBeLessThanOrEqual(2);
-    });
-  });
-
-  it("закрытая задняя обложка после листания стоит на месте, без сдвига к центру", async () => {
-    await withPage(desktop, "/obo-mne/", async (page) => {
-      await ready(page);
-      await page.waitForFunction(() => (window as any).__book.getState() === "read", null, { timeout: 5000 });
-      await page.waitForTimeout(1000);
-      await page.keyboard.press("ArrowRight");
-      await page.waitForFunction(
-        () => (window as any).__book.getCurrentPageIndex() === (window as any).__book.getPageCount() - 1 && (window as any).__book.getState() === "read",
-        null,
-        { timeout: 5000 },
-      );
-      const left = () => page.evaluate(() => document.getElementById("book")!.getBoundingClientRect().left);
-      const atFlipEnd = await left();
-      await page.waitForTimeout(1000);
-      expect(Math.abs((await left()) - atFlipEnd)).toBeLessThanOrEqual(1);
     });
   });
 });

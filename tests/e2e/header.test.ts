@@ -1,7 +1,7 @@
 import type { Page } from "playwright-core";
 import { describe, expect, it } from "vitest";
 import { chapters } from "../../src/data/chapters";
-import { withPage } from "./setup";
+import { bookSettled, withPage } from "./setup";
 
 const phones = [
   ["390x844", { width: 390, height: 844 }],
@@ -15,8 +15,10 @@ const writeLink = (page: Page) => page.getByRole("link", { name: "Написат
 describe.each(phones)("полоса глав на телефоне %s", (_name, viewport) => {
   it.each(paths)("на %s все пункты и «Написать» видны в пределах экрана", async (path) => {
     await withPage(viewport, path, async (page) => {
-      await page.waitForSelector("html.book-ready", { timeout: 10000 });
+      await bookSettled(page);
       const problems = await page.evaluate(() => {
+        const readingPosition = scrollY;
+        scrollTo({ top: 0, behavior: "instant" });
         const nav = document.querySelector<HTMLElement>(".chapters")!;
         const write = [...document.querySelectorAll<HTMLElement>("header a")].find((a) => a.textContent?.trim() === "Написать")!;
         const items = [...nav.querySelectorAll<HTMLElement>("a"), write];
@@ -29,6 +31,7 @@ describe.each(phones)("полоса глав на телефоне %s", (_name, 
           const hit = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2);
           if (!hit || !el.contains(hit)) found.push(`${name}: не видна`);
         }
+        scrollTo({ top: readingPosition, behavior: "instant" });
         return found;
       });
       expect(problems).toEqual([]);

@@ -1,7 +1,7 @@
 import type { Page } from "playwright-core";
 import { describe, expect, it } from "vitest";
 import { chapters } from "../../src/data/chapters";
-import { withPage } from "./setup";
+import { bookSettled, withPage } from "./setup";
 
 const screens = [
   { width: 360, height: 640 },
@@ -16,11 +16,7 @@ const phones = screens.slice(0, 3);
 const SIDE_MARGIN = 16;
 
 const settle = async (page: Page) => {
-  await page.waitForFunction(
-    () => !document.documentElement.classList.contains("book-on") || document.documentElement.classList.contains("book-ready"),
-    null,
-    { timeout: 10000 },
-  );
+  await bookSettled(page);
   await page.waitForTimeout(500);
 };
 const scrollWidth = (page: Page) => page.evaluate(() => document.documentElement.scrollWidth);
@@ -57,24 +53,6 @@ describe("книга на телефоне занимает ширину экр�
         const fullWidth = box.width >= screen.width - 2 * SIDE_MARGIN;
         const fullHeight = box.height >= box.room - 2;
         expect(fullWidth || fullHeight, JSON.stringify(box)).toBe(true);
-      });
-    });
-  }
-});
-
-describe("размер книги не меняется при листании", () => {
-  for (const screen of [...phones, { width: 700, height: 900 }, { width: 1024, height: 768 }, { width: 1440, height: 900 }]) {
-    it(`${screen.width}x${screen.height}`, async () => {
-      await withPage(screen, "/", async (page) => {
-        await settle(page);
-        const size = () => page.evaluate(() => {
-          const book = document.querySelector<HTMLElement>("#book")!;
-          return `${book.offsetWidth}x${book.offsetHeight}`;
-        });
-        const onCover = await size();
-        await page.evaluate(() => (window as any).__book.turnToPage(3));
-        await page.waitForTimeout(500);
-        expect(await size()).toBe(onCover);
       });
     });
   }

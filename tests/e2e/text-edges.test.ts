@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { withPage } from "./setup";
+import { bookSettled, scrollToPage, withPage } from "./setup";
 
 const screens = [
   { width: 1024, height: 768 },
@@ -12,12 +12,12 @@ describe("текст не выходит за край страницы", () => 
 
     it(`на «Результат» последняя строка «−20%» целиком внутри .page__in на ${label}`, async () => {
       await withPage(screen, "/razrabotka/", async (page) => {
-        await page.waitForSelector("html.book-ready", { timeout: 10000 });
+        await bookSettled(page);
         const index = await page.evaluate(() => {
           const heading = [...document.querySelectorAll("h2")].find((h) => h.textContent === "Результат")!;
           return [...document.querySelectorAll("#book .page")].indexOf(heading.closest(".page")!);
         });
-        await page.evaluate((i) => (window as any).__book.turnToPage(i), index);
+        await scrollToPage(page, index);
         await page.waitForTimeout(1500);
         const result = await page.evaluate(() => {
           const heading = [...document.querySelectorAll("h2")].find((h) => h.textContent === "Результат")!;
@@ -47,9 +47,8 @@ describe("текст не выходит за край страницы", () => 
 describe("подпись города на титульном листе", () => {
   it("отделена от кнопок отступом на 360x640", async () => {
     await withPage({ width: 360, height: 640 }, "/", async (page) => {
-      await page.waitForSelector("html.book-ready", { timeout: 10000 });
-      await page.evaluate(() => (window as any).__book.turnToPage(2));
-      await page.waitForTimeout(800);
+      await bookSettled(page);
+      await scrollToPage(page, 2);
       const gap = await page.evaluate(() => {
         const titul = document.querySelector<HTMLElement>('#book .page[data-chapter="titul"]')!;
         const actions = titul.querySelector<HTMLElement>(".actions")!.getBoundingClientRect();

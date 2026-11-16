@@ -1,6 +1,6 @@
 import type { Page } from "playwright-core";
 import { describe, expect, it } from "vitest";
-import { withPage } from "./setup";
+import { bookSettled, scrollToPage, withPage } from "./setup";
 
 const MIN_CONTRAST = 4.5;
 const SELECTORS = [
@@ -13,8 +13,6 @@ const SELECTORS = [
   ".page .toc__meta",
   ".page .facts span",
   ".page .cover__link",
-  "#label",
-  "#hint",
   ".chapters a",
   ".chapters a i",
   ".page .toc__sub",
@@ -26,7 +24,7 @@ async function measure(page: Page): Promise<Sample[]> {
   const targets = await page.evaluate((selectors) => {
     const visible = (el: Element) => {
       const r = el.getBoundingClientRect();
-      return r.width > 0 && r.height > 0 && r.right > 0 && r.left < innerWidth && r.bottom > 0 && r.top < innerHeight;
+      return r.width > 0 && r.height > 0 && r.left >= 0 && r.right <= innerWidth && r.top >= 0 && r.bottom <= innerHeight;
     };
     const found: {
       selector: string;
@@ -38,7 +36,9 @@ async function measure(page: Page): Promise<Sample[]> {
     selectors.forEach((selector, s) => {
       for (const el of document.querySelectorAll<HTMLElement>(selector)) {
         if (!visible(el)) continue;
-        const r = el.getBoundingClientRect();
+        const text = document.createRange();
+        text.selectNodeContents(el);
+        const r = text.getBoundingClientRect();
         let opacity = 1;
         for (let n: Element | null = el; n; n = n.parentElement) opacity *= Number(getComputedStyle(n).opacity);
         const m = getComputedStyle(el)
@@ -60,7 +60,7 @@ async function measure(page: Page): Promise<Sample[]> {
   }, SELECTORS);
   await page.addStyleTag({
     content:
-      ".contrast-probe [data-contrast-index] { color: transparent !important; -webkit-text-fill-color: transparent !important; text-shadow: none !important; text-decoration: none !important; background-clip: border-box !important; }",
+      ".contrast-probe [data-contrast-index], .contrast-probe [data-contrast-index] * { color: transparent !important; -webkit-text-fill-color: transparent !important; text-shadow: none !important; text-decoration: none !important; background-clip: border-box !important; }",
   });
   await page.evaluate(() => new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve))));
   const png = (await page.screenshot()).toString("base64");
@@ -132,16 +132,16 @@ describe("контраст подписей", () => {
         screen,
         "/",
         async (page) => {
-          await page.waitForSelector("html.book-ready", { timeout: 10000 });
+          await bookSettled(page);
           await page.waitForFunction(
             () => getComputedStyle(document.querySelector(".book-wrap")!).opacity === "1",
             null,
             { timeout: 5000 },
           );
           const pageCount = await page.locator("#book .page").count();
-          for (let index = 0; index < pageCount; index++) {
-            await page.evaluate((i) => (window as any).__book.turnToPage(i), index);
-            await page.waitForTimeout(400);
+          for (let index = -1; index < pageCount; index++) {
+            if (index < 0) await page.evaluate(() => scrollTo({ top: 0, behavior: "instant" }));
+            else await scrollToPage(page, index);
             for (const sample of await measure(page)) {
               if (sample.ratio < MIN_CONTRAST)
                 low.push(`${sample.selector} «${sample.text}»: ${sample.ratio.toFixed(2)}`);

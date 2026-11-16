@@ -1,7 +1,7 @@
 import type { Page } from "playwright-core";
 import { describe, expect, it } from "vitest";
 import { chapterTitle, type BookEntry } from "../../src/lib/book";
-import { bookSettled, waitForChapter, withPage } from "./setup";
+import { bookSettled, pageAtLine, waitForChapter, withPage } from "./setup";
 
 const desktop = { width: 1440, height: 900 };
 
@@ -40,6 +40,14 @@ describe("шесть входов", () => {
     });
   }
 
+  it("на 390x844 /proekty/ открывает опенер «Проектов»", async () => {
+    await withPage({ width: 390, height: 844 }, "/proekty/", async (page) => {
+      await bookSettled(page);
+      await waitForChapter(page, "proekty");
+      expect(await pageAtLine(page)).toEqual({ chapter: "proekty", opener: true });
+    });
+  });
+
   it("/#proekty открывает «Проекты» и меняет адрес на /proekty/", async () => {
     await withPage(desktop, "/#proekty", async (page) => {
       await bookSettled(page);
@@ -62,11 +70,14 @@ describe("шесть входов", () => {
     await withPage(desktop, "/", async (page) => {
       await bookSettled(page);
       const before = await historyLength(page);
-      await page.evaluate(() =>
-        document.querySelector('#book .page[data-chapter="psihologiya"]')?.scrollIntoView({ behavior: "instant" }),
-      );
+      await page.evaluate(() => {
+        (window as any).__chapters = [];
+        document.addEventListener("book-chapter", (e) => (window as any).__chapters.push((e as CustomEvent).detail.chapter));
+        document.querySelector('#book .page[data-chapter="psihologiya"]')?.scrollIntoView({ behavior: "instant" });
+      });
       await pathIs(page, "/psihologiya/");
       expect(await historyLength(page)).toBe(before);
+      expect(await page.evaluate(() => (window as any).__chapters)).toEqual(["psihologiya"]);
       expect(await currentLinks(page)).toEqual(["03 Психология"]);
       expect(await page.title()).toBe(chapterTitle("psihologiya"));
     });

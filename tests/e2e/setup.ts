@@ -55,11 +55,12 @@ export async function bookSettled(page: Page): Promise<void> {
   );
 }
 
-export function chapterAtLine(page: Page): Promise<string | undefined> {
+export function pageAtLine(page: Page): Promise<{ chapter?: string; opener: boolean }> {
   return page.evaluate(() => {
     const line = innerHeight / 3;
     const pages = [...document.querySelectorAll<HTMLElement>("#book .page")];
-    return pages.filter((p) => p.getBoundingClientRect().top <= line).at(-1)?.dataset.chapter;
+    const found = pages.filter((p) => p.getBoundingClientRect().top <= line).at(-1);
+    return { chapter: found?.dataset.chapter, opener: Boolean(found?.classList.contains("page--opener")) };
   });
 }
 
@@ -73,4 +74,11 @@ export async function waitForChapter(page: Page, chapter: string): Promise<void>
     chapter,
     { timeout: 5000 },
   );
+}
+
+export async function scrollToPage(page: Page, index: number): Promise<void> {
+  await page.evaluate((i) => {
+    document.querySelectorAll("#book .page")[i].scrollIntoView({ behavior: "instant" });
+    return new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+  }, index);
 }

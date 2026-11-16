@@ -1,6 +1,6 @@
 import type { Locator, Page } from "playwright-core";
 import { describe, expect, it } from "vitest";
-import { withPage } from "./setup";
+import { bookSettled, scrollToPage, withPage } from "./setup";
 
 const phone = { width: 390, height: 844 };
 const touch = { hasTouch: true, isMobile: true };
@@ -36,13 +36,13 @@ describe("области касания на телефоне не меньше 
 
   it("RSS на развороте «Заметки»", async () => {
     await withPage(phone, "/zametki/", async (page) => {
-      await page.waitForSelector("html.book-ready", { timeout: 10000 });
+      await bookSettled(page);
       const index = await page.evaluate(() => {
         const pages = [...document.querySelectorAll("#book .page")];
         return pages.findIndex((p) => p.querySelector('.folio a[href="/rss.xml"]'));
       });
       expect(index).toBeGreaterThanOrEqual(0);
-      await page.evaluate((i) => (window as any).__book.turnToPage(i), index);
+      await scrollToPage(page, index);
       await page.waitForTimeout(500);
       const link = page.locator("#book .page").nth(index).locator('.folio a[href="/rss.xml"]');
       expect(await missedPoints(page, link)).toEqual([]);

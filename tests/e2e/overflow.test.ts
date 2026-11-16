@@ -1,7 +1,7 @@
 import type { Page } from "playwright-core";
 import { describe, expect, it } from "vitest";
 import { chapters } from "../../src/data/chapters";
-import { withPage } from "./setup";
+import { bookSettled, withPage } from "./setup";
 
 const screens = [
   { width: 360, height: 640 },
@@ -30,21 +30,13 @@ const showResumeButtons = (page: Page) =>
     document.querySelector('#book .page[data-chapter="konec"] .actions')?.append(button(true));
   });
 
-const overflowingPages = async (page: Page) => {
-  const pageCount = await page.locator("#book .page").count();
-  const overflowing: number[] = [];
-  for (let index = 0; index < pageCount; index++) {
-    await page.evaluate((i) => (window as any).__book.turnToPage(i), index);
-    await page.waitForTimeout(700);
-    const overflows = await page.evaluate(() =>
-      [...document.querySelectorAll<HTMLElement>(".page__in")]
-        .filter((el) => el.getClientRects().length > 0)
-        .some((el) => el.scrollHeight > el.clientHeight + 1),
-    );
-    if (overflows) overflowing.push(index);
-  }
-  return overflowing;
-};
+const overflowingPages = (page: Page) =>
+  page.evaluate(() =>
+    [...document.querySelectorAll<HTMLElement>("#book .page")].flatMap((el, index) => {
+      const inner = el.querySelector<HTMLElement>(".page__in");
+      return inner && inner.scrollHeight > inner.clientHeight + 1 ? [index] : [];
+    }),
+  );
 
 describe("переполнение страниц книги", () => {
   for (const screen of screens) {
@@ -53,7 +45,7 @@ describe("переполнение страниц книги", () => {
     for (const withResume of [false, true]) {
       it(`ни одна страница не переполнена на ${label}${withResume ? " с кнопкой «Резюме в PDF»" : ""}`, async () => {
         await withPage(screen, "/", async (page) => {
-          await page.waitForSelector("html.book-ready", { timeout: 10000 });
+          await bookSettled(page);
           if (withResume) await showResumeButtons(page);
           const overflowing = await overflowingPages(page);
           expect(overflowing, `переполнены страницы ${overflowing.join(", ")} на экране ${label}`).toEqual([]);
@@ -71,7 +63,6 @@ describe("низкий альбомный экран показывает кни
       await withPage(screen, "/", async (page) => {
         await page.waitForTimeout(500);
         const box = await page.evaluate(() => ({
-          bookOn: document.documentElement.classList.contains("book-on"),
           cover: document.querySelector<HTMLElement>("#book .page.cover")!.getBoundingClientRect().toJSON(),
           coverInner: (() => {
             const inner = document.querySelector<HTMLElement>("#book .page.cover .page__in")!;
@@ -81,7 +72,6 @@ describe("низкий альбомный экран показывает кни
           header: document.querySelector<HTMLElement>("header.bar")!.getBoundingClientRect().toJSON(),
           scrollWidth: document.documentElement.scrollWidth,
         }));
-        expect(box.bookOn).toBe(false);
         expect(box.cover.top).toBeGreaterThanOrEqual(box.header.bottom);
         expect(box.cover.bottom).toBeLessThanOrEqual(screen.height);
         expect(box.coverInner.scroll).toBeLessThanOrEqual(box.coverInner.client);
