@@ -148,8 +148,18 @@ export function initIntro(): void {
     if (event.key === "Enter" && event.target === front) openBook();
   });
 
+  let relayout = 0;
+  const scheduleLayout = () => {
+    relayout ||= requestAnimationFrame(() => {
+      relayout = 0;
+      layout();
+    });
+  };
+
   addEventListener("scroll", measure, { passive: true });
-  new ResizeObserver(layout).observe(book);
+  addEventListener("resize", scheduleLayout);
+  visualViewport?.addEventListener("resize", scheduleLayout);
+  new ResizeObserver(scheduleLayout).observe(book);
   layout();
   snap();
 }

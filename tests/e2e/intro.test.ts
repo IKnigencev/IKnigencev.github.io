@@ -50,6 +50,42 @@ const renderedSeam = (page: Page) =>
       ),
   );
 
+const introRun = (page: Page) =>
+  page.evaluate(() => {
+    const intro = document.querySelector<HTMLElement>(".intro")!;
+    return intro.offsetHeight - intro.querySelector<HTMLElement>(".intro__stick")!.offsetHeight;
+  });
+
+type Viewport = { width: number; height: number };
+
+const wheelThroughIntro = async (page: Page, screen: Viewport, step: number, resizeTo?: Viewport) => {
+  let run = await introRun(page);
+  let resizeAt = resizeTo ? run / 2 : Infinity;
+  await page.mouse.move(screen.width / 2, screen.height / 2);
+  const released = [];
+  for (let i = 0; i < 400; i++) {
+    await page.mouse.wheel(0, step);
+    const frame = await renderedSeam(page);
+    if (frame.released) released.push(frame);
+    if (frame.y > run + 400) break;
+    if (resizeTo && frame.y >= resizeAt) {
+      await page.setViewportSize(resizeTo);
+      run = await introRun(page);
+      resizeAt = Infinity;
+    }
+  }
+  return released;
+};
+
+const expectSeamless = (released: Awaited<ReturnType<typeof renderedSeam>>[]) => {
+  expect(released.length).toBeGreaterThan(0);
+  for (const frame of released) {
+    expect(frame.leftShift, `left на scrollY ${frame.y}`).toBeLessThanOrEqual(2);
+    expect(frame.widthShift, `width на scrollY ${frame.y}`).toBeLessThanOrEqual(2);
+    expect(frame.gap, `зазор на scrollY ${frame.y}`).toBeLessThanOrEqual(2);
+  }
+};
+
 describe("раскрытие обложки", () => {
   for (const screen of [desktop, phone]) {
     const label = `${screen.width}x${screen.height}`;
@@ -175,24 +211,19 @@ describe("раскрытие обложки", () => {
     it(`на ${screen.width}x${screen.height} при прокрутке колесом по ${step} px вступление отпускает уже раскрытую книгу без зазора`, async () => {
       await withPage(screen, "/", async (page) => {
         await bookSettled(page);
-        const run = await page.evaluate(() => {
-          const intro = document.querySelector<HTMLElement>(".intro")!;
-          return intro.offsetHeight - intro.querySelector<HTMLElement>(".intro__stick")!.offsetHeight;
-        });
-        await page.mouse.move(screen.width / 2, screen.height / 2);
-        const released = [];
-        for (let i = 0; i < 400; i++) {
-          await page.mouse.wheel(0, step);
-          const frame = await renderedSeam(page);
-          if (frame.released) released.push(frame);
-          if (frame.y > run + 400) break;
-        }
-        expect(released.length).toBeGreaterThan(0);
-        for (const frame of released) {
-          expect(frame.leftShift, `left на scrollY ${frame.y}`).toBeLessThanOrEqual(2);
-          expect(frame.widthShift, `width на scrollY ${frame.y}`).toBeLessThanOrEqual(2);
-          expect(frame.gap, `зазор на scrollY ${frame.y}`).toBeLessThanOrEqual(2);
-        }
+        expectSeamless(await wheelThroughIntro(page, screen, step));
+      });
+    });
+  }
+
+  for (const [screen, resized] of [
+    [phone, { width: 390, height: 760 }],
+    [desktop, { width: 1440, height: 780 }],
+  ] as const) {
+    it(`если высота окна меняется с ${screen.height} на ${resized.height} посреди вступления, книга отпускается без зазора`, async () => {
+      await withPage(screen, "/", async (page) => {
+        await bookSettled(page);
+        expectSeamless(await wheelThroughIntro(page, screen, 120, resized));
       });
     });
   }
