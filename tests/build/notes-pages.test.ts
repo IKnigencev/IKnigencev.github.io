@@ -92,3 +92,17 @@ describe("служебные страницы", () => {
     expect(css).not.toContain("--font-sans");
   });
 });
+
+describe.skipIf(showDrafts)("номер главы заметки", () => {
+  it("на странице заметки совпадает с номером в оглавлении «Заметок»", () => {
+    const toc = page("zametki/index.html");
+    const notes = published(notesFromDisk());
+    expect(notes.length).toBeGreaterThanOrEqual(2);
+    for (const note of notes) {
+      const inToc = toc.match(new RegExp(`href="/zametki/${note.slug}/"[^>]*>\\s*<span class="toc__n"[^>]*>\\s*(\\d+)\\s*</span>`))?.[1];
+      const onPage = page(`zametki/${note.slug}/index.html`).match(/Глава (\d+)/)?.[1];
+      expect(onPage, note.slug).toBeDefined();
+      expect(Number(inToc), note.slug).toBe(Number(onPage));
+    }
+  });
+});

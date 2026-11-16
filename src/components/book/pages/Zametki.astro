@@ -4,7 +4,7 @@ import ChapterTitle from "../ChapterTitle.astro";
 import type { BookEntry } from "../../../lib/book";
 import { loadNotes, SHOW_DRAFTS } from "../../../lib/content";
 import { renderInline } from "../../../lib/inline-markdown";
-import { RUBRIC_LABEL, bookNotesLayout, plural, published, readingMinutes } from "../../../lib/notes";
+import { RUBRIC_LABEL, bookNotesLayout, chapterNumber, plural, published, readingMinutes } from "../../../lib/notes";
 
 interface Props {
   start: BookEntry;
@@ -33,7 +33,7 @@ const chaptersCount = plural(notes.length, ["глава", "главы", "гла�
             <li data-fit={i > 0 ? ASIDE_FIT + layout.toc.length - i : undefined}>
               <a href={`/zametki/${n.slug}/`}>
                 <span class="toc__n" aria-hidden="true">
-                  {String(i + 1).padStart(2, "0")}
+                  {String(chapterNumber(n, notes)).padStart(2, "0")}
                 </span>
                 <span class="t">{n.title}</span>
                 <small>
