@@ -1,8 +1,9 @@
 import type { Page } from "playwright-core";
 import { describe, expect, it } from "vitest";
-import { bookSettled, scrollToPage, withPage } from "./setup";
+import { bookSettled, withPage } from "./setup";
 
 const MIN_CONTRAST = 4.5;
+const BAR_SELECTORS = [".chapters a", ".chapters a i"];
 const SELECTORS = [
   ".page .kicker",
   ".page .when",
@@ -24,7 +25,16 @@ async function measure(page: Page): Promise<Sample[]> {
   const targets = await page.evaluate((selectors) => {
     const visible = (el: Element) => {
       const r = el.getBoundingClientRect();
-      return r.width > 0 && r.height > 0 && r.left >= 0 && r.right <= innerWidth && r.top >= 0 && r.bottom <= innerHeight;
+      const pageOpacity = Number(getComputedStyle(el.closest(".page") ?? document.body).opacity);
+      return (
+        pageOpacity === 1 &&
+        r.width > 0 &&
+        r.height > 0 &&
+        r.left >= 0 &&
+        r.right <= innerWidth &&
+        r.top >= 0 &&
+        r.bottom <= innerHeight
+      );
     };
     const found: {
       selector: string;
@@ -34,8 +44,10 @@ async function measure(page: Page): Promise<Sample[]> {
       opacity: number;
     }[] = [];
     selectors.forEach((selector, s) => {
+      const done = `contrastDone${s}`;
       for (const el of document.querySelectorAll<HTMLElement>(selector)) {
-        if (!visible(el)) continue;
+        if (el.dataset[done] || !visible(el)) continue;
+        el.dataset[done] = "";
         const text = document.createRange();
         text.selectNodeContents(el);
         const r = text.getBoundingClientRect();
@@ -53,7 +65,6 @@ async function measure(page: Page): Promise<Sample[]> {
           opacity,
         });
       }
-      void s;
     });
     document.documentElement.classList.add("contrast-probe");
     return found;
@@ -128,6 +139,8 @@ describe("контраст подписей", () => {
   for (const screen of screens) {
     it(`серые подписи книги не ниже 4,5:1 на ${screen.width}x${screen.height}`, async () => {
       const low: string[] = [];
+      const measured = new Map<string, number>();
+      let rendered: (string | number)[][] = [];
       await withPage(
         screen,
         "/",
@@ -138,19 +151,38 @@ describe("контраст подписей", () => {
             null,
             { timeout: 5000 },
           );
-          const pageCount = await page.locator("#book .page").count();
-          for (let index = -1; index < pageCount; index++) {
-            if (index < 0) await page.evaluate(() => scrollTo({ top: 0, behavior: "instant" }));
-            else await scrollToPage(page, index);
+          const { height, step } = await page.evaluate(() => ({
+            height: document.documentElement.scrollHeight,
+            step: Math.floor(innerHeight / 2),
+          }));
+          for (let top = 0; top < height; top += step) {
+            await page.evaluate((y) => {
+              scrollTo({ top: y, behavior: "instant" });
+              return new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+            }, top);
             for (const sample of await measure(page)) {
+              measured.set(sample.selector, (measured.get(sample.selector) ?? 0) + 1);
               if (sample.ratio < MIN_CONTRAST)
                 low.push(`${sample.selector} «${sample.text}»: ${sample.ratio.toFixed(2)}`);
             }
           }
+          rendered = await page.evaluate(
+            (selectors) =>
+              selectors.map((selector) => [
+                selector,
+                [...document.querySelectorAll(selector)].filter((el) => el.getBoundingClientRect().height > 0).length,
+              ]),
+            SELECTORS,
+          );
         },
         { reducedMotion: "reduce" },
       );
       expect([...new Set(low)]).toEqual([]);
+      for (const [selector, count] of rendered as [string, number][]) {
+        if (!count) continue;
+        const expected = BAR_SELECTORS.includes(selector) ? Math.min(count, 1) : count;
+        expect(measured.get(selector) ?? 0, selector).toBeGreaterThanOrEqual(expected);
+      }
     });
   }
 });
