@@ -72,3 +72,29 @@ describe.each([
     });
   });
 });
+
+describe.each([
+  ["1440x900", desktop],
+  ["1920x1080", { width: 1920, height: 1080 }],
+])("пометки на полях на %s", (_name, viewport) => {
+  it("начинаются на уровне начала текста статьи", async () => {
+    await withPage(viewport, NOTE, async (page) => {
+      const tops = await page.evaluate(() => ({
+        text: document.querySelector(".note__text")!.firstElementChild!.getBoundingClientRect().top,
+        margin: document.querySelector(".note__margin-in p")!.getBoundingClientRect().top,
+      }));
+      expect(Math.abs(tops.margin - tops.text)).toBeLessThanOrEqual(8);
+    });
+  });
+
+  it("связка «статья + поля» стоит по центру", async () => {
+    await withPage(viewport, NOTE, async (page) => {
+      const gaps = await page.evaluate(() => {
+        const card = document.querySelector(".note")!.getBoundingClientRect();
+        const margin = document.querySelector(".note__margin")!.getBoundingClientRect();
+        return { left: card.left, right: innerWidth - Math.max(card.right, margin.right) };
+      });
+      expect(Math.abs(gaps.left - gaps.right)).toBeLessThanOrEqual(8);
+    });
+  });
+});
