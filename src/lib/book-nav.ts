@@ -47,10 +47,17 @@ function scrollToEntryWhileLayoutSettles(target: HTMLElement | null): void {
   addEventListener("load", rescroll, { once: true });
 }
 
-function pageOfAnchor(anchor: HTMLAnchorElement): HTMLElement | null {
+function addressInChapter(chapter: string, pathname: string, hash: string): string {
+  const path = chapterPath(chapter);
+  const keepsHash = pathname === path && !entryFromHash(hash) && pageOfHash(hash)?.dataset.chapter === chapter;
+  return keepsHash ? path + hash : path;
+}
+
+function targetOfAnchor(anchor: HTMLAnchorElement): { page: HTMLElement; address: string } | null {
   const url = new URL(anchor.href, location.href);
   if (url.origin !== location.origin || !url.hash || !ENTRY_PATHS.includes(url.pathname)) return null;
-  return firstPageOf(entryFromHash(url.hash) ?? "") ?? pageOfHash(url.hash);
+  const page = firstPageOf(entryFromHash(url.hash) ?? "") ?? pageOfHash(url.hash);
+  return page ? { page, address: addressInChapter(page.dataset.chapter ?? "", url.pathname, url.hash) } : null;
 }
 
 function focusHeading(page: HTMLElement): void {
@@ -132,10 +139,10 @@ export function initBookNav(): void {
     if (chapter === current) return;
     current = chapter;
     markChapters(chapter);
-    const path = chapterPath(chapter);
-    if (!openDialog() && location.pathname + location.hash !== path) history.replaceState(history.state, "", path);
+    const address = addressInChapter(chapter, location.pathname, location.hash);
+    if (!openDialog() && location.pathname + location.hash !== address) history.replaceState(history.state, "", address);
     document.title = chapterTitle(chapter);
-    if (tracking) trackChapterView(path.split("#")[0]);
+    if (tracking) trackChapterView(chapterPath(chapter).split("#")[0]);
     document.dispatchEvent(new CustomEvent("book-chapter", { detail: { chapter } }));
   };
 
@@ -189,12 +196,17 @@ export function initBookNav(): void {
     const target = event.target instanceof Element ? event.target : null;
     const link = target?.closest<HTMLElement>("a[data-go]");
     const anchor = target?.closest<HTMLAnchorElement>("a[href]");
-    const page = link ? firstPageOf(link.dataset.go ?? "") : anchor ? pageOfAnchor(anchor) : null;
-    if (!page) return;
+    const linkPage = link ? firstPageOf(link.dataset.go ?? "") : null;
+    const destination = linkPage
+      ? { page: linkPage, address: chapterPath(chapterOf(linkPage)) }
+      : anchor && !link
+        ? targetOfAnchor(anchor)
+        : null;
+    if (!destination) return;
     event.preventDefault();
-    const path = chapterPath(chapterOf(page));
-    if (location.pathname + location.hash !== path) history.pushState(history.state, "", path);
-    goTo(page, reduceMotion ? "auto" : "smooth");
+    if (location.pathname + location.hash !== destination.address)
+      history.pushState(history.state, "", destination.address);
+    goTo(destination.page, reduceMotion ? "auto" : "smooth");
   });
 
   addEventListener("popstate", () => {

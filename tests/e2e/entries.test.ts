@@ -16,6 +16,9 @@ const AI_AT_TOP = () => {
   const scrollPadding = parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop) || 0;
   return Math.abs(document.getElementById("ai")!.getBoundingClientRect().top - scrollPadding) < 2;
 };
+const address = (page: Page) => page.evaluate(() => location.pathname + location.hash);
+const addressIs = (page: Page, value: string) =>
+  page.waitForFunction((v) => location.pathname + location.hash === v, value, { timeout: 5000 });
 const historyLength = (page: Page) => page.evaluate(() => history.length);
 
 const ENTRIES: { path: string; chapter: string; entry: BookEntry; link: string[] }[] = [
@@ -104,18 +107,65 @@ describe("шесть входов", () => {
   it("ссылка /razrabotka/#ai в оглавлении прокручивает к странице с id ai", async () => {
     await withPage(desktop, "/#oglavlenie", async (page) => {
       await bookSettled(page);
+      const before = await historyLength(page);
       await page.locator('a.toc__sub[href="/razrabotka/#ai"]').click();
-      await pathIs(page, "/razrabotka/");
+      await addressIs(page, "/razrabotka/#ai");
       await page.waitForFunction(AI_AT_TOP, null, { timeout: 5000 });
+      await waitForChapter(page, "razrabotka");
+      expect(await historyLength(page)).toBe(before + 1);
+      expect(await address(page)).toBe("/razrabotka/#ai");
       expect(await currentLinks(page)).toEqual(["01 Разработка"]);
     });
   });
 
   it("/razrabotka/#ai при загрузке показывает страницу с id ai вверху окна", async () => {
     await withPage(desktop, "/razrabotka/#ai", async (page) => {
+      await page.waitForLoadState("load");
       await bookSettled(page);
       expect(await page.evaluate(AI_AT_TOP)).toBe(true);
+      expect(await address(page)).toBe("/razrabotka/#ai");
       expect(await currentLinks(page)).toEqual(["01 Разработка"]);
+    });
+  });
+
+  it("адрес /razrabotka/#ai остаётся, пока читатель в главе, и сменяется при уходе из неё", async () => {
+    await withPage(desktop, "/razrabotka/#ai", async (page) => {
+      await page.waitForLoadState("load");
+      await bookSettled(page);
+      await page.evaluate(() => scrollBy({ top: 200, behavior: "instant" }));
+      await bookSettled(page);
+      await waitForChapter(page, "razrabotka");
+      expect(await address(page)).toBe("/razrabotka/#ai");
+      await page.evaluate(() =>
+        document.querySelector('#book .page[data-chapter="proekty"]')!.scrollIntoView({ behavior: "instant" }),
+      );
+      await waitForChapter(page, "proekty");
+      await addressIs(page, "/proekty/");
+    });
+  });
+
+  it("назад к записи /razrabotka/#ai возвращает адрес с #ai и раздел AI вверху окна", async () => {
+    await withPage(desktop, "/razrabotka/#ai", async (page) => {
+      await page.waitForLoadState("load");
+      await bookSettled(page);
+      await page.locator(".chapters a", { hasText: "02 Проекты" }).click();
+      await addressIs(page, "/proekty/");
+      await waitForChapter(page, "proekty");
+      await page.waitForFunction(
+        () => {
+          const scrollPadding = parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop) || 0;
+          const opener = document.querySelector('#book .page[data-chapter="proekty"]')!;
+          return Math.abs(opener.getBoundingClientRect().top - scrollPadding) < 2;
+        },
+        null,
+        { timeout: 5000 },
+      );
+      await page.goBack();
+      await addressIs(page, "/razrabotka/#ai");
+      await page.waitForFunction(AI_AT_TOP, null, { timeout: 5000 });
+      await waitForChapter(page, "razrabotka");
+      await bookSettled(page);
+      expect(await address(page)).toBe("/razrabotka/#ai");
     });
   });
 });
