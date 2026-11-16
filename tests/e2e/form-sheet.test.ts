@@ -34,3 +34,21 @@ describe.each(phones)("окно формы на %s", (_name, viewport) => {
     });
   });
 });
+
+describe.each(phones)("кнопка «Закрыть» окна формы на %s", (_name, viewport) => {
+  it.each(sheets)("%s: область касания не меньше 44×44, граница видна", async (_form, path, id) => {
+    await withPage(viewport, path, async (page) => {
+      await page.waitForSelector(`dialog#${id}[open]`, { timeout: 10000 });
+      const close = await page.evaluate((dialogId) => {
+        const button = document.querySelector<HTMLElement>(`#${dialogId} .sheet__close`)!;
+        const box = button.getBoundingClientRect();
+        const style = getComputedStyle(button);
+        return { width: box.width, height: box.height, borderWidth: parseFloat(style.borderTopWidth), borderStyle: style.borderTopStyle };
+      }, id);
+      expect(close.width).toBeGreaterThanOrEqual(44);
+      expect(close.height).toBeGreaterThanOrEqual(44);
+      expect(close.borderWidth).toBeGreaterThanOrEqual(1);
+      expect(close.borderStyle).toBe("solid");
+    });
+  });
+});
