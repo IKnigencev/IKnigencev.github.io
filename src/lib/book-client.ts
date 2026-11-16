@@ -36,6 +36,7 @@ const WHEEL_MIN_DELTA = 8;
 const SWIPE_MIN_DISTANCE = 40;
 const CHAPTER_IDS: string[] = chapters.map((c) => c.id);
 const PORTRAIT_QUERY = "(max-width: 720px)";
+const PAGE_FLIP_CLASSES = ["stf__item", "--left", "--right", "--soft", "--hard", "--simple"];
 const LANDSCAPE_PAGE = { width: 440, height: 616 };
 const PORTRAIT_PAGE = { width: 360, height: 600 };
 
@@ -145,6 +146,18 @@ export function initBook(): void {
     return exact >= 0 ? exact : Math.max(layout.sourceOf.indexOf(source), 0);
   };
   for (const page of book.querySelectorAll<HTMLElement>(".page")) if (!pages.includes(page)) page.remove();
+  const restoreSourcePages = () => {
+    const sources = layouts.landscape().pages;
+    for (const page of sources) {
+      page.classList.remove(...PAGE_FLIP_CLASSES);
+      page.removeAttribute("style");
+    }
+    book.classList.remove("stf__parent", "is-closed-front", "is-closed-back");
+    book.removeAttribute("style");
+    book.replaceChildren(...sources);
+    numberPages(sources);
+    return sources;
+  };
   let flip: PageFlip;
   try {
     flip = new PageFlip(book, {
@@ -169,6 +182,7 @@ export function initBook(): void {
     allowProgrammaticBackFlips(flip);
     ignoreClicksWithoutDrag(flip);
   } catch {
+    restoreSourcePages();
     fallBackToColumns(root);
     return;
   }

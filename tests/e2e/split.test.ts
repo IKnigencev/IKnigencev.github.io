@@ -79,3 +79,21 @@ describe("деление страниц по меткам", () => {
     });
   }
 });
+
+describe("запасная колонка", () => {
+  const failingFlip = `(() => {
+    const insert = Element.prototype.insertAdjacentHTML;
+    Element.prototype.insertAdjacentHTML = function (position, html) {
+      if (String(html).includes("stf__")) throw new Error("page-flip недоступен");
+      return insert.call(this, position, html);
+    };
+  })();`;
+
+  it("если книгу не удалось создать в портрете, колонка содержит все исходные страницы", async () => {
+    const source = await sourcePages();
+    await withPage({ width: 390, height: 844 }, "/", async (page) => {
+      await page.waitForFunction(() => !document.documentElement.classList.contains("book-on"), null, { timeout: 5000 });
+      expect(await shapes(page, true)).toEqual(source);
+    }, { initScript: failingFlip });
+  });
+});
