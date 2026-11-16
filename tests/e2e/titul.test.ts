@@ -67,3 +67,39 @@ describe("адреса на титуле", () => {
     });
   }
 });
+
+describe("кнопки титула", () => {
+  for (const screen of screens) {
+    it(`«Позвать в проект» и «Познакомиться» открывают формы и не скрываются на ${screen.width}x${screen.height}`, async () => {
+      await withPage(screen, "/", async (page) => {
+        await bookSettled(page);
+        await openBook(page);
+        const result = await page.evaluate(() => {
+          const actions = document.querySelector<HTMLElement>('.page[data-chapter="titul"] .actions')!;
+          const buttons = [...actions.querySelectorAll<HTMLElement>("button.btn")];
+          return {
+            hasFit: actions.hasAttribute("data-fit"),
+            buttons: buttons.map((b) => ({
+              text: b.textContent?.trim(),
+              dialog: b.dataset.dialog,
+              topic: b.dataset.topic,
+              track: Boolean(b.dataset.track),
+              violet: b.classList.contains("btn--violet"),
+              light: b.classList.contains("btn--light"),
+              shown: b.getBoundingClientRect().height >= 44,
+            })),
+          };
+        });
+        expect(result.hasFit).toBe(false);
+        expect(result.buttons).toEqual([
+          { text: "Позвать в проект", dialog: "request", topic: "razrabotka", track: true, violet: true, light: false, shown: true },
+          { text: "Познакомиться", dialog: "meeting", topic: undefined, track: true, violet: false, light: true, shown: true },
+        ]);
+        const links = await page.locator('.page[data-chapter="titul"] .contact-links a').evaluateAll((as) =>
+          as.map((a) => (a as HTMLElement).dataset.track),
+        );
+        expect(links).toEqual(["tg-click-home", "email-click-home"]);
+      });
+    });
+  }
+});

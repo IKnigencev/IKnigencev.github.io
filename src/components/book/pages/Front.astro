@@ -4,7 +4,6 @@ import { contacts } from "../../../data/contacts";
 import { chapters } from "../../../data/chapters";
 import type { BookEntry } from "../../../lib/book";
 import { loadNotes, SHOW_DRAFTS } from "../../../lib/content";
-import { telegramLink } from "../../../lib/forms";
 import { plural, published } from "../../../lib/notes";
 
 interface Props {
@@ -60,14 +59,16 @@ const lastChapter = chapters[chapters.length - 1];
       ))
     }
   </ol>
-  <p class="actions" data-fit="6">
-    {hasResume && <a class="btn" href="/resume.pdf" data-track="resume-pdf-titul">Резюме в PDF</a>}
-    <a class="btn btn--quiet" href={telegramLink("Здравствуйте, Иван. ")} data-track="tg-click-home">Telegram</a>
-    <a class="btn btn--quiet" href={`mailto:${contacts.email}`}>Email</a>
+  <p class="actions">
+    <button type="button" class="btn btn--violet" data-dialog="request" data-topic="razrabotka" data-track="request-click-home">
+      Позвать в проект
+    </button>
+    <button type="button" class="btn btn--light" data-dialog="meeting" data-track="meeting-click-home">Познакомиться</button>
+    {hasResume && <a class="btn btn--quiet" href="/resume.pdf" data-track="resume-pdf-titul">Резюме в PDF</a>}
   </p>
   <p class="contact-links">
-    <a href={contacts.telegramUrl}>{contacts.telegram}</a>
-    <a href={`mailto:${contacts.email}`}>{contacts.email}</a>
+    <a href={contacts.telegramUrl} data-track="tg-click-home">{contacts.telegram}</a>
+    <a href={`mailto:${contacts.email}`} data-track="email-click-home">{contacts.email}</a>
   </p>
   <p class="folio"><span>Челябинск</span></p>
 </BookPage>
