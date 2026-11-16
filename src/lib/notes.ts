@@ -83,7 +83,7 @@ export function bookNotesLayout<T extends NoteMeta>(notes: T[], max = BOOK_NOTES
   if (!fresh) return { view: "empty", rubrics: rubricCounts(notes) };
   if (rest.length === 0) return { view: "one", note: fresh, rubrics: rubricCounts(notes) };
   const aside = rest.flatMap((note) => (note.margin?.length ? [{ note, margin: note.margin[0] }] : []))[0] ?? null;
-  return { view: "list", toc: notes.slice(0, max), fresh, aside };
+  return { view: "list", toc: rest.slice(0, max), fresh, aside };
 }
 
 function rubricCounts(notes: NoteMeta[]): RubricCount[] {

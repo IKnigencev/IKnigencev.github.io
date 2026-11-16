@@ -191,16 +191,16 @@ describe("bookNotesLayout", () => {
     const layout = bookNotesLayout(many.slice(0, 3));
     expect(layout.view).toBe("list");
     if (layout.view !== "list") return;
-    expect(layout.toc.map((n) => n.slug)).toEqual(["n0", "n1", "n2"]);
+    expect(layout.toc.map((n) => n.slug)).toEqual(["n1", "n2"]);
     expect(layout.fresh.slug).toBe("n0");
     expect(layout.aside).toEqual({ note: many[1], margin: "поле 1" });
   });
 
-  it("показывает в оглавлении не больше пяти заметок", () => {
+  it("показывает в оглавлении не больше пяти заметок и не повторяет свежую главу", () => {
     const layout = bookNotesLayout(many);
     expect(layout.view).toBe("list");
     if (layout.view !== "list") return;
-    expect(layout.toc.map((n) => n.slug)).toEqual(["n0", "n1", "n2", "n3", "n4"]);
+    expect(layout.toc.map((n) => n.slug)).toEqual(["n1", "n2", "n3", "n4", "n5"]);
   });
 
   it("пропускает заметки без полей и не выводит врезку, если полей нет", () => {
