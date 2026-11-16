@@ -98,3 +98,22 @@ describe.each([
     });
   });
 });
+
+describe.each([
+  ["390x844", phone],
+  ["360x640", { width: 360, height: 640 }],
+  ["768x1024", { width: 768, height: 1024 }],
+])("блоки кода на %s", (_name, viewport) => {
+  it("переносятся по ширине и не прокручиваются по горизонтали", async () => {
+    await withPage(viewport, NOTE, async (page) => {
+      const blocks = await page.evaluate(() =>
+        [...document.querySelectorAll<HTMLElement>(".note__text pre")].map((pre) => {
+          const style = getComputedStyle(pre);
+          return { wrap: style.whiteSpace, scroll: pre.scrollWidth, client: pre.clientWidth };
+        }),
+      );
+      expect(blocks.length).toBeGreaterThan(0);
+      expect(blocks.filter((b) => b.wrap !== "pre-wrap" || b.scroll > b.client)).toEqual([]);
+    });
+  });
+});
