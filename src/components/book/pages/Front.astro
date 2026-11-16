@@ -19,12 +19,6 @@ const lastDate = notes[0]?.date;
 const dateLabel = lastDate?.toLocaleDateString("ru-RU", { day: "numeric", month: "long", year: "numeric" });
 
 const lastChapter = chapters[chapters.length - 1];
-const routes = [
-  { text: "нанять или позвать в проект", href: "/razrabotka/", go: "razrabotka", chapter: "razrabotka" },
-  { text: "настроить агентов под себя", href: "/razrabotka/#ai", chapter: "ai" },
-  { text: "поговорить о себе", href: "/psihologiya/", go: "psihologiya", chapter: "psihologiya" },
-  { text: "просто почитать", href: "/zametki/", go: "zametki", chapter: "zametki" },
-];
 ---
 
 <BookPage chapter="oblozhka" side="left" kind="endpaper">
@@ -32,58 +26,30 @@ const routes = [
   <p class="t">2026</p>
 </BookPage>
 
-<BookPage chapter="titul" side="right">
+<BookPage chapter="titul" side="right" id="oglavlenie">
   <h2>Иван Книженцев</h2>
   <p>
     Senior backend-разработчик на Ruby и Go. Четыре года коммерческой разработки: финтех, высоконагруженные сервисы,
     техлидство.
   </p>
-  <ul class="facts">
-    <li><span>операций в сутки через антифрод Umbrellio</span><b>2M+</b></li>
-    <li><span>задержка скоринга, p99</span><b>&lt; 50 мс</b></li>
-    <li><span>техлид группы</span><b>3–5 человек</b></li>
-  </ul>
   <p class="org">Umbrellio · Билайн (Callibri) · УрФУ</p>
-  <p class="actions">
-    {hasResume && <a class="btn" href="/resume.pdf" data-track="resume-pdf-titul">Резюме в PDF</a>}
-    <a class="btn btn--quiet" href={telegramLink("Здравствуйте, Иван. ")} data-track="tg-click-home">Telegram</a>
-    <a class="btn btn--quiet" href={`mailto:${contacts.email}`}>Email</a>
-  </p>
-  <p class="folio"><span>Челябинск</span></p>
-</BookPage>
-
-<BookPage chapter="oglavlenie" side="left" id="oglavlenie">
-  <p class="kicker">Оглавление</p>
-  <ol class="toc">
+  <p class="kicker titul__toc-title">Оглавление</p>
+  <ol class="toc toc--titul">
     {
-      chapters.slice(0, 2).map((c) => (
+      chapters.map((c) => (
         <li>
           <a href={c.href} data-go={c.id} data-track={`toc-${c.id}`}>
             <span class="t">{c.title}</span>
             <span class="num">{String(c.n).padStart(2, "0")}</span>
-            <small>{c.promise}</small>
+            <small data-fit={5 - c.n}>{c.promise}</small>
           </a>
           {c.id === "razrabotka" && (
-            <a class="toc__sub" href="/razrabotka/#ai" data-track="toc-ai">
+            <a class="toc__sub" href="/razrabotka/#ai" data-track="toc-ai" data-fit="7">
               AI-агенты для разработчика и команды
             </a>
           )}
-        </li>
-      ))
-    }
-  </ol>
-  <div data-split></div>
-  <ol class="toc" start={chapters[2].n}>
-    {
-      chapters.slice(2).map((c) => (
-        <li>
-          <a href={c.href} data-go={c.id} data-track={`toc-${c.id}`}>
-            <span class="t">{c.title}</span>
-            <span class="num">{String(c.n).padStart(2, "0")}</span>
-            <small>{c.promise}</small>
-          </a>
           {c.id === lastChapter.id && lastDate && (
-            <p class="toc__meta">
+            <p class="toc__meta" data-fit="0">
               {plural(notes.length, ["глава", "главы", "глав"])}, последняя{" "}
               <time datetime={lastDate.toISOString()} data-relative-date>
                 {dateLabel}
@@ -94,26 +60,12 @@ const routes = [
       ))
     }
   </ol>
-</BookPage>
-
-<BookPage chapter="oglavlenie" side="right">
-  <h2 class="section-title">Вы здесь, чтобы…</h2>
-  <ul class="routes">
-    {
-      routes.map((r) => (
-        <li>
-          <a href={r.href} data-go={r.go} data-track={`route-${r.chapter}`}>
-            {r.text}
-          </a>
-        </li>
-      ))
-    }
-  </ul>
-  <p class="actions">
-    <button type="button" class="btn btn--violet" data-dialog="request" data-topic="partnerstvo" data-track="route-kontakty">
-      Написать
-    </button>
+  <p class="actions" data-fit="6">
+    {hasResume && <a class="btn" href="/resume.pdf" data-track="resume-pdf-titul">Резюме в PDF</a>}
+    <a class="btn btn--quiet" href={telegramLink("Здравствуйте, Иван. ")} data-track="tg-click-home">Telegram</a>
+    <a class="btn btn--quiet" href={`mailto:${contacts.email}`}>Email</a>
   </p>
+  <p class="folio"><span>Челябинск</span></p>
 </BookPage>
 
 <script>

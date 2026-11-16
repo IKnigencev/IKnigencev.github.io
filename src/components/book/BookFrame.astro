@@ -1,6 +1,8 @@
 ---
 import "page-flip/src/Style/stPageFlip.css";
 import "../../styles/book.css";
+import "../../styles/intro.css";
+import "../../styles/variants.css";
 import { PAGE_TAG, chapterLabel, type BookEntry } from "../../lib/book";
 
 interface Props {
@@ -48,14 +50,20 @@ const startChapter = pageChapters[startIndex] ?? "oblozhka";
 
 <script>
   import { initBook } from "../../lib/book-client";
+  import { initIntro } from "../../lib/intro";
+  import { initVariants } from "../../lib/variants";
   import { initDialogs } from "../../lib/dialogs";
   import { fitOptionalBlocks } from "../../lib/fit-pages";
 
   initDialogs();
+  initIntro();
+  initVariants();
   initBook();
   const book = document.getElementById("book");
   if (book) {
     fitOptionalBlocks(book);
+    const intro = document.querySelector<HTMLElement>(".intro");
+    if (intro) fitOptionalBlocks(intro);
     document.addEventListener("book-pages", () => fitOptionalBlocks(book));
   }
 </script>
