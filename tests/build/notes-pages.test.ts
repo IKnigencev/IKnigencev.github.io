@@ -115,3 +115,12 @@ describe.skipIf(showDrafts)("шапка на странице заметки", (
     expect(current).toEqual(["zametki"]);
   });
 });
+
+describe.skipIf(showDrafts)("конец заметки", () => {
+  it("ведёт обратно в оглавление заметок ссылкой «Все заметки»", () => {
+    for (const note of published(notesFromDisk())) {
+      const end = page(`zametki/${note.slug}/index.html`).split('class="note__end')[1] ?? "";
+      expect(end, note.slug).toMatch(/<a[^>]*href="\/zametki\/"[^>]*>\s*Все заметки/);
+    }
+  });
+});

@@ -100,7 +100,9 @@ const jsonLd = { "@context": "https://schema.org", "@graph": [posting, breadcrum
         </p>
         <a class="button" href={cta.href} data-track={`cta-${note.rubric}`}>{cta.label} <Arrow /></a>
       </aside>
-      <p class="ui muted"><a class="tap-target" href="/rss.xml">Подписаться через RSS</a></p>
+      <p class="ui muted">
+        <a class="tap-target" href="/zametki/">Все заметки</a> · <a class="tap-target" href="/rss.xml">Подписаться через RSS</a>
+      </p>
     </footer>
   </article>
 </Base>
