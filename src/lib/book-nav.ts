@@ -2,6 +2,7 @@ import { activeChapters, chapterLabel, chapterPath, chapterTitle, ENTRY_PATH, en
 import { markChapterSeen, track, trackChapterView } from "./analytics";
 import { chapters } from "../data/chapters";
 import { introPageTop, scrollToIntroPage } from "./intro";
+import { finishBook, rememberChapter, showBookmark } from "./bookmark";
 
 const ENTRY_PATHS = Object.values(ENTRY_PATH);
 const CHAPTER_IDS: string[] = chapters.map((c) => c.id);
@@ -161,6 +162,7 @@ export function initBookNav(): void {
   const showChapter = (chapter: string) => {
     if (chapter === current) return;
     current = chapter;
+    rememberChapter(chapter);
     markChapters(chapter);
     const address = addressInChapter(chapter, location.pathname, location.hash);
     if (location.pathname + location.hash !== address) history.replaceState(history.state, "", address);
@@ -183,6 +185,8 @@ export function initBookNav(): void {
     if (!ended && isShown(pages[pages.length - 1])) {
       ended = true;
       track("book-end");
+      finishBook();
+      document.documentElement.dataset.readEnd = "";
     }
   };
 
@@ -239,6 +243,7 @@ export function initBookNav(): void {
 
   if (pages[0].classList.contains("cover")) followPointerOnCover(pages[0]);
 
+  showBookmark();
   const startPage = entryPage();
   scrollToEntryWhileLayoutSettles(startPage);
   pinned = startPage ? chapterOf(startPage) : null;

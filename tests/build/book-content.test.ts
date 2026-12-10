@@ -171,4 +171,16 @@ describe("плотная раскладка книги", () => {
     expect(proekty).toContain("Telegram-бота");
     expect(proekty).not.toContain("рилс");
   });
+
+  it("обложка без лишних строк, статус и закладка на титуле", () => {
+    const cover = pageBlocks("oblozhka").join("");
+    expect(cover).not.toContain("cover__role");
+    expect(cover).not.toContain("Готов к новым проектам");
+    expect(cover).not.toContain("continue-book");
+    const titul = pageBlocks("titul").join("");
+    expect(titul).toContain("Готов к новым проектам — выхожу в течение недели");
+    expect(titul).not.toMatch(/в течение недели[^<]*\d/);
+    expect(titul).toMatch(/<a class="continue-book" href="#" data-fit="2" hidden>/);
+    expect(html).toContain('class="read-end"');
+  });
 });

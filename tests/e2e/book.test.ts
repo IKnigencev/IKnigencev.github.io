@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { bookSettled, scrollToPage, withPage } from "./setup";
+import { bookSettled, openBook, scrollToPage, waitForChapter, withPage } from "./setup";
 
 const desktop = { width: 1440, height: 900 };
 const phone = { width: 375, height: 667 };
@@ -170,4 +170,46 @@ describe("задний форзац", () => {
       });
     });
   }
+});
+
+describe("закладка и дочитывание", () => {
+  it("закладка на титуле продолжает чтение с прошлой главы", async () => {
+    await withPage(
+      desktop,
+      "/",
+      async (page) => {
+        await bookSettled(page);
+        await openBook(page);
+        const bookmark = page.locator(".continue-book");
+        await expect(bookmark.isVisible()).resolves.toBe(true);
+        expect(await bookmark.innerText()).toContain("Продолжить с главы 4");
+        await bookmark.click();
+        await waitForChapter(page, "zametki");
+        expect(page.url()).toContain("/zametki/");
+      },
+      { initScript: `localStorage.setItem("book-chapter", "zametki");` },
+    );
+  });
+
+  it("без закладки прошлого чтения титул остаётся чистым", async () => {
+    await withPage(desktop, "/", async (page) => {
+      await bookSettled(page);
+      await openBook(page);
+      await expect(page.locator(".continue-book").isVisible()).resolves.toBe(false);
+    });
+  });
+
+  it("дочитывание открывает строку на последней странице", async () => {
+    await withPage(
+      desktop,
+      "/",
+      async (page) => {
+        await bookSettled(page);
+        await page.evaluate(() => scrollTo(0, document.documentElement.scrollHeight));
+        await page.waitForFunction(() => "readEnd" in document.documentElement.dataset);
+        expect(await page.locator(".read-end").innerText()).toContain("дочитали");
+      },
+      { reducedMotion: "reduce" },
+    );
+  });
 });

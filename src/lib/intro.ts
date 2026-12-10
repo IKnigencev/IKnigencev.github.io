@@ -2,7 +2,7 @@ const OPEN_START = 0.02;
 const OPEN_END = 0.85;
 const TURN_END = 0.65;
 const SETTLE_START = 0.55;
-const FOLLOW = 0.075;
+const FOLLOW = 0.05;
 const PHONE_QUERY = "(max-width: 720px)";
 const LOW_LANDSCAPE_QUERY = "(orientation: landscape) and (max-height: 500px)";
 
