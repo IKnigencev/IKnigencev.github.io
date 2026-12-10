@@ -13,18 +13,37 @@ const { start } = Astro.props;
 
 <BookPage chapter="proekty" side="left" opener>
   <ChapterTitle chapter="proekty" start={start}>Проекты</ChapterTitle>
-  <p>То, что строю сам, и продукты, в которых участвовал.</p>
-  <h2 class="section-title">Заначка</h2>
-  <p class="lead">Заначка — хранилище всего, что сохраняешь, «второй мозг». Начинается с Telegram-бота.</p>
+  <p>Продукты, в которых я участвовал, и то, что строю сам.</p>
+  <h2 class="section-title">GGSEL</h2>
+  <p class="lead">Маркетплейс цифровых товаров на Ruby и Go: 7M+ активных пользователей в месяц, около 10 платёжных интеграций.</p>
 </BookPage>
 
 <BookPage chapter="proekty" side="right">
-  <p class="kicker">Заначка</p>
+  <section data-projects>
+    <p class="kicker">GGSEL</p>
+    <h3>Что сделано</h3>
+    <ul class="list">
+      <li>премодерация товаров перед публикацией на витрине;</li>
+      <li>система рекламных ставок, где продавцы продвигают товары на выбранные даты;</li>
+      <li>аналитика на ClickHouse;</li>
+      <li>стандарты разработки для команды: код-стайл, линтеры, строгий CI, работа с производительностью;</li>
+      <li>проработка проектов разного масштаба и собственные продуктовые предложения.</li>
+    </ul>
+  </section>
+</BookPage>
+
+<BookPage chapter="proekty" side="left">
+  <h2 class="section-title">Заначка</h2>
+  <p class="lead">Заначка — хранилище всего, что сохраняешь, «второй мозг». Начинается с Telegram-бота.</p>
   <p>
     Заначка разбирает сохранённое с помощью AI и помогает его запомнить через интервальные повторения: короткие вопросы
     приходят тогда, когда материал начинает забываться.
   </p>
   <p>Позже к боту добавятся другие мессенджеры и веб-интерфейс.</p>
+</BookPage>
+
+<BookPage chapter="proekty" side="right">
+  <p class="kicker">Заначка</p>
   <ul class="facts">
     <li><span>Статус</span><b>в разработке</b></li>
   </ul>
@@ -34,31 +53,4 @@ const { start } = Astro.props;
       Написать о проекте
     </a>
   </p>
-</BookPage>
-
-<BookPage chapter="proekty" side="left">
-  <section data-projects>
-    <h2>GGSEL</h2>
-    <p>Маркетплейс цифровых товаров, Ruby и Go.</p>
-    <h3>Что сделано</h3>
-    <ul class="list">
-      <li>премодерация товаров перед публикацией на витрине;</li>
-      <li>система рекламных ставок, где продавцы продвигают товары на выбранные даты;</li>
-    </ul>
-  </section>
-</BookPage>
-
-<BookPage chapter="proekty" side="right">
-  <section data-projects>
-    <p class="kicker">GGSEL</p>
-    <ul class="list">
-      <li>аналитика на ClickHouse;</li>
-      <li>стандарты разработки для команды: код-стайл, линтеры, строгий CI, работа с производительностью;</li>
-      <li>проработка проектов разного масштаба и собственные продуктовые предложения.</li>
-    </ul>
-    <ul class="facts">
-      <li><span>MAU</span><b>7M+</b></li>
-      <li><span>интеграций с платёжными системами</span><b>около 10</b></li>
-    </ul>
-  </section>
 </BookPage>
