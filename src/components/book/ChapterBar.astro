@@ -29,6 +29,7 @@ const hasResume = existsSync(join(process.cwd(), "public", "resume.pdf"));
   </nav>
   <div class="bar__actions">
     <span class="bar__rule" aria-hidden="true"></span>
+    <a class="bar__action bar__continue" href="#" hidden></a>
     {hasResume && <a class="bar__action" href="/resume.pdf" data-track="resume-pdf-header">Резюме</a>}
     <a class="bar__action bar__write" href={telegramLink("Здравствуйте, Иван. ")} data-track="tg-click-header">Написать</a>
   </div>
@@ -121,9 +122,27 @@ const hasResume = existsSync(join(process.cwd(), "public", "resume.pdf"));
     color: var(--muted-dark);
   }
 
+  .bar__action[hidden] {
+    display: none;
+  }
+
   .bar__write {
     color: var(--accent);
     border: 1px solid var(--accent);
+  }
+
+  .bar__continue::before {
+    content: "";
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--emerald);
+  }
+
+  @media (max-width: 1024px) {
+    .bar__continue {
+      display: none;
+    }
   }
 
   .bar__write:hover {

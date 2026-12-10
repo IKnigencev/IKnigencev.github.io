@@ -729,21 +729,12 @@
   background: var(--emerald);
 }
 
-.page .ready {
-  font-style: italic;
-  color: var(--muted);
-}
-
-.page .continue-book {
-  align-self: flex-start;
-  font-family: var(--font-head);
-  font-weight: 500;
-  text-decoration: underline;
-  text-underline-offset: 0.35em;
-}
-
-.page .continue-book[hidden] {
-  display: none;
+.page .logo {
+  width: 1.15em;
+  height: 1.15em;
+  border-radius: 4px;
+  vertical-align: -0.22em;
+  margin-right: 0.4em;
 }
 
 .page .read-end {
@@ -759,6 +750,17 @@
 :root[data-read-end] .page .read-end {
   visibility: visible;
   opacity: 1;
+}
+
+.page .read-end button {
+  font: inherit;
+  color: inherit;
+  background: none;
+  border: 0;
+  padding: 0;
+  cursor: pointer;
+  text-decoration: underline;
+  text-underline-offset: 0.3em;
 }
 
 .page .cover__name {

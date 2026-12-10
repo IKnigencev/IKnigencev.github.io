@@ -17,7 +17,7 @@ export function finishBook(): void {
 }
 
 export function showBookmark(): void {
-  const el = document.querySelector<HTMLAnchorElement>(".continue-book");
+  const el = document.querySelector<HTMLAnchorElement>(".bar__continue");
   if (!el) return;
   let saved: string | null = null;
   try {
@@ -28,5 +28,5 @@ export function showBookmark(): void {
   el.hidden = false;
   el.dataset.go = chapter.id;
   el.href = chapterPath(chapter.id);
-  el.textContent = `Продолжить с главы ${chapter.n} — «${chapter.title}»`;
+  el.textContent = `Продолжить с главы ${chapter.n}`;
 }

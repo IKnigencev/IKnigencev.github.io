@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { bookSettled, openBook, scrollToPage, waitForChapter, withPage } from "./setup";
+import { bookSettled, scrollToPage, waitForChapter, withPage } from "./setup";
 
 const desktop = { width: 1440, height: 900 };
 const phone = { width: 375, height: 667 };
@@ -173,14 +173,13 @@ describe("задний форзац", () => {
 });
 
 describe("закладка и дочитывание", () => {
-  it("закладка на титуле продолжает чтение с прошлой главы", async () => {
+  it("закладка в шапке продолжает чтение с прошлой главы", async () => {
     await withPage(
       desktop,
       "/",
       async (page) => {
         await bookSettled(page);
-        await openBook(page);
-        const bookmark = page.locator(".continue-book");
+        const bookmark = page.locator(".bar__continue");
         await expect(bookmark.isVisible()).resolves.toBe(true);
         expect(await bookmark.innerText()).toContain("Продолжить с главы 4");
         await bookmark.click();
@@ -191,11 +190,10 @@ describe("закладка и дочитывание", () => {
     );
   });
 
-  it("без закладки прошлого чтения титул остаётся чистым", async () => {
+  it("без закладки прошлого чтения шапка остаётся чистой", async () => {
     await withPage(desktop, "/", async (page) => {
       await bookSettled(page);
-      await openBook(page);
-      await expect(page.locator(".continue-book").isVisible()).resolves.toBe(false);
+      await expect(page.locator(".bar__continue").isVisible()).resolves.toBe(false);
     });
   });
 
@@ -205,7 +203,9 @@ describe("закладка и дочитывание", () => {
       "/",
       async (page) => {
         await bookSettled(page);
-        await page.evaluate(() => scrollTo(0, document.documentElement.scrollHeight));
+        await page.evaluate(() =>
+          document.querySelector<HTMLElement>('#book .page[data-chapter="konec"]')?.scrollIntoView({ behavior: "instant" }),
+        );
         await page.waitForFunction(() => "readEnd" in document.documentElement.dataset);
         expect(await page.locator(".read-end").innerText()).toContain("дочитали");
       },

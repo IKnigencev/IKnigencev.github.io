@@ -128,7 +128,7 @@ describe("плотная раскладка книги", () => {
   const razrabotka = pageBlocks("razrabotka");
 
   it("держит velocity-проверки в роли Umbrellio, а не в результате кейса", () => {
-    const role = razrabotka.find((block) => block.includes("<h2>Umbrellio</h2>"))!;
+    const role = razrabotka.find((block) => /<h2>(?:<img[^>]*>)?Umbrellio<\/h2>/.test(block))!;
     const result = razrabotka.find((block) => block.includes("<h2>Результат</h2>"))!;
     expect(plain(role)).toMatch(/velocity-проверки на Redis (<|&lt;) 5 мс/);
     expect(plain(result)).not.toContain("velocity");
@@ -172,15 +172,20 @@ describe("плотная раскладка книги", () => {
     expect(proekty).not.toContain("рилс");
   });
 
-  it("обложка без лишних строк, статус и закладка на титуле", () => {
+  it("обложка без лишних строк, статус на титуле, закладка в шапке", () => {
     const cover = pageBlocks("oblozhka").join("");
     expect(cover).not.toContain("cover__role");
     expect(cover).not.toContain("Готов к новым проектам");
-    expect(cover).not.toContain("continue-book");
+    expect(cover).not.toContain("Продолжить с главы");
     const titul = pageBlocks("titul").join("");
     expect(titul).toContain("Готов к новым проектам — выхожу в течение недели");
     expect(titul).not.toMatch(/в течение недели[^<]*\d/);
-    expect(titul).toMatch(/<a class="continue-book" href="#" data-fit="2" hidden>/);
+    expect(titul).not.toContain("continue-book");
+    expect(html).toContain('class="bar__action bar__continue"');
     expect(html).toContain('class="read-end"');
+    const razrabotka = pageBlocks("razrabotka").join("");
+    for (const icon of ["umbrellio", "beeline", "urfu"]) {
+      expect(razrabotka).toContain(`/icons/${icon}.png`);
+    }
   });
 });

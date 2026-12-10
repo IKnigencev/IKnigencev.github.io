@@ -70,7 +70,7 @@ describe("адреса на титуле", () => {
 
 describe("кнопки титула", () => {
   for (const screen of screens) {
-    it(`«Позвать в проект» и «Познакомиться» ведут в Telegram и не скрываются на ${screen.width}x${screen.height}`, async () => {
+    it(`единственная кнопка «Написать в Telegram» ведёт в Telegram и не скрывается на ${screen.width}x${screen.height}`, async () => {
       await withPage(screen, "/", async (page) => {
         await bookSettled(page);
         await openBook(page);
@@ -93,8 +93,7 @@ describe("кнопки титула", () => {
         });
         expect(result.hasFit).toBe(false);
         expect(result.buttons).toEqual([
-          { text: "Позвать в проект", tg: true, track: true, violet: true, light: false, shown: true },
-          { text: "Познакомиться", tg: true, track: true, violet: false, light: true, shown: true },
+          { text: "Написать в Telegram", tg: true, track: true, violet: true, light: false, shown: true },
         ]);
         const links = await page.locator('.page[data-chapter="titul"] .contact-links a').evaluateAll((as) =>
           as.map((a) => (a as HTMLElement).dataset.track),
@@ -105,9 +104,9 @@ describe("кнопки титула", () => {
   }
 });
 
-describe("кнопки титула в момент раскрытия книги", () => {
+describe("кнопка титула в момент раскрытия книги", () => {
   for (const screen of [...screens, { width: 1024, height: 768 }]) {
-    it(`обе кнопки целиком в окне на ${screen.width}x${screen.height}`, async () => {
+    it(`кнопка целиком в окне на ${screen.width}x${screen.height}`, async () => {
       await withPage(screen, "/", async (page) => {
         await bookSettled(page);
         await openBook(page);
@@ -117,7 +116,7 @@ describe("кнопки титула в момент раскрытия книг�
             return { top: r.top, bottom: r.bottom, left: r.left, right: r.right, vw: innerWidth, vh: innerHeight };
           }),
         );
-        expect(boxes).toHaveLength(2);
+        expect(boxes).toHaveLength(1);
         for (const b of boxes) {
           expect(b.top).toBeGreaterThanOrEqual(0);
           expect(b.bottom).toBeLessThanOrEqual(b.vh);

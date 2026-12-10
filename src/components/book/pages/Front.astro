@@ -29,17 +29,14 @@ const lastChapter = chapters[chapters.length - 1];
 <BookPage chapter="titul" side="right" id="oglavlenie">
   <h2>Иван Книженцев</h2>
   <p>
-    Senior backend-разработчик на Ruby и Go. Четыре года коммерческой разработки: финтех, высоконагруженные сервисы,
-    техлидство.
+    Senior backend на Ruby и Go: четыре года в финтехе, высоконагруженные сервисы, техлидство. Готов к новым проектам —
+    выхожу в течение недели.
   </p>
-  <p class="org">Umbrellio · Билайн (Callibri) · УрФУ</p>
-  <p class="ready" data-fit="1">Готов к новым проектам — выхожу в течение недели</p>
-  <a class="continue-book" href="#" data-fit="2" hidden></a>
+  <p class="org" data-fit="0">Umbrellio · Билайн (Callibri) · УрФУ</p>
   <p class="actions titul__actions">
-    <a class="btn btn--violet" href={telegramLink("Здравствуйте, Иван. Хочу позвать вас в проект: ")} data-track="request-click-home">
-      Позвать в проект
+    <a class="btn btn--violet" href={telegramLink("Здравствуйте, Иван. ")} data-track="request-click-home">
+      Написать в Telegram
     </a>
-    <a class="btn btn--light" href={telegramLink("Здравствуйте, Иван. Хочу прийти на встречу-знакомство: ")} data-track="meeting-click-home">Познакомиться</a>
     {hasResume && <a class="btn btn--quiet" href="/resume.pdf" data-track="resume-pdf-titul" data-fit="6">Резюме в PDF</a>}
   </p>
   <p class="contact-links">
