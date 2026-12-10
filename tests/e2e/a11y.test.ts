@@ -73,10 +73,19 @@ describe("размеры для доступности", () => {
     });
   });
 
-  it("public/og.png имеет размер 1200×630", () => {
-    const header = readFileSync("public/og.png");
-    expect(header.subarray(1, 4).toString()).toBe("PNG");
-    expect(header.readUInt32BE(16)).toBe(1200);
-    expect(header.readUInt32BE(20)).toBe(630);
-  });
+  for (const file of [
+    "public/og.png",
+    "public/og/razrabotka.png",
+    "public/og/proekty.png",
+    "public/og/psihologiya.png",
+    "public/og/zametki.png",
+    "public/og/obo-mne.png",
+  ]) {
+    it(`${file} имеет размер 1200×630`, () => {
+      const header = readFileSync(file);
+      expect(header.subarray(1, 4).toString()).toBe("PNG");
+      expect(header.readUInt32BE(16)).toBe(1200);
+      expect(header.readUInt32BE(20)).toBe(630);
+    });
+  }
 });

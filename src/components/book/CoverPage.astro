@@ -33,7 +33,6 @@ const { start } = Astro.props;
       } catch (e) {}
       var q = questions[index];
       document.getElementById("q").textContent = q.text;
-      document.documentElement.dataset.highlight = q.chapter;
       if (firstInSession) (window.__pendingEvents = window.__pendingEvents || []).push("open-q-" + index);
     })();
   </script>

@@ -27,7 +27,7 @@ const posting = {
   dateModified: note.date.toISOString(),
   inLanguage: "ru",
   mainEntityOfPage: url,
-  image: `${SITE_URL}/og.png`,
+  image: `${SITE_URL}/og/zametki.png`,
   author: { "@type": "Person", "@id": PERSON_ID, name: AUTHOR, url: `${SITE_URL}/obo-mne/` },
 };
 
@@ -43,7 +43,7 @@ const breadcrumbs = {
 const jsonLd = { "@context": "https://schema.org", "@graph": [posting, breadcrumbs] };
 ---
 
-<Base title={note.entry.data.seoTitle ?? `${note.title} — ${AUTHOR}`} description={note.description} jsonLd={jsonLd}>
+<Base title={note.entry.data.seoTitle ?? `${note.title} — ${AUTHOR}`} description={note.description} ogImage="/og/zametki.png" jsonLd={jsonLd}>
   <article class="note leaf">
     <header class="note__head">
       <p class="ui muted note__running">Книженцев · <a class="tap-target" href="/zametki/">Заметки</a> · Глава {chapterNumber(note, notes)}</p>

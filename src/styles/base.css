@@ -15,7 +15,7 @@ body {
   background:
     radial-gradient(90% 70% at 50% 40%, var(--night-2), var(--night) 70%),
     var(--night);
-  color: #e9efeb;
+  color: var(--on-night);
   font-family: var(--font-text);
   font-size: var(--step-0);
   line-height: 1.6;
@@ -46,6 +46,19 @@ ol {
   margin: 0 0 var(--space-2);
   max-width: var(--measure);
   text-wrap: pretty;
+}
+
+.page p,
+.page li,
+.leaf p,
+.leaf li {
+  hyphens: auto;
+}
+
+.page .folio,
+.page .colophon,
+.page .contact-links {
+  max-width: none;
 }
 
 img,
@@ -222,17 +235,17 @@ a:hover .arrow,
   @media (prefers-reduced-motion: no-preference) {
     .reading-thread {
       position: fixed;
-      top: 0;
+      top: var(--bar-h, 72px);
       right: 0;
       width: 3px;
-      height: 100dvh;
+      height: calc(100dvh - var(--bar-h, 72px));
       background: var(--violet-ink);
       transform-origin: top;
       scale: 1 0;
       animation: thread-grow linear both;
       animation-timeline: scroll(root block);
       pointer-events: none;
-      z-index: 40;
+      z-index: 15;
     }
 
     @keyframes thread-grow {

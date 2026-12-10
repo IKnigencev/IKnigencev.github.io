@@ -53,6 +53,7 @@
     font-weight: 500;
     letter-spacing: 0.08em;
   }
+  h1 span { white-space: nowrap; }
   p {
     margin-top: 36px;
     font-weight: 600;
@@ -67,8 +68,23 @@
   <span class="spine"></span>
   <div class="in">
     <span class="rule"></span>
-    <h1><small>Иван</small>Книженцев</h1>
-    <p>Senior Backend · Ruby &amp; Go</p>
+    <h1><small id="kicker">Иван</small><span id="title">Книженцев</span></h1>
+    <p id="line">Senior Backend · Ruby &amp; Go</p>
   </div>
+  <script>
+    const q = new URLSearchParams(location.search);
+    document.getElementById("kicker").textContent = q.get("kicker") || "Иван";
+    document.getElementById("line").textContent = q.get("line") || "Senior Backend · Ruby & Go";
+    const title = document.getElementById("title");
+    title.textContent = q.get("title") || "Книженцев";
+    const heading = title.parentElement;
+    const available = heading.clientWidth;
+    let size = 132;
+    heading.style.fontSize = size + "px";
+    while (title.scrollWidth > available && size > 60) {
+      size -= 4;
+      heading.style.fontSize = size + "px";
+    }
+  </script>
 </body>
 </html>

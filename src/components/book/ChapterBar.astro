@@ -52,7 +52,7 @@ const hasResume = existsSync(join(process.cwd(), "public", "resume.pdf"));
     font-family: var(--font-head);
     font-weight: 600;
     letter-spacing: 0.04em;
-    color: #e9efeb;
+    color: var(--on-night);
     text-decoration: none;
   }
 
@@ -78,7 +78,7 @@ const hasResume = existsSync(join(process.cwd(), "public", "resume.pdf"));
     min-height: 44px;
     padding: 0 14px;
     font: 500 14px/1 var(--font-text);
-    color: #93a39a;
+    color: var(--nav-ink);
     text-decoration: none;
     border-radius: 999px;
     white-space: nowrap;
@@ -94,12 +94,12 @@ const hasResume = existsSync(join(process.cwd(), "public", "resume.pdf"));
 
   .chapters a:hover,
   .bar__action:hover {
-    color: #e9efeb;
+    color: var(--on-night);
   }
 
   .chapters a[aria-current="true"] {
-    color: #e9efeb;
-    background: #17221d;
+    color: var(--on-night);
+    background: var(--night-active);
   }
 
   .chapters a[aria-current="true"] i {
@@ -115,7 +115,7 @@ const hasResume = existsSync(join(process.cwd(), "public", "resume.pdf"));
     width: 1px;
     height: 20px;
     margin-inline: 8px;
-    background: #2a3a33;
+    background: var(--hairline);
   }
 
   .bar__action {
@@ -213,8 +213,8 @@ const hasResume = existsSync(join(process.cwd(), "public", "resume.pdf"));
       min-height: 44px;
       padding: 0 12px;
       font: 500 13px/1 var(--font-text);
-      color: #e9efeb;
-      background: #17221d;
+      color: var(--on-night);
+      background: var(--night-active);
       border: 0;
       border-radius: 999px;
       white-space: nowrap;
@@ -256,7 +256,7 @@ const hasResume = existsSync(join(process.cwd(), "public", "resume.pdf"));
       overflow-y: auto;
       overscroll-behavior: contain;
       background: var(--night);
-      border-bottom: 1px solid #2a3a33;
+      border-bottom: 1px solid var(--hairline);
       box-shadow: 0 16px 24px -12px rgb(0 0 0 / 0.6);
     }
 

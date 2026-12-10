@@ -8,6 +8,6 @@ import { ENTRY_PATH } from "../lib/book";
 const { title, description } = ENTRY_META["razrabotka"];
 ---
 
-<Base title={title} description={description} jsonLd={chapterJsonLd(ENTRY_PATH["razrabotka"], "Разработка", description)} book>
+<Base title={title} description={description} ogImage="/og/razrabotka.png" jsonLd={chapterJsonLd(ENTRY_PATH["razrabotka"], "Разработка", description)} book>
   <Book start="razrabotka" />
 </Base>

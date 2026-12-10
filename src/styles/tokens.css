@@ -16,6 +16,10 @@
   --violet-ink: #6551cf;
   --violet-dark: #a99cff;
   --emerald: #3fbf88;
+  --hairline: #2a3a33;
+  --night-active: #17221d;
+  --nav-ink: #93a39a;
+  --on-night: #e9efeb;
   --accent: var(--violet-dark);
   --accent-ink: var(--night);
   --focus: var(--violet-dark);

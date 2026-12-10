@@ -14,7 +14,7 @@ export const ENTRY_META: Record<"home" | "razrabotka" | "proekty" | "psihologiya
   razrabotka: {
     title: "Разработка — Иван Книженцев, backend на Ruby и Go",
     description:
-      "Backend на Ruby и Go для финтеха и высоконагруженных сервисов: платежи, очереди, скоринг. Настраиваю AI-агентов под разработчика. Беру проекты и консультации.",
+      "Backend на Ruby и Go для финтеха и высоконагруженных сервисов: платежи, очереди, скоринг. Настраиваю AI-агентов под разработчика. Беру проекты.",
   },
   proekty: {
     title: "Проекты — Иван Книженцев",
@@ -34,8 +34,6 @@ export const ENTRY_META: Record<"home" | "razrabotka" | "proekty" | "psihologiya
   "obo-mne": {
     title: "Обо мне и контакты — Иван Книженцев",
     description:
-      "Иван Книженцев, backend-разработчик на Ruby и Go из Челябинска. Путь и опыт, Telegram, email и GitHub, форма для связи по проекту или знакомству.",
+      "Иван Книженцев, backend на Ruby и Go из Челябинска. Путь и опыт, проекты и заметки, контакты: Telegram, email и GitHub, ссылка на резюме в PDF.",
   },
 };
-
-export const PSYCHOLOGY_PROGRAM_URL = "";
