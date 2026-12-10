@@ -54,24 +54,6 @@ describe("история браузера и кнопка назад", () => {
     });
   });
 
-  it("«назад» при открытом диалоге закрывает его и показывает книгу по новому адресу", async () => {
-    await withPage(desktop, "/", async (page) => {
-      await bookSettled(page);
-      await page.locator(".chapters a", { hasText: "Проекты" }).click();
-      await waitForChapter(page, "proekty");
-      await page.locator('.bar__actions [data-dialog="request"]').evaluate((el) => (el as HTMLElement).click());
-      await page.waitForSelector("dialog#zayavka[open]");
-      expect(new URL(page.url()).hash).toBe("#zayavka");
-
-      await page.goBack();
-      await page.waitForFunction(() => !document.querySelector("dialog[open]"), null, { timeout: 5000 });
-      await waitForChapter(page, "oblozhka");
-      const url = new URL(page.url());
-      expect(url.pathname + url.hash).toBe("/");
-      expect(await page.locator('.chapters a[aria-current="true"]').count()).toBe(0);
-    });
-  });
-
   it("два быстрых «назад» подряд: книга на главе, соответствующей адресу", async () => {
     await withPage(desktop, "/", async (page) => {
       await bookSettled(page);

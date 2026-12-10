@@ -22,17 +22,17 @@ describe("рамка фокуса", () => {
     });
   });
 
-  it("у ссылки и кнопки рамка фокуса остаётся", async () => {
+  it("у обеих ссылок рамка фокуса остаётся", async () => {
     await withPage(desktop, "/razrabotka/", async (page) => {
       await bookSettled(page);
       await page.keyboard.press("Tab");
       const link = await outlineOfActive(page);
       expect(link.style).toBe("solid");
-      await page.locator('#book [data-dialog="request"]').first().evaluate((el) => (el as HTMLElement).focus());
+      await page.locator('#book a.btn--violet').first().evaluate((el) => (el as HTMLElement).focus());
       await page.keyboard.press("Shift+Tab");
       await page.keyboard.press("Tab");
-      const button = await outlineOfActive(page);
-      expect(button.style).toBe("solid");
+      const second = await outlineOfActive(page);
+      expect(second.style).toBe("solid");
     });
   });
 });

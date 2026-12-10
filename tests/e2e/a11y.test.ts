@@ -73,16 +73,6 @@ describe("размеры для доступности", () => {
     });
   });
 
-  it("после закрытия диалога фокус на книге без рамки", async () => {
-    await withPage({ width: 1440, height: 900 }, "/#zayavka", async (page) => {
-      await page.waitForSelector("dialog[open]");
-      await page.keyboard.press("Escape");
-      await page.waitForFunction(() => document.activeElement?.id === "book");
-      const outline = await page.evaluate(() => getComputedStyle(document.getElementById("book")!).outlineStyle);
-      expect(outline).toBe("none");
-    });
-  });
-
   it("public/og.png имеет размер 1200×630", () => {
     const header = readFileSync("public/og.png");
     expect(header.subarray(1, 4).toString()).toBe("PNG");

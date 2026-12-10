@@ -102,8 +102,8 @@ describe("«Разработка» после перепаковки", () => {
   });
 
   it("зовёт в проект только с опенера, а настроить агентов только в конце блока AI", () => {
-    const withRequest = razrabotka.map((block) => block.includes('data-topic="razrabotka"'));
-    const withAgents = razrabotka.map((block) => block.includes('data-topic="ai"'));
+    const withRequest = razrabotka.map((block) => block.includes('data-track="request-click-razrabotka"'));
+    const withAgents = razrabotka.map((block) => block.includes('data-track="request-click-ai"'));
     expect(withRequest).toEqual(razrabotka.map((_, i) => i === 0));
     expect(withAgents).toEqual(razrabotka.map((_, i) => i === razrabotka.length - 1));
   });

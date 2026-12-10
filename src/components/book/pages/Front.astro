@@ -1,6 +1,7 @@
 ---
 import BookPage from "../BookPage.astro";
 import { contacts } from "../../../data/contacts";
+import { telegramLink } from "../../../lib/telegram";
 import { chapters } from "../../../data/chapters";
 import type { BookEntry } from "../../../lib/book";
 import { loadNotes, SHOW_DRAFTS } from "../../../lib/content";
@@ -33,15 +34,16 @@ const lastChapter = chapters[chapters.length - 1];
   </p>
   <p class="org">Umbrellio · Билайн (Callibri) · УрФУ</p>
   <p class="actions titul__actions">
-    <button type="button" class="btn btn--violet" data-dialog="request" data-topic="razrabotka" data-track="request-click-home">
+    <a class="btn btn--violet" href={telegramLink("Здравствуйте, Иван. Хочу позвать вас в проект: ")} data-track="request-click-home">
       Позвать в проект
-    </button>
-    <button type="button" class="btn btn--light" data-dialog="meeting" data-track="meeting-click-home">Познакомиться</button>
+    </a>
+    <a class="btn btn--light" href={telegramLink("Здравствуйте, Иван. Хочу прийти на встречу-знакомство: ")} data-track="meeting-click-home">Познакомиться</a>
     {hasResume && <a class="btn btn--quiet" href="/resume.pdf" data-track="resume-pdf-titul" data-fit="6">Резюме в PDF</a>}
   </p>
   <p class="contact-links">
     <a href={contacts.telegramUrl} data-track="tg-click-home">{contacts.telegram}</a>
     <a href={`mailto:${contacts.email}`} data-track="email-click-home">{contacts.email}</a>
+    <span>Отвечу в течение двух дней</span>
   </p>
   <p class="kicker titul__toc-title">Оглавление</p>
   <ol class="toc toc--titul">

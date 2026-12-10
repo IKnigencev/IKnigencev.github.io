@@ -3,7 +3,6 @@ type GoatCounter = { count: (event: { path: string; title?: string; event?: bool
 type TrackerGlobal = { goatcounter?: GoatCounter; location?: { pathname: string }; __pendingEvents?: string[] };
 
 const QUIET_CHAPTER = "/psihologiya";
-const QUIET_CHAPTER_EVENTS = new Set(["form-meeting"]);
 
 let queue: string[] = [];
 const seenChapters = new Set<string>();
@@ -11,7 +10,7 @@ const seenChapters = new Set<string>();
 const env = () => globalThis as unknown as TrackerGlobal;
 
 export function isAllowed(name: string, path: string): boolean {
-  return !path.startsWith(QUIET_CHAPTER) || QUIET_CHAPTER_EVENTS.has(name);
+  return !path.startsWith(QUIET_CHAPTER);
 }
 
 export function track(name: string, path: string = env().location?.pathname ?? "/"): void {

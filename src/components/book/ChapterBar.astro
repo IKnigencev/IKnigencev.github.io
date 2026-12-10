@@ -3,6 +3,7 @@ import { existsSync } from "node:fs";
 import { join } from "node:path";
 import { chapters } from "../../data/chapters";
 import { ENTRY_PATH, entryFromPath, type BookEntry } from "../../lib/book";
+import { telegramLink } from "../../lib/telegram";
 
 const isNote = Astro.url.pathname.startsWith(ENTRY_PATH.zametki) && Astro.url.pathname !== ENTRY_PATH.zametki;
 const current = isNote ? "zametki" : entryFromPath(Astro.url.pathname);
@@ -29,7 +30,7 @@ const hasResume = existsSync(join(process.cwd(), "public", "resume.pdf"));
   <div class="bar__actions">
     <span class="bar__rule" aria-hidden="true"></span>
     {hasResume && <a class="bar__action" href="/resume.pdf" data-track="resume-pdf-header">Резюме</a>}
-    <a class="bar__action bar__write" href="/obo-mne/#zayavka" data-dialog="request">Написать</a>
+    <a class="bar__action bar__write" href={telegramLink("Здравствуйте, Иван. ")} data-track="tg-click-header">Написать</a>
   </div>
 </header>
 

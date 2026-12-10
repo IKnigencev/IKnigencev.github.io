@@ -12,6 +12,7 @@ import {
   relatedOther,
   type NoteMeta,
 } from "../../src/lib/notes";
+import { telegramLink } from "../../src/lib/telegram";
 
 const note = (slug: string, date: string, rubric: NoteMeta["rubric"], draft = false): NoteMeta => ({
   slug,
@@ -70,9 +71,15 @@ describe("relatedOther", () => {
 
 describe("ctaFor", () => {
   it("maps rubrics to default actions", () => {
-    expect(ctaFor(a)).toEqual({ label: "Обсудить проект", href: "/razrabotka/#zayavka" });
-    expect(ctaFor(b)).toEqual({ label: "Настроить агентов", href: "/razrabotka/#zayavka" });
-    expect(ctaFor(note("p", "2026-01-01", "psihologiya"))).toEqual({ label: "Познакомиться", href: "/psihologiya/#vstrecha" });
+    expect(ctaFor(a)).toEqual({
+      label: "Обсудить проект",
+      href: telegramLink("Здравствуйте, Иван. Я по поводу работы или проекта: "),
+    });
+    expect(ctaFor(b)).toEqual({ label: "Настроить агентов", href: telegramLink("Здравствуйте, Иван. Хочу настроить агентов: ") });
+    expect(ctaFor(note("p", "2026-01-01", "psihologiya"))).toEqual({
+      label: "Познакомиться",
+      href: telegramLink("Здравствуйте, Иван. Хочу прийти на встречу-знакомство: "),
+    });
     expect(ctaFor(d)).toEqual({ label: "Узнать о Заначке", href: "/proekty/" });
   });
 

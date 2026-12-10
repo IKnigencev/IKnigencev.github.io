@@ -3,12 +3,14 @@ import BookPage from "../BookPage.astro";
 import ChapterTitle from "../ChapterTitle.astro";
 import { PSYCHOLOGY_PROGRAM_URL } from "../../../data/site";
 import type { BookEntry } from "../../../lib/book";
+import { telegramLink } from "../../../lib/telegram";
 
 interface Props {
   start: BookEntry;
 }
 
 const { start } = Astro.props;
+const meetHref = telegramLink("Здравствуйте, Иван. Хочу прийти на встречу-знакомство: ");
 ---
 
 <BookPage chapter="psihologiya" side="left" opener>
@@ -20,8 +22,10 @@ const { start } = Astro.props;
     <li><span>стоимость</span><b>бесплатно</b></li>
   </ul>
   <p class="actions">
-    <button type="button" class="btn btn--violet" data-dialog="meeting">Познакомиться</button>
+    <a class="btn btn--violet" href={meetHref} data-track="tg-click-psihologiya">Познакомиться</a>
   </p>
+  <p>Ни к чему не обязывает: 20 минут по видео, просто обсуждаем ваш запрос. Отвечу в течение двух дней.</p>
+  <p>Если нужна срочная помощь — звоните 112 или на линию экстренной психологической помощи МЧС: +7 495 989-50-50, круглосуточно и бесплатно.</p>
 </BookPage>
 
 <BookPage chapter="psihologiya" side="right">
@@ -41,11 +45,12 @@ const { start } = Astro.props;
 <BookPage chapter="psihologiya" side="left">
   <h2>Как проходит встреча</h2>
   <ol class="list">
-    <li>Вы заполняете короткую анкету.</li>
+    <li>Вы пишете мне в Telegram — достаточно пары слов о том, что беспокоит. Медицинские диагнозы и подробности писать не нужно — обсудим на встрече.</li>
     <li>Созваниваемся по видео на 20 минут.</li>
     <li>Вместе решаем, что дальше.</li>
   </ol>
   <p>Это знакомство и спокойный разговор о вашем запросе.</p>
+  <p>Отменить или перенести встречу можно простым сообщением, без объяснений.</p>
   <h3>Что это не</h3>
   <ul class="list">
     <li>не психотерапия;</li>
@@ -63,10 +68,11 @@ const { start } = Astro.props;
   </ul>
   <h3>Конфиденциальность</h3>
   <p>
-    То, о чём мы говорим, остаётся между нами. Встречу я не записываю. Анкета хранится в Google Таблице, доступ к ней
-    есть только у меня. По вашей просьбе удалю её.
+    То, о чём мы говорим, остаётся между нами. Встречу я не записываю. Переписка живёт в Telegram, отдельно я её не
+    храню и удалю по вашей просьбе. Сообщения проходят через сервисы Telegram и могут храниться за пределами России —
+    подробности в <a href="/privacy/">Политике конфиденциальности</a>.
   </p>
   <p class="actions">
-    <button type="button" class="btn btn--violet" data-dialog="meeting">Познакомиться</button>
+    <a class="btn btn--violet" href={meetHref} data-track="tg-click-psihologiya">Познакомиться</a>
   </p>
 </BookPage>

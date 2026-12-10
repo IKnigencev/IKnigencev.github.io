@@ -243,6 +243,11 @@
   letter-spacing: 0.02em;
 }
 
+.page .contact-links span {
+  align-self: center;
+  color: var(--muted);
+}
+
 .page .contact-links a {
   display: inline-flex;
   align-items: center;

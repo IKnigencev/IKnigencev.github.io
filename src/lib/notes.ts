@@ -1,3 +1,5 @@
+import { telegramLink } from "./telegram";
+
 export type Rubric = "razrabotka" | "ai" | "psihologiya" | "znaniya";
 export type Cta = { label: string; href: string };
 export type NoteMeta = {
@@ -30,9 +32,9 @@ const WORDS_PER_MINUTE = 180;
 const DAY_LABEL_LIMIT = 45;
 
 const DEFAULT_CTA: Record<Rubric, Cta> = {
-  razrabotka: { label: "Обсудить проект", href: "/razrabotka/#zayavka" },
-  ai: { label: "Настроить агентов", href: "/razrabotka/#zayavka" },
-  psihologiya: { label: "Познакомиться", href: "/psihologiya/#vstrecha" },
+  razrabotka: { label: "Обсудить проект", href: telegramLink("Здравствуйте, Иван. Я по поводу работы или проекта: ") },
+  ai: { label: "Настроить агентов", href: telegramLink("Здравствуйте, Иван. Хочу настроить агентов: ") },
+  psihologiya: { label: "Познакомиться", href: telegramLink("Здравствуйте, Иван. Хочу прийти на встречу-знакомство: ") },
   znaniya: { label: "Узнать о Заначке", href: "/proekty/" },
 };
 

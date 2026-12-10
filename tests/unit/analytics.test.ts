@@ -31,9 +31,9 @@ describe("isAllowed", () => {
     expect(isAllowed("tg-click-home", "/")).toBe(true);
   });
 
-  it("allows only form-meeting on the psychology chapter", () => {
-    expect(isAllowed("form-meeting", "/psihologiya/")).toBe(true);
+  it("drops every event on the psychology chapter", () => {
     expect(isAllowed("tg-click-psihologiya", "/psihologiya/")).toBe(false);
+    expect(isAllowed("request-click-home", "/psihologiya/")).toBe(false);
     expect(isAllowed("calendar-open", "/psihologiya")).toBe(false);
   });
 });
@@ -58,8 +58,8 @@ describe("track", () => {
     g.location = { pathname: "/psihologiya/" };
     g.goatcounter = counter;
     track("tg-click-psihologiya");
-    track("form-meeting");
-    expect(sent).toEqual(["form-meeting"]);
+    track("request-click-home");
+    expect(sent).toEqual([]);
   });
 });
 
@@ -83,14 +83,14 @@ describe("bindTrackedClicks", () => {
     listener({ target: { closest: () => trigger } });
   };
 
-  it("evaluates the quiet rule at click time, not at bind time", () => {
+  it("drops every click on the quiet chapter", () => {
     g.goatcounter = counter;
     let listener: (e: unknown) => void = () => {};
     bindTrackedClicks({ addEventListener: (_: string, fn: (e: unknown) => void) => (listener = fn) } as unknown as Document);
     g.location = { pathname: "/psihologiya/" };
     clickTracked(listener, "nav-zametki");
-    clickTracked(listener, "form-meeting");
-    expect(sent).toEqual(["form-meeting"]);
+    clickTracked(listener, "tg-click-psihologiya");
+    expect(sent).toEqual([]);
   });
 
   it("tracks clicks after the visitor leaves the quiet chapter", () => {

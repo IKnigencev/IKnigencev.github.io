@@ -3,7 +3,7 @@ import BookPage from "../BookPage.astro";
 import ChapterTitle from "../ChapterTitle.astro";
 import { contacts } from "../../../data/contacts";
 import type { BookEntry } from "../../../lib/book";
-import { telegramLink } from "../../../lib/forms";
+import { telegramLink } from "../../../lib/telegram";
 
 interface Props {
   start: BookEntry;
@@ -31,9 +31,9 @@ const { start, hasResume } = Astro.props;
   </ol>
   <p class="stack">Стек: Ruby, Ruby on Rails, Go, PostgreSQL, Redis, Kafka, ClickHouse, Elasticsearch</p>
   <p class="actions">
-    <button type="button" class="btn btn--violet" data-dialog="request" data-topic="razrabotka">
+    <a class="btn btn--violet" href={telegramLink("Здравствуйте, Иван. Хочу позвать вас в проект или на интервью: ")} data-track="request-click-razrabotka">
       Позвать в проект или на интервью
-    </button>
+    </a>
     {hasResume && <a class="btn" href="/resume.pdf" data-track="resume-pdf-razrabotka">Резюме в PDF</a>}
     <a class="btn btn--quiet" href={contacts.github}>GitHub</a>
   </p>
@@ -144,11 +144,8 @@ const { start, hasResume } = Astro.props;
   <h3>Для команды</h3>
   <p>Тот же подход можно развернуть на команду: общие правила, общие агенты-ревьюеры, единые шаблоны задач.</p>
   <p class="actions">
-    <button type="button" class="btn btn--violet" data-dialog="request" data-topic="ai">
+    <a class="btn btn--violet" href={telegramLink("Здравствуйте, Иван. Хочу настроить агентов для команды: ")} data-track="request-click-ai">
       Настроить агентов
-    </button>
-    <a class="btn btn--quiet" href={telegramLink("Здравствуйте, Иван. Я по поводу работы или проекта: ")} data-track="tg-click-razrabotka">
-      Telegram
     </a>
   </p>
 </BookPage>

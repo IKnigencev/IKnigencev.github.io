@@ -121,44 +121,26 @@ describe.each([
   });
 });
 
-describe("«Написать» в шапке открывает форму по текущей главе", () => {
-  const openedDialog = (page: Page) => page.evaluate(() => document.querySelector("dialog[open]")?.id ?? null);
+describe("«Написать» в шапке ведёт в Telegram", () => {
+  const tgHref = /^https:\/\/t\.me\/iknigencev\?text=/;
 
-  it("на главе «Психология» открывает форму встречи", async () => {
+  it("одна и та же ссылка на всех главах, включая «Психологию»", async () => {
     await withPage({ width: 1440, height: 900 }, "/", async (page) => {
       await bookSettled(page);
       await openBook(page);
+      const home = await writeLink(page).getAttribute("href");
+      expect(home).toMatch(tgHref);
       await page.evaluate(() =>
         document.querySelector('#book .page[data-chapter="psihologiya"]')!.scrollIntoView({ behavior: "instant" }),
       );
       await waitForChapter(page, "psihologiya");
-      await writeLink(page).click();
-      await page.waitForSelector("dialog[open]");
-      expect(await openedDialog(page)).toBe("vstrecha");
+      expect(await writeLink(page).getAttribute("href")).toBe(home);
     });
   });
 
-  it("на остальных главах открывает общую заявку, после ухода с «Психологии» тоже", async () => {
-    await withPage({ width: 1440, height: 900 }, "/", async (page) => {
-      await bookSettled(page);
-      await openBook(page);
-      await page.evaluate(() =>
-        document.querySelector('#book .page[data-chapter="psihologiya"]')!.scrollIntoView({ behavior: "instant" }),
-      );
-      await waitForChapter(page, "psihologiya");
-      await page.evaluate(() =>
-        document.querySelector('#book .page[data-chapter="razrabotka"]')!.scrollIntoView({ behavior: "instant" }),
-      );
-      await waitForChapter(page, "razrabotka");
-      await writeLink(page).click();
-      await page.waitForSelector("dialog[open]");
-      expect(await openedDialog(page)).toBe("zayavka");
-    });
-  });
-
-  it("на странице заметки ведёт на общую заявку", async () => {
+  it("на странице заметки тоже ведёт в Telegram", async () => {
     await withPage({ width: 1440, height: 900 }, "/zametki/outbox-dvoynye-spisaniya/", async (page) => {
-      expect(await writeLink(page).getAttribute("href")).toBe("/obo-mne/#zayavka");
+      expect(await writeLink(page).getAttribute("href")).toMatch(tgHref);
     });
   });
 });
