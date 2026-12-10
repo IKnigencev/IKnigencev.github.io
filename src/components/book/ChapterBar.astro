@@ -82,7 +82,7 @@ const hasResume = existsSync(join(process.cwd(), "public", "resume.pdf"));
     text-decoration: none;
     border-radius: 999px;
     white-space: nowrap;
-    transition: color 0.25s, background 0.25s;
+    transition: color var(--motion-ui) var(--ease), background var(--motion-ui) var(--ease);
   }
 
   .chapters i {
@@ -229,7 +229,7 @@ const hasResume = existsSync(join(process.cwd(), "public", "resume.pdf"));
       border-right: 1.5px solid currentColor;
       border-bottom: 1.5px solid currentColor;
       transform: rotate(45deg);
-      transition: transform 0.2s;
+      transition: transform var(--motion-ui) var(--ease);
     }
 
     .bar__chapter[aria-expanded="true"]::after {

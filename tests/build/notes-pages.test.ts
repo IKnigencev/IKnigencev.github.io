@@ -117,6 +117,12 @@ describe.skipIf(showDrafts)("шапка на странице заметки", (
   });
 });
 
+describe("типографика заметок", () => {
+  it("склеивает предлоги неразрывным пробелом в свёрстанном тексте", () => {
+    expect(page("zametki/outbox-dvoynye-spisaniya/index.html")).toContain("в ");
+  });
+});
+
 describe.skipIf(showDrafts)("конец заметки", () => {
   it("ведёт обратно в оглавление заметок ссылкой «Все заметки»", () => {
     for (const note of published(notesFromDisk())) {
