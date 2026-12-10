@@ -8,6 +8,7 @@ export type NoteMeta = {
   date: Date;
   rubric: Rubric;
   draft: boolean;
+  featured?: boolean;
   cta?: Cta;
   margin?: string[];
 };

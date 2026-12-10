@@ -729,6 +729,15 @@
   background: var(--emerald);
 }
 
+.page .cover__role {
+  margin: 1.4cqw 0 0;
+  font-family: var(--font-head);
+  font-weight: 600;
+  font-size: 3.1cqw;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
+
 .page .cover__name {
   margin-top: auto;
   font-size: 6.6cqw;

@@ -12,6 +12,7 @@ const notes = defineCollection({
     date: z.coerce.date(),
     rubric: z.enum(["razrabotka", "ai", "psihologiya", "znaniya"]),
     draft: z.boolean().default(false),
+    featured: z.boolean().default(false),
     cta: cta.optional(),
     margin: z.array(z.string()).optional(),
     seoTitle: z.string().optional(),

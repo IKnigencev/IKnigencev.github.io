@@ -21,13 +21,13 @@ describe("глава «Заметки» в книге", () => {
     expect(right).toContain("page--right");
   });
 
-  it("при двух и более заметках выводит оглавление, свежую главу и пометку «На полях»", () => {
+  it("при двух и более заметках выводит оглавление, рекомендованную главу и пометку «На полях»", () => {
     const notes = published(notesFromDisk(), showDrafts);
     const [left, right] = notesPages();
     expect(notes.length).toBeGreaterThanOrEqual(2);
     for (const note of notes.slice(1, 6)) expect(left).toContain(`href="/zametki/${note.slug}/"`);
     expect(left).not.toContain(`href="/zametki/${notes[0].slug}/"`);
-    expect(right).toContain("Свежая глава");
+    expect(right).toContain("Начать отсюда");
     expect(right).toContain(`href="/zametki/${notes[0].slug}/"`);
     expect(right).toContain("На полях");
     expect(right).toContain("С полей");

@@ -14,7 +14,9 @@ const { start } = Astro.props;
 
 const notes = published(await loadNotes(), SHOW_DRAFTS);
 const layout = bookNotesLayout(notes);
-const featured = layout.view === "one" ? layout.note : layout.view === "list" ? layout.fresh : undefined;
+const curated = notes.find((n) => n.featured);
+const featured = layout.view === "one" ? layout.note : layout.view === "list" ? (curated ?? layout.fresh) : undefined;
+const inlayLabel = featured?.featured ? "Начать отсюда" : "Свежая глава";
 const ASIDE_FIT = 1;
 const MARGIN_NOTE_FIT = 2;
 const chaptersCount = plural(notes.length, ["глава", "главы", "глав"]);
@@ -68,7 +70,7 @@ const chaptersCount = plural(notes.length, ["глава", "главы", "гла�
   {
     featured ? (
       <article class="inlay">
-        <p class="kicker">{layout.view === "one" ? chaptersCount : "Свежая глава"}</p>
+        <p class="kicker">{layout.view === "one" ? chaptersCount : inlayLabel}</p>
         <h3 class="inlay__title">{featured.title}</h3>
         <p class="when">
           {RUBRIC_LABEL[featured.rubric]} · {readingMinutes(featured.body)} мин

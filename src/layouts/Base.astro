@@ -64,6 +64,7 @@ const jsonLdText = jsonLd ? JSON.stringify(jsonLd).replace(/</g, "\\u003c") : nu
   </head>
   <body>
     <a class="skip-link" href="#content">К содержанию</a>
+    <div class="reading-thread" aria-hidden="true"></div>
     <ChapterBar />
     <main id="content">
       <slot />

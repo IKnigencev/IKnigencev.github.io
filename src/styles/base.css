@@ -211,6 +211,35 @@ a:hover .arrow,
   transform: translateX(3px);
 }
 
+::selection {
+  background: rgb(139 133 173 / 0.35);
+}
+
+@supports (animation-timeline: scroll()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .reading-thread {
+      position: fixed;
+      top: 0;
+      right: 0;
+      width: 3px;
+      height: 100dvh;
+      background: var(--violet-ink);
+      transform-origin: top;
+      scale: 1 0;
+      animation: thread-grow linear both;
+      animation-timeline: scroll(root block);
+      pointer-events: none;
+      z-index: 40;
+    }
+
+    @keyframes thread-grow {
+      to {
+        scale: 1 1;
+      }
+    }
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,

@@ -5,6 +5,7 @@ seoTitle: "Двойные списания: Transactional Outbox и идемпо
 date: 2026-11-14
 rubric: razrabotka
 draft: false
+featured: true
 margin:
   - "Запретить дубли нельзя. Можно сделать так, чтобы повтор ничего не менял."
   - "Паттерн описал Крис Ричардсон в книге *Microservices Patterns* под названием Transactional Outbox."
