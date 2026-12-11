@@ -6,10 +6,11 @@ import { page } from "./helpers";
 const html = page("index.html");
 
 describe("head главной", () => {
-  it("предзагружает только Tektur: он в первом экране, Onest — ниже сгиба", () => {
+  it("предзагружает три нужных начертания: Tektur для обложки, Onest кириллицей для набора", () => {
     expect(html).toMatch(/<link rel="preload"[^>]*tektur-cyrillic[^>]*\.woff2/);
     expect(html).toMatch(/<link rel="preload"[^>]*tektur-latin[^>]*\.woff2/);
-    expect(html).not.toMatch(/<link rel="preload"[^>]*onest/);
+    expect(html).toMatch(/<link rel="preload"[^>]*onest-cyrillic[^>]*\.woff2/);
+    expect(html).not.toMatch(/<link rel="preload"[^>]*onest-latin/);
   });
 
   it("задаёт единственный theme-color #0c1210", () => {
@@ -47,6 +48,7 @@ describe("og-превью по разделам", () => {
     expect(note.length).toBeGreaterThan(0);
     for (const html of note) {
       expect(html).toContain('property="og:image" content="https://iknigencev.github.io/og/zametki.png"');
+      expect(html).toContain('property="og:type" content="article"');
     }
   });
 });

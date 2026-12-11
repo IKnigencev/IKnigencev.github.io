@@ -758,6 +758,12 @@
   background: var(--emerald);
 }
 
+.page h2 .logo {
+  width: 0.9em;
+  height: 0.9em;
+  vertical-align: -0.12em;
+}
+
 .page .logo {
   width: 1.15em;
   height: 1.15em;

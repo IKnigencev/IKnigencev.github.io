@@ -5,6 +5,7 @@ import "../styles/tokens.css";
 import "../styles/base.css";
 import tekturLatin from "@fontsource-variable/tektur/files/tektur-latin-wght-normal.woff2?url";
 import tekturCyrillic from "@fontsource-variable/tektur/files/tektur-cyrillic-wght-normal.woff2?url";
+import onestCyrillic from "@fontsource-variable/onest/files/onest-cyrillic-wght-normal.woff2?url";
 import { goatcounterCode, googleVerification, yandexVerification } from "../data/analytics";
 import ChapterBar from "../components/book/ChapterBar.astro";
 import { AUTHOR, SITE_URL } from "../data/site";
@@ -37,6 +38,7 @@ const jsonLdText = jsonLd ? JSON.stringify(jsonLd).replace(/</g, "\\u003c") : nu
     <link rel="sitemap" href="/sitemap-index.xml" />
     <link rel="preload" href={tekturLatin} as="font" type="font/woff2" crossorigin />
     <link rel="preload" href={tekturCyrillic} as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href={onestCyrillic} as="font" type="font/woff2" crossorigin />
     <meta name="theme-color" content="#0c1210" />
     <meta name="author" content={AUTHOR} />
 
@@ -49,12 +51,12 @@ const jsonLdText = jsonLd ? JSON.stringify(jsonLd).replace(/</g, "\\u003c") : nu
     <meta property="og:image" content={ogImageUrl} />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
-    <meta property="og:image:alt" content={`${title} — ${AUTHOR}`} />
+    <meta property="og:image:alt" content="Тёмно-зелёная книжная обложка сайта Ивана Книженцева" />
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:title" content={title} />
     <meta name="twitter:description" content={description} />
     <meta name="twitter:image" content={ogImageUrl} />
-    <meta name="twitter:image:alt" content={`${title} — ${AUTHOR}`} />
+    <meta name="twitter:image:alt" content="Тёмно-зелёная книжная обложка сайта Ивана Книженцева" />
 
     {yandexVerification && <meta name="yandex-verification" content={yandexVerification} />}
     {googleVerification && <meta name="google-site-verification" content={googleVerification} />}
@@ -87,6 +89,13 @@ const jsonLdText = jsonLd ? JSON.stringify(jsonLd).replace(/</g, "\\u003c") : nu
       drainPending();
       document.getElementById("goatcounter")?.addEventListener("load", flushQueue);
       flushQueue();
+
+      const bar = document.querySelector<HTMLElement>("header.bar");
+      if (bar) {
+        const write = () => document.documentElement.style.setProperty("--bar-h", `${bar.getBoundingClientRect().height}px`);
+        write();
+        new ResizeObserver(write).observe(bar);
+      }
     </script>
   </body>
 </html>

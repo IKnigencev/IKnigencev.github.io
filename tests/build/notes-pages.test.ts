@@ -45,6 +45,16 @@ describe.skipIf(showDrafts)("notes pages without drafts", () => {
     expect(page("rss.xml")).not.toContain("Пример черновика");
   });
 
+  it("lastmod в sitemap для заметки — её дата, а не дата сборки", () => {
+    const xml = page("sitemap-0.xml");
+    for (const n of notesFromDisk()) {
+      if (n.draft && !showDrafts) continue;
+      const m = xml.match(new RegExp(`zametki/${n.slug}/</loc><lastmod>([^<]+)`));
+      expect(m, n.slug).not.toBeNull();
+      expect(m![1].slice(0, 10)).toBe(n.date.toISOString().slice(0, 10));
+    }
+  });
+
   it("keeps drafts out of the sitemap", () => {
     expect(page("sitemap-0.xml")).not.toContain("example-draft");
   });

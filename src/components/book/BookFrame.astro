@@ -29,11 +29,10 @@ const pagesHtml =
 </div>
 
 <script>
-  import { initBookNav, trackBarHeight } from "../../lib/book-nav";
+  import { initBookNav } from "../../lib/book-nav";
   import { fitOptionalBlocks } from "../../lib/fit-pages";
   import { initIntro } from "../../lib/intro";
 
-  trackBarHeight();
   initIntro();
   initBookNav();
   const book = document.getElementById("book");

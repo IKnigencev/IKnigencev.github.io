@@ -59,6 +59,7 @@ ol {
 .page .colophon,
 .page .contact-links {
   max-width: none;
+  hyphens: manual;
 }
 
 img,

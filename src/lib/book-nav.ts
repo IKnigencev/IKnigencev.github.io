@@ -102,14 +102,6 @@ function followPointerOnCover(cover: HTMLElement): void {
   );
 }
 
-export function trackBarHeight(): void {
-  const bar = document.querySelector<HTMLElement>("header.bar");
-  if (!bar) return;
-  const write = () => document.documentElement.style.setProperty("--bar-h", `${bar.getBoundingClientRect().height}px`);
-  write();
-  new ResizeObserver(write).observe(bar);
-}
-
 function trackReading(book: HTMLElement): void {
   const box = book.getBoundingClientRect();
   const distance = box.height - innerHeight;
